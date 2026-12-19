@@ -331,6 +331,8 @@ namespace
 								bClickable ? Chevron(14.f, &FAshlarPalette::TextNeutralSecondary) : SNullWidget::NullWidget
 							]
 						]
+						// justify-content: space-between: the metric sits at the bottom of a stretched card.
+						+ SVerticalBox::Slot().FillHeight(1.f)[SNullWidget::NullWidget]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, AshlarTokens::SpaceL, 0.f, 0.f)[Slot(TEXT("bottom"))],
 						bClickable, FMargin(AshlarTokens::SpaceSM), AshlarTokens::Radius2xl)
 				];
@@ -369,6 +371,7 @@ namespace
 						bClickable ? Ashlar::Glyph(TEXT("chevron-right"), 16.f, bImage ? FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.7f)) : FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary)) : SNullWidget::NullWidget
 					]
 				]
+				+ SVerticalBox::Slot().FillHeight(1.f)[SNullWidget::NullWidget]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, AshlarTokens::SpaceL, 0.f, 0.f)[Body];
 
 			if (!bImage)
@@ -408,7 +411,9 @@ namespace
 				Column->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, AshlarTokens::SpaceM)[Widget];
 			}
 
-			// The footer is an object; its price and button are embedded views.
+			// The footer is an object; its price and button are embedded views. It sits at the
+			// bottom of a stretched card (margin-top: auto).
+			Column->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
 			FCard& Card = Cards[Index];
 			const ashlar::Value* Footer = Item.Get("footer");
 			const FAshlarProps FooterProps = Footer ? FAshlarProps::Of(*Footer) : FAshlarProps();

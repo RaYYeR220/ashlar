@@ -5,6 +5,7 @@
 #include "Theme/AshlarStyle.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SAshlarButton.h"
+#include "Widgets/SAshlarPanel.h"
 #include "Widgets/SOverlay.h"
 
 namespace AshlarTable
@@ -244,16 +245,23 @@ int32 SAshlarTableGrid::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 
 void SAshlarTable::Construct(const FArguments&)
 {
+	// react-ui's scroll controls float over the table on the foreground surface.
 	auto ScrollButton = [this](int32 Direction)
 	{
-		return SNew(SAshlarButton)
-			.IconOnly(true)
-			.Icon(Direction < 0 ? EAshlarIcon::ChevronLeft : EAshlarIcon::ChevronRight)
-			.Variant(EAshlarButtonVariant::Secondary)
-			.Size(EAshlarButtonSize::Small)
-			.Text(Direction < 0 ? NSLOCTEXT("Ashlar", "TableScrollLeft", "Scroll left") : NSLOCTEXT("Ashlar", "TableScrollRight", "Scroll right"))
+		return SNew(SAshlarPanel)
+			.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Foreground))
+			.Radius(AshlarTokens::RadiusS + 1.f)
+			.Shadow(EAshlarShadow::Small)
 			.Visibility_Lambda([this, Direction]() { return CanScroll(Direction) ? EVisibility::Visible : EVisibility::Collapsed; })
-			.OnClicked(FSimpleDelegate::CreateSP(this, &SAshlarTable::ScrollColumns, Direction));
+			[
+				SNew(SAshlarButton)
+				.IconOnly(true)
+				.Icon(Direction < 0 ? EAshlarIcon::ChevronLeft : EAshlarIcon::ChevronRight)
+				.Variant(EAshlarButtonVariant::Secondary)
+				.Size(EAshlarButtonSize::Small)
+				.Text(Direction < 0 ? NSLOCTEXT("Ashlar", "TableScrollLeft", "Scroll left") : NSLOCTEXT("Ashlar", "TableScrollRight", "Scroll right"))
+				.OnClicked(FSimpleDelegate::CreateSP(this, &SAshlarTable::ScrollColumns, Direction))
+			];
 	};
 
 	ChildSlot
