@@ -55,6 +55,7 @@ endfunction()
 ashlar_tool(ashlar-conformance tools/conformance.cpp tools/interactions.cpp tools/fixture_support.cpp)
 ashlar_tool(ashlar-diff tools/diff.cpp tools/fixture_support.cpp)
 ashlar_tool(ashlar-bench tools/bench.cpp tools/fixture_support.cpp)
+ashlar_tool(ashlar-prompts tools/prompts.cpp tools/fixture_support.cpp)
 ashlar_tool(ashlar-unit-tests tests/unit_tests.cpp)
 target_include_directories(ashlar-unit-tests PRIVATE src)
 
@@ -62,6 +63,8 @@ enable_testing()
 add_test(NAME unit COMMAND ashlar-unit-tests)
 add_test(NAME conformance COMMAND ashlar-conformance)
 add_test(NAME differential-sample COMMAND ashlar-diff)
+# System prompts, cloud config blocks and authored specs, byte for byte against lang-core.
+add_test(NAME prompts COMMAND ashlar-prompts)
 # The smoke corpus holds one deliberately wrong record: its final and batch summaries must mismatch.
 add_test(NAME differential-smoke COMMAND ashlar-diff --corpus ${CMAKE_CURRENT_SOURCE_DIR}/tests/data/diff-smoke.jsonl
          --out ${CMAKE_CURRENT_BINARY_DIR}/diff-smoke.json --expect 2)

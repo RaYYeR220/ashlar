@@ -3,6 +3,7 @@
 // Ashlar: OpenUI Lang for native hosts. The whole public API.
 
 #include <ashlar/ast.h>
+#include <ashlar/authoring.h>
 #include <ashlar/errors.h>
 #include <ashlar/evaluator.h>
 #include <ashlar/js.h>
@@ -11,6 +12,7 @@
 #include <ashlar/merge.h>
 #include <ashlar/message.h>
 #include <ashlar/parser.h>
+#include <ashlar/prompt.h>
 #include <ashlar/query_manager.h>
 #include <ashlar/render_tree.h>
 #include <ashlar/runtime.h>
