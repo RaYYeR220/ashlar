@@ -61,6 +61,8 @@ namespace AshlarStyle
 	struct FState
 	{
 		TSharedPtr<FSlateStyleSet> Sets[2];
+		/** Sets replaced by SetSurfaces: widgets may still point at their styles. */
+		TArray<TSharedPtr<FSlateStyleSet>> Retired;
 		FAshlarPalette Palettes[2];
 		EAshlarTheme Theme = EAshlarTheme::Light;
 		FSimpleMulticastDelegate OnThemeChanged;
@@ -152,6 +154,7 @@ void FAshlarStyle::Shutdown()
 			Set.Reset();
 		}
 	}
+	State->Retired.Reset();
 	State.Reset();
 }
 
@@ -200,6 +203,43 @@ void FAshlarStyle::SetTheme(EAshlarTheme Theme)
 void FAshlarStyle::ToggleTheme()
 {
 	SetTheme(GetTheme() == EAshlarTheme::Light ? EAshlarTheme::Dark : EAshlarTheme::Light);
+}
+
+void FAshlarStyle::SetSurfaces(EAshlarTheme Theme, const TOptional<FAshlarSurfaces>& Surfaces)
+{
+	if (!State)
+	{
+		return;
+	}
+	const int32 Index = static_cast<int32>(Theme);
+	FAshlarPalette Palette = Theme == EAshlarTheme::Dark ? AshlarTokens::MakeDark() : AshlarTokens::MakeLight();
+	if (Surfaces.IsSet())
+	{
+		Palette.Background = Surfaces->Background;
+		Palette.Foreground = Surfaces->Foreground;
+		Palette.PopoverBackground = Surfaces->Popover;
+	}
+	if (FMemory::Memcmp(&Palette, &State->Palettes[Index], sizeof(FAshlarPalette)) == 0)
+	{
+		return;
+	}
+	State->Palettes[Index] = Palette;
+
+	// The set is rebuilt under the same name; the old one is kept alive for the styles it handed out.
+	TSharedPtr<FSlateStyleSet>& Set = State->Sets[Index];
+	FSlateStyleRegistry::UnRegisterSlateStyle(*Set);
+	State->Retired.Add(Set);
+	Set = Create(Theme);
+	FSlateStyleRegistry::RegisterSlateStyle(*Set);
+
+	if (State->Theme == Theme)
+	{
+		State->OnThemeChanged.Broadcast();
+		if (FSlateApplication::IsInitialized())
+		{
+			FSlateApplication::Get().InvalidateAllWidgets(false);
+		}
+	}
 }
 
 FSimpleMulticastDelegate& FAshlarStyle::OnThemeChanged()

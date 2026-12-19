@@ -11,6 +11,17 @@ enum class EAshlarThemeSetting : uint8
 	Dark,
 };
 
+/** The look of the Ashlar tab in the Unreal Editor. */
+UENUM()
+enum class EAshlarEditorThemeSetting : uint8
+{
+	/** OpenUI's dark theme on the editor's own panel greys. */
+	FollowEditor,
+	Light,
+	/** OpenUI's dark theme with its own surfaces. */
+	Dark,
+};
+
 /** Where conversations get their answers. */
 UENUM()
 enum class EAshlarProviderSetting : uint8
@@ -92,8 +103,13 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Replay", meta = (ClampMin = "0.1", ClampMax = "20"))
 	float ReplaySpeed;
 
+	/** Theme of games and widgets. */
 	UPROPERTY(Config, EditAnywhere, Category = "Appearance")
 	EAshlarThemeSetting Theme;
+
+	/** Theme of the Ashlar tab in the Unreal Editor. */
+	UPROPERTY(Config, EditAnywhere, Category = "Appearance")
+	EAshlarEditorThemeSetting EditorTheme;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Monid")
 	FString MonidBaseUrl;

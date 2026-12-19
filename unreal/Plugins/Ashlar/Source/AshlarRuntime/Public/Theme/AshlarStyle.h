@@ -28,6 +28,20 @@ enum class EAshlarTheme : uint8
 	Dark,
 };
 
+/**
+ * The surface colors of a theme, replaceable so the renderer can sit on a host's own surfaces
+ * (the Unreal Editor's panel greys) instead of OpenUI's. Everything else keeps the tokens.
+ */
+struct FAshlarSurfaces
+{
+	/** The canvas behind everything (--openui-background). */
+	FColor Background;
+	/** Cards, inputs and raised surfaces (--openui-foreground). */
+	FColor Foreground;
+	/** Menus, tooltips and popovers (--openui-popover-background). */
+	FColor Popover;
+};
+
 /** Named text styles, one per OpenUI typography token (--openui-text-*). */
 enum class EAshlarText : uint8
 {
@@ -90,6 +104,13 @@ public:
 
 	/** Fires after the active theme changed, for widgets that hold styles by pointer. */
 	static FSimpleMulticastDelegate& OnThemeChanged();
+
+	/**
+	 * Replaces the surface colors of Theme (unset restores OpenUI's) and rebuilds its style set.
+	 * Styles already handed out stay valid; widgets that hold them by pointer refresh through
+	 * OnThemeChanged, which fires when Theme is the active one.
+	 */
+	static void SetSurfaces(EAshlarTheme Theme, const TOptional<FAshlarSurfaces>& Surfaces);
 
 	// Colors -------------------------------------------------------------------------------
 

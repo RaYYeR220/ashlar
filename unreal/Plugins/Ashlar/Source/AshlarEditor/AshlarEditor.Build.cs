@@ -12,6 +12,7 @@ public class AshlarEditor : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"DeveloperSettings",
 			"SlateCore",
 			"Slate",
 			"InputCore",

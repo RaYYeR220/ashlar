@@ -31,6 +31,7 @@
 #include "Modules/ModuleManager.h"
 #include "SAshlarChatPanel.h"
 #include "ScopedTransaction.h"
+#include "Styling/StyleColors.h"
 #include "Theme/AshlarStyle.h"
 #include "ToolMenus.h"
 #include "Widgets/Docking/SDockTab.h"
@@ -129,6 +130,33 @@ namespace AshlarEditor
 			.OnHostEvent_Static(&PlaceInWorld);
 	}
 
+	/**
+	 * The tab follows the editor by default: OpenUI's dark theme on the editor's own panel
+	 * greys (the canvas is the panel color the Details tab uses, cards one step lighter, menus
+	 * the dropdown color), so it reads as part of the editor. The settings can pick OpenUI's
+	 * light or dark theme instead.
+	 */
+	static void ApplyEditorTheme()
+	{
+		switch (GetDefault<UAshlarSettings>()->EditorTheme)
+		{
+		case EAshlarEditorThemeSetting::Light:
+			FAshlarStyle::SetTheme(EAshlarTheme::Light);
+			break;
+		case EAshlarEditorThemeSetting::Dark:
+			FAshlarStyle::SetSurfaces(EAshlarTheme::Dark, {});
+			FAshlarStyle::SetTheme(EAshlarTheme::Dark);
+			break;
+		default:
+		{
+			auto Editor = [](const FSlateColor& Color) { return Color.GetSpecifiedColor().ToFColorSRGB(); };
+			FAshlarStyle::SetSurfaces(EAshlarTheme::Dark, FAshlarSurfaces { Editor(FStyleColors::Panel), Editor(FStyleColors::Header), Editor(FStyleColors::Dropdown) });
+			FAshlarStyle::SetTheme(EAshlarTheme::Dark);
+			break;
+		}
+		}
+	}
+
 	/** Opens the tab where the level editor's layout puts it (next to Details). */
 	static void OpenTab()
 	{
@@ -142,6 +170,7 @@ namespace AshlarEditor
 
 	static TSharedRef<SDockTab> SpawnTab(const FSpawnTabArgs&)
 	{
+		ApplyEditorTheme();
 		return SNew(SDockTab)
 			.TabRole(ETabRole::NomadTab)
 			[
@@ -179,6 +208,15 @@ class FAshlarEditorModule final : public IModuleInterface
 public:
 	virtual void StartupModule() override
 	{
+		AshlarEditor::ApplyEditorTheme();
+		SettingsHandle = GetMutableDefault<UAshlarSettings>()->OnSettingChanged().AddLambda([](UObject*, FPropertyChangedEvent& Event)
+		{
+			if (Event.GetMemberPropertyName() == GET_MEMBER_NAME_CHECKED(UAshlarSettings, EditorTheme))
+			{
+				AshlarEditor::ApplyEditorTheme();
+			}
+		});
+
 		FGlobalTabmanager::Get()->RegisterNomadTabSpawner(AshlarEditor::TabId, FOnSpawnTab::CreateStatic(&AshlarEditor::SpawnTab))
 			.SetDisplayName(LOCTEXT("TabTitle", "Ashlar"))
 			.SetTooltipText(LOCTEXT("TabTooltip", "Ask for native panels: level data, live data through Monid, 3D props"))
@@ -211,6 +249,10 @@ public:
 
 	virtual void ShutdownModule() override
 	{
+		if (UObjectInitialized())
+		{
+			GetMutableDefault<UAshlarSettings>()->OnSettingChanged().Remove(SettingsHandle);
+		}
 		if (ShotTicker.IsValid())
 		{
 			FTSTicker::RemoveTicker(ShotTicker);
@@ -284,6 +326,7 @@ private:
 	}
 
 	FDelegateHandle LayoutHandle;
+	FDelegateHandle SettingsHandle;
 	FTSTicker::FDelegateHandle ShotTicker;
 	FString ShotFile;
 	FString ShotPrompt;
