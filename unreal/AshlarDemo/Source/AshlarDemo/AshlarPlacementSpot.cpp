@@ -208,4 +208,6 @@ void AAshlarPlacementSpot::Tick(float DeltaSeconds)
 		const float Breathe = 0.8f + 0.2f * FMath::Sin(Time * 1.4f);
 		MarkerMID->SetScalarParameterValue(TEXT("Glow"), MarkerGlow * MarkerLevel * Breathe);
 	}
+	// Once faded the mark is gone (an unlit ring at zero would read as a dark outline).
+	Marker->SetVisibility(MarkerLevel > 0.01f);
 }

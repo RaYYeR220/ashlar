@@ -54,7 +54,7 @@ public:
 
 	/** Emissive parts glow this much brighter in the level than in the file. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashlar|Light")
-	float EmissiveBoost = 6.f;
+	float EmissiveBoost = 160.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashlar")
 	float MarkerGlow = 1.f;
