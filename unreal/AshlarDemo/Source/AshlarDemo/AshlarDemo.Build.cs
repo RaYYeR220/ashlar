@@ -15,6 +15,7 @@ public class AshlarDemo : ModuleRules
 			"SlateCore",
 			"Slate",
 			"AshlarRuntime",
+			"AshlarRenderer",
 		});
 	}
 }

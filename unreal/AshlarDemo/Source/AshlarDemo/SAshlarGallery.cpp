@@ -22,6 +22,7 @@
 #include "Widgets/SAshlarTextInput.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
+#include "SAshlarStreamPage.h"
 
 #define LOCTEXT_NAMESPACE "AshlarGallery"
 
@@ -106,10 +107,21 @@ void SAshlarGallery::Construct(const FArguments& InArgs)
 	Pages.Add({ TEXT("Controls"), MakeControlsPage() });
 	Pages.Add({ TEXT("Content"), MakeContentPage() });
 	Pages.Add({ TEXT("Layout"), MakeLayoutPage() });
+	// Kitchen-sink programs streamed through the renderer (unreal/AshlarDemo/Programs).
+	AddProgramPage(TEXT("Report"), TEXT("Launch report (openui-chat)"), TEXT("chat-launch-report.oui"), EAshlarLibrary::Chat);
+	AddProgramPage(TEXT("Trip"), TEXT("Trip planner (openui-chat)"), TEXT("chat-trip-planner.oui"), EAshlarLibrary::Chat);
+	AddProgramPage(TEXT("Signup"), TEXT("Beta signup form (openui-chat)"), TEXT("chat-beta-signup.oui"), EAshlarLibrary::Chat);
+	AddProgramPage(TEXT("Studio"), TEXT("Studio dashboard (openui-playground)"), TEXT("playground-studio-ops.oui"), EAshlarLibrary::Playground);
 
 	TSharedRef<SWidgetSwitcher> PageSwitcher = SNew(SWidgetSwitcher);
 	for (const FPage& Entry : Pages)
 	{
+		if (Entry.Stream.IsValid())
+		{
+			// Program pages scroll inside their own surface.
+			PageSwitcher->AddSlot()[Entry.Widget.ToSharedRef()];
+			continue;
+		}
 		PageSwitcher->AddSlot()
 		[
 			SNew(SScrollBox)
@@ -188,7 +200,7 @@ TSharedRef<SWidget> SAshlarGallery::MakeHeader()
 			.VAlign(VAlign_Center)
 			.Padding(AshlarTokens::SpaceS, 2.f, AshlarTokens::Space2xl, 0.f)
 			[
-				Ashlar::Text(LOCTEXT("Subtitle", "native OpenUI primitives"), EAshlarText::BodySm, &FAshlarPalette::TextNeutralSecondary)
+				Ashlar::Text(LOCTEXT("Subtitle", "native OpenUI renderer"), EAshlarText::BodySm, &FAshlarPalette::TextNeutralSecondary)
 			]
 			+ SHorizontalBox::Slot()
 			.FillWidth(1.f)
@@ -233,6 +245,10 @@ void SAshlarGallery::SetPage(int32 Index)
 	}
 	Page = Index;
 	Switcher->SetActiveWidgetIndex(Index);
+	if (Pages[Index].Stream.IsValid())
+	{
+		Pages[Index].Stream->ShowAt(1.f);
+	}
 	for (int32 Nav = 0; Nav < NavButtons.Num(); ++Nav)
 	{
 		NavButtons[Nav]->SetVariant(Nav == Page ? EAshlarButtonVariant::Secondary : EAshlarButtonVariant::Tertiary);
@@ -240,8 +256,26 @@ void SAshlarGallery::SetPage(int32 Index)
 	ReplayAnimations();
 }
 
+void SAshlarGallery::AddProgramPage(const FString& Name, const FString& Title, const FString& File, EAshlarLibrary Library)
+{
+	TSharedRef<SAshlarStreamPage> Stream = SNew(SAshlarStreamPage).Title(Title).ProgramFile(File).Library(Library);
+	Pages.Add({ Name, Stream, Stream });
+}
+
 bool SAshlarGallery::SetPage(const FString& NameOrIndex)
 {
+	// "report@40": a program page held 40% of the way through its stream.
+	FString Name = NameOrIndex;
+	FString Percent;
+	if (NameOrIndex.Split(TEXT("@"), &Name, &Percent))
+	{
+		const bool bFound = SetPage(Name);
+		if (bFound && Pages[Page].Stream.IsValid())
+		{
+			Pages[Page].Stream->ShowAt(FCString::Atof(*Percent) / 100.f);
+		}
+		return bFound;
+	}
 	if (NameOrIndex.IsNumeric())
 	{
 		const int32 Index = FCString::Atoi(*NameOrIndex);
@@ -640,10 +674,10 @@ TSharedRef<SWidget> SAshlarGallery::MakeLayoutPage()
 		SNew(SAshlarCarousel)
 		.CardWidth(250.f)
 		.Items({
-			Card(TEXT("https://picsum.photos/id/1043/640/360"), LOCTEXT("C1", "Lisbon"), LOCTEXT("C1D", "Old town walks and tile museums.")),
-			Card(TEXT("https://picsum.photos/id/1040/640/360"), LOCTEXT("C2", "Kyoto"), LOCTEXT("C2D", "Temples, gardens and quiet lanes.")),
-			Card(TEXT("https://picsum.photos/id/1036/640/360"), LOCTEXT("C3", "Banff"), LOCTEXT("C3D", "Lakes and winter trails.")),
-			Card(TEXT("https://picsum.photos/id/1056/640/360"), LOCTEXT("C4", "Oaxaca"), LOCTEXT("C4D", "Markets and mezcal.")),
+			Card(TEXT("https://picsum.photos/id/1043/640/360"), LOCTEXT("C1", "Granite valley"), LOCTEXT("C1D", "Cliffs, pines and a quiet river.")),
+			Card(TEXT("https://picsum.photos/id/1040/640/360"), LOCTEXT("C2", "Hilltop castle"), LOCTEXT("C2D", "White turrets above the forest.")),
+			Card(TEXT("https://picsum.photos/id/1036/640/360"), LOCTEXT("C3", "Snow camp"), LOCTEXT("C3D", "Tents below the peaks.")),
+			Card(TEXT("https://picsum.photos/id/1056/640/360"), LOCTEXT("C4", "Mirror lake"), LOCTEXT("C4D", "Clouds over still water.")),
 		});
 
 	const TSharedRef<SWidget> ModalPreview =

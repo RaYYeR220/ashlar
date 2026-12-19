@@ -246,7 +246,7 @@ namespace
 			if (Row.Image.IsValid())
 			{
 				const ashlar::Value* Image = Item.Get("image");
-				Row.Image->SetUrl(Image ? FAshlarProps::Of(*Image).String("src") : FString());
+				Row.Image->SetUrl(Image && !Item.IsPartial() ? FAshlarProps::Of(*Image).String("src") : FString());
 			}
 			Row.Title->SetText(Item.Text("title"));
 			const FText Subtitle = Item.Text("subtitle");

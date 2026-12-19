@@ -299,6 +299,17 @@ namespace
 			Root->SetContent(Column);
 		}
 
+		/** A cover image that fills the card without making it taller (it asks for no size). */
+		static TSharedRef<SWidget> Background(const FString& Url, float Radius, const FText& Alt)
+		{
+			return SNew(SBox)
+				.WidthOverride(0.f)
+				.HeightOverride(0.f)
+				[
+					SNew(SAshlarImage).Url(Url).AspectRatio(1.f).DesiredWidth(1.f).Radius(Radius).AltText(Alt)
+				];
+		}
+
 		/** The card surface: fill and border per kind and clickability (react-ui card scss). */
 		TSharedRef<SWidget> Surface(const TSharedRef<SWidget>& Content, bool bClickable, const FMargin& Padding, float Radius)
 		{
@@ -362,8 +373,8 @@ namespace
 
 		TSharedRef<SWidget> BuildContextCard(const FAshlarProps& Item, const TMultiMap<FString, TSharedRef<SWidget>>& Widgets, bool bClickable)
 		{
-			const FString Image = Item.String("bgImageSrc");
-			const bool bImage = !Image.IsEmpty();
+			const FString Image = AshlarViewUtil::StableUrl(Item, "bgImageSrc");
+			const bool bImage = !Item.String("bgImageSrc").IsEmpty();
 			const bool bGray = Item.Enum("bgColor", { "gray" }, INDEX_NONE) == 0;
 			const FAshlarColorToken TitleColor = &FAshlarPalette::TextNeutralSecondary;
 			const TSharedPtr<SWidget> TagTitle = One(Widgets, TEXT("title"));
@@ -403,7 +414,7 @@ namespace
 			return SNew(SBox).MinDesiredWidth(196.f)
 			[
 				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SAshlarImage).Url(Image).AspectRatio(1.f).DesiredWidth(1.f).Radius(AshlarTokens::RadiusXl).AltText(Item.Text("bgImageAlt"))]
+				+ SOverlay::Slot()[Background(Image, AshlarTokens::RadiusXl, Item.Text("bgImageAlt"))]
 				+ SOverlay::Slot()[SNew(SAshlarPanel).Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Overlay)).Radius(AshlarTokens::RadiusXl)]
 				+ SOverlay::Slot().Padding(AshlarTokens::SpaceM)[Content]
 			];
@@ -447,7 +458,7 @@ namespace
 
 		TSharedRef<SWidget> BuildVisualCard(const FAshlarProps& Item, const TMultiMap<FString, TSharedRef<SWidget>>& Widgets, bool bClickable)
 		{
-			const FString Image = Item.String("bgImageSrc");
+			const FString Image = AshlarViewUtil::StableUrl(Item, "bgImageSrc");
 			const TSharedPtr<SWidget> Tag = One(Widgets, TEXT("tag"));
 			return SNew(SBox)
 				.MinDesiredHeight(280.f)
@@ -462,8 +473,7 @@ namespace
 					]
 					+ SOverlay::Slot()
 					[
-						Image.IsEmpty() ? SNullWidget::NullWidget
-							: StaticCastSharedRef<SWidget>(SNew(SAshlarImage).Url(Image).AspectRatio(1.f).DesiredWidth(1.f).Radius(AshlarTokens::Radius3xl).AltText(Item.Text("bgImageAlt")))
+						Image.IsEmpty() ? SNullWidget::NullWidget : Background(Image, AshlarTokens::Radius3xl, Item.Text("bgImageAlt"))
 					]
 					+ SOverlay::Slot()
 					[

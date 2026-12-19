@@ -262,7 +262,7 @@ namespace
 			}
 			else
 			{
-				Image->SetUrl(Props().String("src"));
+				Image->SetUrl(AshlarViewUtil::StableUrl(Props()));
 				Image->SetToolTipText(Props().Text("alt", Props().String("title")));
 				const float Side = Kind == EKind::Image ? static_cast<float>(Props().Number("imageSize", 40.0)) : 0.f;
 				if (Kind == EKind::Image)

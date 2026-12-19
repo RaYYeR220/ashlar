@@ -94,7 +94,7 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 			LineStyle = BodyStyle;
 		}
 		TSharedRef<SRichTextBlock> Rich = SNew(SRichTextBlock)
-			.Text(FText::FromString(AshlarMarkdown::ToRichText(Inline)))
+			.Text(FText::FromString(RunMarkup(Inline)))
 			.TextStyle(&FAshlarStyle::Get().GetWidgetStyle<FTextBlockStyle>(StyleName))
 			.DecoratorStyleSet(&FAshlarStyle::Get())
 			.AutoWrapText(true)
@@ -125,9 +125,9 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 		}
 		const TWeakPtr<SRichTextBlock> Weak = Rich;
 		Out.Widget = Rich;
-		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		Out.Update = [Weak, Self = this](const FAshlarMdBlock& Updated)
 		{
-			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(Self->RunMarkup(Updated.Text)));
 		};
 		break;
 	}
@@ -157,9 +157,9 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 			];
 		const TWeakPtr<SRichTextBlock> WeakRich = Rich;
 		const TWeakPtr<STextBlock> WeakMarker = Marker;
-		Out.Update = [WeakRich, WeakMarker](const FAshlarMdBlock& Updated)
+		Out.Update = [WeakRich, WeakMarker, Self = this](const FAshlarMdBlock& Updated)
 		{
-			if (const TSharedPtr<SRichTextBlock> Pinned = WeakRich.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+			if (const TSharedPtr<SRichTextBlock> Pinned = WeakRich.Pin()) Pinned->SetText(FText::FromString(Self->RunMarkup(Updated.Text)));
 			if (const TSharedPtr<STextBlock> Pinned = WeakMarker.Pin()) Pinned->SetText(FText::FromString(Updated.bOrdered ? FString::Printf(TEXT("%d."), Updated.Number) : FString(TEXT("\u2022"))));
 		};
 		break;
@@ -169,7 +169,7 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 		const TSharedRef<SAshlarCodeBlock> Code = SNew(SAshlarCodeBlock).Code(Block.Text).Language(Block.Language);
 		const TWeakPtr<SAshlarCodeBlock> Weak = Code;
 		Out.Widget = Code;
-		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		Out.Update = [Weak, Self = this](const FAshlarMdBlock& Updated)
 		{
 			if (const TSharedPtr<SAshlarCodeBlock> Pinned = Weak.Pin())
 			{
@@ -201,9 +201,9 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 				Rich
 			];
 		const TWeakPtr<SRichTextBlock> Weak = Rich;
-		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		Out.Update = [Weak, Self = this](const FAshlarMdBlock& Updated)
 		{
-			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(Self->RunMarkup(Updated.Text)));
 		};
 		break;
 	}
@@ -216,9 +216,9 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 		const TSharedRef<SRichTextBlock> Rich = MakeRich(Block.Text, "Ashlar.Markdown.Body", EAshlarText::Body);
 		const TWeakPtr<SRichTextBlock> Weak = Rich;
 		Out.Widget = Rich;
-		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		Out.Update = [Weak, Self = this](const FAshlarMdBlock& Updated)
 		{
-			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(Self->RunMarkup(Updated.Text)));
 		};
 		break;
 	}
@@ -253,6 +253,20 @@ void SAshlarMarkdown::SetMarkdown(const FString& InMarkdown)
 		}
 	}
 	Rebuild(FirstChanged);
+}
+
+FString SAshlarMarkdown::RunMarkup(const FString& Inline) const
+{
+	FString Markup = AshlarMarkdown::ToRichText(Inline);
+	// Bold and italic runs at the paragraph's size (small and large body text).
+	const TCHAR* Suffix = BodyStyle == EAshlarText::BodySm || BodyStyle == EAshlarText::BodySmHeavy ? TEXT(".Sm")
+		: (BodyStyle == EAshlarText::BodyLg || BodyStyle == EAshlarText::BodyLgHeavy ? TEXT(".Lg") : nullptr);
+	if (Suffix)
+	{
+		Markup.ReplaceInline(TEXT("<Ashlar.Markdown.b>"), *FString::Printf(TEXT("<Ashlar.Markdown.b%s>"), Suffix), ESearchCase::CaseSensitive);
+		Markup.ReplaceInline(TEXT("<Ashlar.Markdown.i>"), *FString::Printf(TEXT("<Ashlar.Markdown.i%s>"), Suffix), ESearchCase::CaseSensitive);
+	}
+	return Markup;
 }
 
 void SAshlarMarkdown::SetBodyStyle(EAshlarText InStyle)

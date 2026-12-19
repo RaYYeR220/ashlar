@@ -224,7 +224,14 @@ namespace
 						// Sections open as they stream in; outside a stream only the first opens.
 						if (Context.IsStreaming())
 						{
-							Accordion->SetOpen(Newest, true);
+							int32 Position = 0;
+							for (const FAshlarItemBodies::FItem& Item : Items)
+							{
+								if (!Item.Id.IsEmpty() && Position++ >= LastCount)
+								{
+									Accordion->SetOpen(Item.Id, true);
+								}
+							}
 						}
 						else if (LastCount == 0 && !First.IsEmpty())
 						{

@@ -40,7 +40,7 @@ namespace AshlarPropReads
 	ASHLARRENDERER_API void Reset();
 	/** Component name -> props read. */
 	ASHLARRENDERER_API const TMap<FString, TSet<FString>>& Get();
-	void Record(std::string_view Component, std::string_view Prop);
+	ASHLARRENDERER_API void Record(std::string_view Component, std::string_view Prop);
 }
 
 /**
@@ -59,6 +59,8 @@ public:
 	static FAshlarProps Of(const ashlar::Value& ElementOrObject);
 
 	bool IsValid() const { return Props != nullptr; }
+	/** Built from a statement that is still streaming: strings may be cut short (a URL). */
+	bool IsPartial() const { return bPartial; }
 	const ashlar::Value* Get(std::string_view Name) const;
 	bool Has(std::string_view Name) const;
 
@@ -82,6 +84,7 @@ private:
 	const ashlar::Object* Props = nullptr;
 	/** The component these props belong to, when they are an element's. */
 	std::string_view Component;
+	bool bPartial = false;
 };
 
 /**

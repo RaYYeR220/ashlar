@@ -137,6 +137,7 @@ namespace AshlarPropReads
 FAshlarProps::FAshlarProps(const ashlar::Element* InElement)
 	: Props(InElement ? &InElement->props : nullptr)
 	, Component(InElement ? std::string_view(InElement->typeName) : std::string_view())
+	, bPartial(InElement && InElement->partial)
 {
 }
 

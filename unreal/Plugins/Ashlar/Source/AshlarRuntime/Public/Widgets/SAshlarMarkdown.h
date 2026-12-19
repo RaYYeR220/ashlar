@@ -43,6 +43,8 @@ private:
 	};
 
 	FBlockWidget MakeBlock(const FAshlarMdBlock& Block);
+	/** Rich text markup for inline markdown, with runs sized to the body style. */
+	FString RunMarkup(const FString& Inline) const;
 	void Rebuild(int32 FirstChanged);
 	void HandleLink(const TMap<FString, FString>& LinkData);
 	void RefreshTheme();

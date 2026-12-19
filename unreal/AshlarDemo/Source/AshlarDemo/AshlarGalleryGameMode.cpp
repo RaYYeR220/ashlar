@@ -152,7 +152,7 @@ bool AAshlarGalleryGameMode::TickShots(float DeltaTime)
 	}
 	if (!bShotRequested && ShotClock >= AshlarDemo::SettleSeconds)
 	{
-		const FString File = ShotDirectory / FString::Printf(TEXT("%s-%s.png"), *Shot.Page.ToLower(), *Shot.Theme.ToLower());
+		const FString File = ShotDirectory / FString::Printf(TEXT("%s-%s.png"), *Shot.Page.ToLower().Replace(TEXT("@"), TEXT("-stream")), *Shot.Theme.ToLower());
 		FScreenshotRequest::RequestScreenshot(File, true, false);
 		UE_LOG(LogAshlarDemo, Display, TEXT("Screenshot %s"), *File);
 		bShotRequested = true;

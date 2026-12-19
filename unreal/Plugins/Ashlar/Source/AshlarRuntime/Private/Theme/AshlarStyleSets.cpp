@@ -173,6 +173,19 @@ namespace AshlarStyleSets
 		Italic.SetFont(ItalicFont);
 		Set.Set("Ashlar.Markdown.i", Italic);
 
+		// The same runs at the other body sizes (TextContent small and large): Ashlar.Markdown.b.Lg, ...
+		for (const TPair<const TCHAR*, EAshlarText>& Size : { TPair<const TCHAR*, EAshlarText>(TEXT("Sm"), EAshlarText::BodySm), TPair<const TCHAR*, EAshlarText>(TEXT("Lg"), EAshlarText::BodyLg) })
+		{
+			FTextBlockStyle SizedBold = Body;
+			SizedBold.SetFont(FAshlarStyle::Font(Size.Value == EAshlarText::BodySm ? EAshlarText::BodySmHeavy : EAshlarText::BodyLgHeavy));
+			Set.Set(FName(*FString::Printf(TEXT("Ashlar.Markdown.b.%s"), Size.Key)), SizedBold);
+			FTextBlockStyle SizedItalic = Body;
+			FSlateFontInfo SizedItalicFont = FAshlarStyle::Font(Size.Value);
+			SizedItalicFont.TypefaceFontName = TEXT("Italic");
+			SizedItalic.SetFont(SizedItalicFont);
+			Set.Set(FName(*FString::Printf(TEXT("Ashlar.Markdown.i.%s"), Size.Key)), SizedItalic);
+		}
+
 		// Links: text-info-primary, no underline at rest.
 		FTextBlockStyle Link = Body;
 		Link.SetColorAndOpacity(L(P.TextInfoPrimary));

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AshlarTypes.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SAshlarButton;
@@ -19,7 +20,7 @@ public:
 	int32 GetPageCount() const { return Pages.Num(); }
 	FString GetPageName(int32 Index) const;
 	void SetPage(int32 Index);
-	/** Accepts a page index or a case-insensitive page name. */
+	/** Accepts a page index or a case-insensitive page name; "report@40" holds a program page 40% into its stream. */
 	bool SetPage(const FString& NameOrIndex);
 	int32 GetPage() const { return Page; }
 
@@ -48,7 +49,11 @@ private:
 	{
 		FString Name;
 		TSharedPtr<SWidget> Widget;
+		/** Program pages: the streaming surface page. */
+		TSharedPtr<class SAshlarStreamPage> Stream;
 	};
+
+	void AddProgramPage(const FString& Name, const FString& Title, const FString& File, EAshlarLibrary Library);
 
 	TArray<FPage> Pages;
 	TSharedPtr<SWidgetSwitcher> Switcher;

@@ -37,7 +37,7 @@ namespace
 		virtual void Apply(FAshlarViewContext&) override
 		{
 			const FString Source = Props().String("src");
-			Image->SetUrl(Source);
+			Image->SetUrl(AshlarViewUtil::StableUrl(Props()));
 			Box->SetToolTipText(Props().Text("alt"));
 			if (bBlock)
 			{
@@ -135,7 +135,7 @@ namespace
 			for (const FAshlarProps& Item : Props().Items("images"))
 			{
 				++Index;
-				Pictures.Add({ Item.String("src"), Item.String("alt", FString::Printf(TEXT("Gallery image %d"), Index)), Item.String("details") });
+				Pictures.Add({ Props().IsPartial() ? FString() : Item.String("src"), Item.String("alt", FString::Printf(TEXT("Gallery image %d"), Index)), Item.String("details") });
 			}
 			Layout();
 		}
@@ -170,7 +170,7 @@ namespace
 				ShowAll->SetVisibility(EVisibility::Collapsed);
 				return;
 			}
-			ImageAt(0, 16.f / 9.f);
+			ImageAt(0, 2.4f);
 			if (!bMainPlaced)
 			{
 				Main->SetContent(Tiles[0]);

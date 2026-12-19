@@ -10,6 +10,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 
 namespace AshlarTestUtils
 {
@@ -177,6 +178,19 @@ namespace AshlarTestUtils
 			Entry.Order = Counters.FindOrAdd(ParentHost)++;
 			Parent = Entry.Key;
 		}
+		// A switcher (tabs) reports only its active page as a child; walk every page.
+		if (Widget->GetType() == FName("SWidgetSwitcher"))
+		{
+			const TSharedRef<SWidgetSwitcher> Switcher = StaticCastSharedRef<SWidgetSwitcher>(Widget);
+			for (int32 Index = 0; Index < Switcher->GetNumWidgets(); ++Index)
+			{
+				if (const TSharedPtr<SWidget> Page = Switcher->GetWidget(Index))
+				{
+					Walk(Page.ToSharedRef(), Parent, Counters, Out);
+				}
+			}
+			return;
+		}
 		FChildren* Children = Widget->GetAllChildren();
 		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
 		{
@@ -197,6 +211,19 @@ namespace AshlarTestUtils
 		if (Root->GetType() == Type)
 		{
 			return Root;
+		}
+		if (Root->GetType() == FName("SWidgetSwitcher"))
+		{
+			const TSharedRef<SWidgetSwitcher> Switcher = StaticCastSharedRef<SWidgetSwitcher>(Root);
+			for (int32 Index = 0; Index < Switcher->GetNumWidgets(); ++Index)
+			{
+				const TSharedPtr<SWidget> Page = Switcher->GetWidget(Index);
+				if (TSharedPtr<SWidget> Found = Page.IsValid() ? FindWidgetOfType(Page.ToSharedRef(), Type) : nullptr)
+				{
+					return Found;
+				}
+			}
+			return nullptr;
 		}
 		FChildren* Children = Root->GetAllChildren();
 		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)

@@ -151,6 +151,12 @@ namespace AshlarViewUtil
 			];
 	}
 
+	/** An image URL once its statement is complete (a streaming URL may be cut short). */
+	inline FString StableUrl(const FAshlarProps& Props, std::string_view Prop = "src")
+	{
+		return Props.IsPartial() ? FString() : Props.String(Prop);
+	}
+
 	/** The first child slot under `Prop`, or null. */
 	inline const FAshlarChildSlot* SlotOf(TConstArrayView<FAshlarChildSlot> Slots, const TCHAR* Prop)
 	{

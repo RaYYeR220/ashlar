@@ -92,6 +92,15 @@ namespace
 	}
 }
 
+namespace
+{
+	bool IsPartial(const std::shared_ptr<const ashlar::NodeSnapshot>& Snapshot)
+	{
+		const ashlar::Element* Element = Snapshot ? Snapshot->element.asElementPtr() : nullptr;
+		return Element && Element->partial;
+	}
+}
+
 FAshlarReconcileStats& FAshlarReconcileStats::operator+=(const FAshlarReconcileStats& Other)
 {
 	Nodes = Other.Nodes;
@@ -371,8 +380,10 @@ const FAshlarReconcileStats& FAshlarReconciler::Apply(const ashlar::RenderTree& 
 			}
 			Touched[Index] = 1;
 		}
-		else if (Node.selfChanged)
+		else if (Node.selfChanged || IsPartial(Entry->Snapshot) != IsPartial(Node.snapshot))
 		{
+			// Own props changed, or the statement completed (props compare equal but strings such
+			// as URLs are now final): the view applies them.
 			UpdateEntry(Node, *Entry);
 			Touched[Index] = 1;
 		}
@@ -439,6 +450,30 @@ const FAshlarReconcileStats& FAshlarReconciler::Apply(const ashlar::RenderTree& 
 		if (bSame)
 		{
 			continue;
+		}
+
+		// Coverage: a prop whose elements arrive as child widgets is handled through the slots.
+		if (AshlarPropReads::IsEnabled())
+		{
+			for (const int32 SlotIndex : SlotIndices)
+			{
+				for (int32 Child = SlotIndex; Child != static_cast<int32>(Index) && Child >= 0;)
+				{
+					const ashlar::RenderNode& ChildNode = Tree.nodes[static_cast<size_t>(Child)];
+					if (ChildNode.parent < 0)
+					{
+						break;
+					}
+					const ashlar::RenderNode& ParentNode = Tree.nodes[static_cast<size_t>(ChildNode.parent)];
+					const size_t Slash = ChildNode.key.rfind('/');
+					const size_t End = ChildNode.key.find_first_of("[:", Slash + 1);
+					if (ParentNode.element && Slash != std::string::npos)
+					{
+						AshlarPropReads::Record(ParentNode.element->typeName, std::string_view(ChildNode.key).substr(Slash + 1, End - Slash - 1));
+					}
+					Child = ChildNode.parent;
+				}
+			}
 		}
 
 		TArray<FAshlarChildSlot> Slots;

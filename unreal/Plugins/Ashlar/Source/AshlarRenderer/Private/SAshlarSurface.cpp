@@ -106,6 +106,7 @@ void SAshlarSurface::Construct(const FArguments& InArgs)
 		.HAlign(InArgs._MaxContentWidth > 0.f ? HAlign_Center : HAlign_Fill)
 		[
 			SNew(SBox)
+			.MinDesiredWidth(InArgs._MaxContentWidth > 0.f ? InArgs._MaxContentWidth : FOptionalSize())
 			.MaxDesiredWidth(InArgs._MaxContentWidth > 0.f ? InArgs._MaxContentWidth : FOptionalSize())
 			[
 				SAssignNew(RootBox, SBox)

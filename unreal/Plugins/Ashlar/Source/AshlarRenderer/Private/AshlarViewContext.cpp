@@ -157,7 +157,7 @@ std::optional<std::string> FAshlarViewContext::FormNameOf(const std::string& Key
 		const ashlar::RenderNode& Candidate = Tree.nodes[static_cast<size_t>(Parent)];
 		if (Candidate.element && Candidate.element->typeName == "Form")
 		{
-			const ashlar::Value* Name = Candidate.element->props.find("name");
+			const ashlar::Value* Name = FAshlarProps(Candidate.element).Get("name");
 			const std::string* Text = Name ? Name->asStringPtr() : nullptr;
 			return Text ? std::optional<std::string>(*Text) : std::nullopt;
 		}
