@@ -7,6 +7,35 @@
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
+class SToolTip;
+
+/**
+ * STextBlock that reports its one-line (max-content) width as its desired width even while it
+ * wraps, the way CSS sizes text in flex and grid layouts. A plain auto-wrapping STextBlock asks
+ * for the width it was last wrapped at, so once a layout squeezed it, it never asks for more and
+ * stays wrapped early. The desired height is still that of the text wrapped at its width.
+ */
+class ASHLARRUNTIME_API SAshlarTextBlock : public STextBlock
+{
+public:
+	SLATE_BEGIN_ARGS(SAshlarTextBlock) : _Style(EAshlarText::Body), _Wrap(false) {}
+		SLATE_ATTRIBUTE(FText, Text)
+		SLATE_ARGUMENT(EAshlarText, Style)
+		SLATE_ATTRIBUTE(FSlateColor, ColorAndOpacity)
+		SLATE_ARGUMENT(bool, Wrap)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+
+	virtual FVector2D ComputeDesiredSize(float LayoutScaleMultiplier) const override;
+
+private:
+	EAshlarText Style = EAshlarText::Body;
+	bool bWrap = false;
+	mutable FString MeasuredText;
+	mutable float MeasuredWidth = 0.f;
+};
+
 namespace Ashlar
 {
 	/**
@@ -15,6 +44,16 @@ namespace Ashlar
 	 */
 	ASHLARRUNTIME_API TSharedRef<STextBlock> Text(const TAttribute<FText>& InText, EAshlarText Style = EAshlarText::Body,
 		FAshlarColorToken Color = &FAshlarPalette::TextNeutralPrimary, bool bWrap = false);
+
+	/**
+	 * One line of text that ends in an ellipsis when its box is narrower than the text, and then
+	 * shows the full text in a tooltip.
+	 */
+	ASHLARRUNTIME_API TSharedRef<STextBlock> FittedText(const TAttribute<FText>& InText, EAshlarText Style = EAshlarText::BodySm,
+		FAshlarColorToken Color = &FAshlarPalette::TextNeutralPrimary);
+
+	/** A tooltip in the Ashlar look (react-ui's tooltip content); it only opens while its text is not empty. */
+	ASHLARRUNTIME_API TSharedRef<SToolTip> Tooltip(const TAttribute<FText>& InText);
 
 	/** Text that takes its color from the parent's foreground (buttons, tabs). */
 	ASHLARRUNTIME_API TSharedRef<STextBlock> ForegroundText(const TAttribute<FText>& InText, EAshlarText Style);
