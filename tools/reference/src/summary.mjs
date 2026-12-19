@@ -156,9 +156,15 @@ export function canonicalSummary(ev) {
   };
 }
 
+/** JSON.stringify of a primitive, with U+2028/U+2029 escaped so line-based readers never split a record. */
+const primitive = (v) => {
+  const s = JSON.stringify(v) ?? "null";
+  return typeof v === "string" ? s.replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029") : s;
+};
+
 /** JSON text with every object's keys in code point order. Input must already be JSON data. */
 export function stringify(v) {
-  if (v === null || typeof v !== "object") return JSON.stringify(v) ?? "null";
+  if (v === null || typeof v !== "object") return primitive(v);
   if (Array.isArray(v)) {
     let s = "[";
     for (let i = 0; i < v.length; i++) s += (i ? "," : "") + stringify(v[i]);
@@ -168,7 +174,7 @@ export function stringify(v) {
   let s = "{";
   let first = true;
   for (const k of keys) {
-    s += (first ? "" : ",") + JSON.stringify(k) + ":" + stringify(v[k]);
+    s += (first ? "" : ",") + primitive(k) + ":" + stringify(v[k]);
     first = false;
   }
   return s + "}";

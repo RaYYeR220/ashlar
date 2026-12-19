@@ -78,3 +78,36 @@ export function loadLibrary(id) {
   cache.set(id, lib);
   return lib;
 }
+
+/** Library ids by short name, for sidecars and filename prefixes. */
+export const LIBRARY_ALIASES = {
+  chat: "spec/libraries/openui-chat.spec.json",
+  playground: "spec/libraries/openui-playground.spec.json",
+  fixtures: "spec/fixtures/1.0/library.json",
+};
+
+export const resolveLibraryId = (name) => LIBRARY_ALIASES[name] ?? name;
+
+const COMPONENT_CALL = /(^|[^@\w.])([A-Z][A-Za-z0-9_]*)\(/g;
+
+/**
+ * The standard library (chat or playground) whose components a program uses most; ties go to
+ * chat when the program starts at `root = Card(`, else playground. Returns the library id and
+ * the share of called component names that library knows.
+ */
+export function chooseStandardLibrary(text) {
+  const called = new Set(
+    [...text.matchAll(COMPONENT_CALL)].map((m) => m[2]).filter((n) => n !== "Query" && n !== "Mutation"),
+  );
+  const known = (id) => {
+    const names = loadLibrary(id).spec.components;
+    return [...called].filter((n) => n in names).length;
+  };
+  const chat = known(LIBRARY_ALIASES.chat);
+  const playground = known(LIBRARY_ALIASES.playground);
+  let id;
+  if (chat !== playground) id = chat > playground ? LIBRARY_ALIASES.chat : LIBRARY_ALIASES.playground;
+  else if (/(^|\n)\s*root\s*=\s*Card\(/.test(text)) id = LIBRARY_ALIASES.chat;
+  else id = LIBRARY_ALIASES.playground;
+  return { id, coverage: called.size ? Math.max(chat, playground) / called.size : 0 };
+}
