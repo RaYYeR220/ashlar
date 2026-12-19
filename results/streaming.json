@@ -1,0 +1,74 @@
+{
+	"method": "Each program is streamed chunk by chunk into an SAshlarSurface (render + reconcile after every chunk), then ended, and compared with a surface that rendered the whole text at once: the reconciler's tree (key, component, child keys per node) and the Slate tree of node hosts (key, component, host parent, order) must be equal, and no key may get a second view. Kitchen sinks stream in two chunkings (2-7 character tokens, and line by line), model replays with their recorded chunks, the reference sample with its corpus chunks.",
+	"programs": 207,
+	"chunks": 13142,
+	"widgetsCreated": 1146,
+	"updates": 11202,
+	"reslots": 967,
+	"destroyed": 13,
+	"moved": 320,
+	"revived": 1,
+	"replaced": 0,
+	"recreations": 0,
+	"mismatches": 0,
+	"unplacedWidgets": 6,
+	"skippedPrograms": 0,
+	"coreStreamBatchDifferences": 2,
+	"coreStreamBatchDifferenceIds": [
+		"sample/mutation/harvest/packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#7/1:operators+ternary-split/random-0",
+		"sample/mutation/fixture/evaluation/006-member-pluck-and-null/0:entry-change/random-0"
+	],
+	"timing":
+	{
+		"reconcileMedianMicros": 13.500452041625977,
+		"reconcileP99Micros": 648.49853515625,
+		"runtimeMedianMicros": 130.49691915512085,
+		"runtimeP99Micros": 888.39977979660034,
+		"build": "Development editor, headless (-nullrhi), one sample per chunk"
+	},
+	"groups": [
+		{
+			"group": "kitchenSinks",
+			"programs": 8,
+			"chunks": 7598,
+			"created": 552,
+			"updated": 7788,
+			"reslotted": 562,
+			"destroyed": 0,
+			"moved": 282,
+			"revived": 0,
+			"replaced": 0,
+			"recreated": 0,
+			"mismatches": 0
+		},
+		{
+			"group": "modelReplays",
+			"programs": 12,
+			"chunks": 2265,
+			"created": 165,
+			"updated": 2350,
+			"reslotted": 137,
+			"destroyed": 0,
+			"moved": 0,
+			"revived": 0,
+			"replaced": 0,
+			"recreated": 0,
+			"mismatches": 0
+		},
+		{
+			"group": "referenceSample",
+			"programs": 187,
+			"chunks": 3279,
+			"created": 429,
+			"updated": 1064,
+			"reslotted": 268,
+			"destroyed": 13,
+			"moved": 38,
+			"revived": 1,
+			"replaced": 0,
+			"recreated": 0,
+			"mismatches": 0
+		}
+	],
+	"failures": []
+}

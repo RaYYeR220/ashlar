@@ -1,0 +1,2266 @@
+{
+	"libraries": "openui-chat (react-ui 0.20.7) + openui-playground",
+	"components": 86,
+	"renderedNatively": 86,
+	"inKitchenSinks": 85,
+	"propsTotal": 311,
+	"propsReadWhileRendering": 288,
+	"enumValuesTotal": 189,
+	"enumValuesExercised": 189,
+	"method": "propsRead lists the props each view actually read (FAshlarProps reads recorded) while rendering unreal/AshlarDemo/Programs/*.oui; enums list values used by those programs",
+	"items": [
+		{
+			"name": "Accordion",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"items"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "AccordionItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"value",
+				"trigger",
+				"content"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "AreaChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 6,
+			"propsTotal": 6,
+			"propsRead": [
+				"labels",
+				"series",
+				"variant",
+				"xLabel",
+				"yLabel",
+				"height"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "BarChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 7,
+			"propsTotal": 7,
+			"propsRead": [
+				"labels",
+				"series",
+				"variant",
+				"xLabel",
+				"yLabel",
+				"height",
+				"stackGroups"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "stackGroups draws the grouped series as one stack, not one stack per group id"
+		},
+		{
+			"name": "BoldText",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"value",
+				"subtext",
+				"subtextVariant",
+				"size"
+			],
+			"propsNotExercised": [
+				"variant"
+			],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				},
+				"subtextVariant":
+				{
+					"values": 3,
+					"notUsed": []
+				},
+				"size":
+				{
+					"values": 4,
+					"notUsed": []
+				}
+			},
+			"notes": "`variant` number uses the same Inter styles as text, as in react-ui"
+		},
+		{
+			"name": "Button",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"label",
+				"variant",
+				"type",
+				"size"
+			],
+			"propsNotExercised": [
+				"action"
+			],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 3,
+					"notUsed": []
+				},
+				"type":
+				{
+					"values": 2,
+					"notUsed": []
+				},
+				"size":
+				{
+					"values": 4,
+					"notUsed": []
+				}
+			},
+			"notes": "`action` is read when clicked (validated first in a form when primary)"
+		},
+		{
+			"name": "Buttons",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"buttons",
+				"direction"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"direction":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "Callout",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"variant",
+				"title",
+				"description",
+				"visible"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 5,
+					"notUsed": []
+				}
+			},
+			"notes": "with a visible binding it dismisses itself after 3 s, as react-ui does"
+		},
+		{
+			"name": "Card",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 8,
+			"propsTotal": 8,
+			"propsRead": [
+				"children",
+				"sources",
+				"variant",
+				"direction",
+				"gap",
+				"align",
+				"justify",
+				"wrap"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 3,
+					"notUsed": []
+				},
+				"direction":
+				{
+					"values": 2,
+					"notUsed": []
+				},
+				"gap":
+				{
+					"values": 7,
+					"notUsed": []
+				},
+				"align":
+				{
+					"values": 5,
+					"notUsed": []
+				},
+				"justify":
+				{
+					"values": 6,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "CardHeader",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"title",
+				"subtitle"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "Carousel",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"children",
+				"variant"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "CheckBoxGroup",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"name",
+				"items",
+				"rules",
+				"value"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "CheckBoxItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"label",
+				"description",
+				"name",
+				"defaultChecked"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "ChipItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"value",
+				"label",
+				"icon",
+				"disabled"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "Chips",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"name",
+				"type",
+				"items",
+				"rules",
+				"defaultValue"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"type":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "CodeBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"language",
+				"codeString"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "Col",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 3,
+			"propsRead": [
+				"label",
+				"data"
+			],
+			"propsNotExercised": [
+				"type"
+			],
+			"enums":
+			{
+				"type":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": "data component; `type` is not read, as in react-ui (cells are text, or the components they hold)"
+		},
+		{
+			"name": "CompositeCardBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"items",
+				"layout",
+				"action",
+				"gap"
+			],
+			"propsNotExercised": [
+				"responsive"
+			],
+			"enums":
+			{
+				"layout":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "responsive breakpoints (2 columns under 768 px) are not applied; rows follow react-ui's row configuration"
+		},
+		{
+			"name": "CompositeCardItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 4,
+			"propsRead": [
+				"header",
+				"body",
+				"footer"
+			],
+			"propsNotExercised": [
+				"id"
+			],
+			"enums":
+			{
+			},
+			"notes": "data component: its block reads it; `id` goes into the click context, read when a card is clicked"
+		},
+		{
+			"name": "ContextCardBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"items",
+				"layout",
+				"action",
+				"gap"
+			],
+			"propsNotExercised": [
+				"responsive"
+			],
+			"enums":
+			{
+				"layout":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "responsive breakpoints (2 columns under 768 px) are not applied; rows follow react-ui's row configuration"
+		},
+		{
+			"name": "ContextCardItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 6,
+			"propsRead": [
+				"title",
+				"body",
+				"bgColor",
+				"bgImageSrc",
+				"bgImageAlt"
+			],
+			"propsNotExercised": [
+				"id"
+			],
+			"enums":
+			{
+				"bgColor":
+				{
+					"values": 1,
+					"notUsed": []
+				}
+			},
+			"notes": "data component: its block reads it; `id` goes into the click context, read when a card is clicked"
+		},
+		{
+			"name": "DatePicker",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"name",
+				"mode",
+				"rules",
+				"value"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"mode":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "EditableTable",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"name",
+				"columns",
+				"data"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "EntityList",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"rows",
+				"size",
+				"header",
+				"footer"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"size":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "FollowUpBlock",
+			"libraries": [
+				"openui-chat"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"items"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "FollowUpItem",
+			"libraries": [
+				"openui-chat"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"text"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "Form",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"name",
+				"buttons",
+				"fields"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "FormControl",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"label",
+				"input",
+				"hint"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "HorizontalBarChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"labels",
+				"series",
+				"variant",
+				"xLabel",
+				"yLabel"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "Icon",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"name",
+				"category"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "IconButton",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 6,
+			"propsRead": [
+				"name",
+				"icon",
+				"variant",
+				"size"
+			],
+			"propsNotExercised": [
+				"action",
+				"shape"
+			],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 3,
+					"notUsed": []
+				},
+				"size":
+				{
+					"values": 4,
+					"notUsed": []
+				},
+				"shape":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "`action` is read when clicked; shape \"circle\" keeps the square radius"
+		},
+		{
+			"name": "IconText",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 6,
+			"propsTotal": 7,
+			"propsRead": [
+				"icon",
+				"iconVariant",
+				"title",
+				"subtitle",
+				"bold",
+				"layout"
+			],
+			"propsNotExercised": [
+				"iconSize"
+			],
+			"enums":
+			{
+				"iconVariant":
+				{
+					"values": 8,
+					"notUsed": []
+				},
+				"iconSize":
+				{
+					"values": 8,
+					"notUsed": []
+				},
+				"layout":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "`iconSize` is ignored, as in react-ui (the badge is always 36 px); filled and soft draw as neutral, as in react-ui"
+		},
+		{
+			"name": "Image",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"alt",
+				"src"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "ImageBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"src",
+				"alt"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "ImageGallery",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"images"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "first image large, then up to four thumbnails; Show All toggles the rest; a click opens a preview on the overlay layer"
+		},
+		{
+			"name": "ImageText",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 7,
+			"propsTotal": 7,
+			"propsRead": [
+				"src",
+				"alt",
+				"title",
+				"subtitle",
+				"bold",
+				"layout",
+				"imageSize"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"layout":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "ImageTextLarge",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"src",
+				"alt",
+				"title",
+				"subtitle",
+				"bold"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "InlineHeader",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"heading",
+				"description"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "Input",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"name",
+				"placeholder",
+				"type",
+				"rules",
+				"value"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"type":
+				{
+					"values": 5,
+					"notUsed": []
+				}
+			},
+			"notes": "stays editable while streaming (react-ui disables it); actions wait"
+		},
+		{
+			"name": "Label",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"text"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "LineChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 6,
+			"propsTotal": 6,
+			"propsRead": [
+				"labels",
+				"series",
+				"variant",
+				"xLabel",
+				"yLabel",
+				"height"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "ListBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"items",
+				"variant",
+				"size"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				},
+				"size":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "ListItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"title",
+				"subtitle",
+				"image",
+				"actionLabel",
+				"action"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "MarkDownRenderer",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"textMarkdown",
+				"variant"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "MetricIndicatorInline",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"value",
+				"subtext",
+				"trend"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "MetricIndicatorWithStrikethrough",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": false,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"value",
+				"subtext",
+				"previousValue",
+				"trend"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "Modal",
+			"libraries": [
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"title",
+				"open",
+				"children",
+				"size"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"size":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "OptionCard",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"value",
+				"title",
+				"subtitle",
+				"topContent",
+				"disabled"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "OptionCards",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"name",
+				"type",
+				"items",
+				"rules",
+				"defaultValue"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"type":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "OverviewCardBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"items",
+				"layout",
+				"action",
+				"gap"
+			],
+			"propsNotExercised": [
+				"responsive"
+			],
+			"enums":
+			{
+				"layout":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "responsive breakpoints (2 columns under 768 px) are not applied; rows follow react-ui's row configuration"
+		},
+		{
+			"name": "OverviewCardItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 3,
+			"propsRead": [
+				"top",
+				"bottom"
+			],
+			"propsNotExercised": [
+				"id"
+			],
+			"enums":
+			{
+			},
+			"notes": "data component: its block reads it; `id` goes into the click context, read when a card is clicked"
+		},
+		{
+			"name": "PieChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"labels",
+				"values",
+				"variant",
+				"appearance"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				},
+				"appearance":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "Point",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 3,
+			"propsRead": [
+				"x",
+				"y"
+			],
+			"propsNotExercised": [
+				"z"
+			],
+			"enums":
+			{
+			},
+			"notes": "data component; `z` (bubble size) is not drawn"
+		},
+		{
+			"name": "RadarChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"labels",
+				"series"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "RadialChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"labels",
+				"values"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "RadioGroup",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"name",
+				"items",
+				"defaultValue",
+				"rules",
+				"value"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "RadioItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"label",
+				"description",
+				"value"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "ScatterChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"datasets",
+				"xLabel",
+				"yLabel"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "ScatterSeries",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"name",
+				"points"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "SectionBlock",
+			"libraries": [
+				"openui-chat"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"sections",
+				"isFoldable"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "SectionItem",
+			"libraries": [
+				"openui-chat"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"value",
+				"trigger",
+				"content"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "Select",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 6,
+			"propsTotal": 6,
+			"propsRead": [
+				"name",
+				"items",
+				"placeholder",
+				"rules",
+				"value",
+				"size"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"size":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "SelectItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"value",
+				"label"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "Separator",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 2,
+			"propsRead": [
+				"orientation"
+			],
+			"propsNotExercised": [
+				"decorative"
+			],
+			"enums":
+			{
+				"orientation":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "`decorative` only affects accessibility in react-ui"
+		},
+		{
+			"name": "Series",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"category",
+				"values"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "SingleStackedBarChart",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"labels",
+				"values"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "Slice",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 0,
+			"propsTotal": 2,
+			"propsRead": [],
+			"propsNotExercised": [
+				"category",
+				"value"
+			],
+			"enums":
+			{
+			},
+			"notes": "data only; the 0.20.7 schema gives it no slot outside Stack(any[]), where it draws nothing, as in react-ui"
+		},
+		{
+			"name": "Slider",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 8,
+			"propsTotal": 9,
+			"propsRead": [
+				"name",
+				"min",
+				"max",
+				"step",
+				"defaultValue",
+				"label",
+				"rules",
+				"value"
+			],
+			"propsNotExercised": [
+				"variant"
+			],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "continuous and discrete share one track that snaps by `step`; react-ui adds number inputs or selects in the header"
+		},
+		{
+			"name": "SnippetCardBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 5,
+			"propsRead": [
+				"items",
+				"action",
+				"gap"
+			],
+			"propsNotExercised": [
+				"layout",
+				"responsive"
+			],
+			"enums":
+			{
+				"layout":
+				{
+					"values": 1,
+					"notUsed": []
+				}
+			},
+			"notes": "grid only, as in react-ui (layout is not read); responsive breakpoints are not applied"
+		},
+		{
+			"name": "SnippetCardItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 3,
+			"propsRead": [
+				"lhs",
+				"rhs"
+			],
+			"propsNotExercised": [
+				"id"
+			],
+			"enums":
+			{
+			},
+			"notes": "data component: its block reads it; `id` goes into the click context, read when a card is clicked"
+		},
+		{
+			"name": "Stack",
+			"libraries": [
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 6,
+			"propsTotal": 6,
+			"propsRead": [
+				"children",
+				"direction",
+				"gap",
+				"align",
+				"justify",
+				"wrap"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"direction":
+				{
+					"values": 2,
+					"notUsed": []
+				},
+				"gap":
+				{
+					"values": 7,
+					"notUsed": []
+				},
+				"align":
+				{
+					"values": 5,
+					"notUsed": []
+				},
+				"justify":
+				{
+					"values": 6,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "Steps",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"items"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "StepsItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"title",
+				"details"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "SwitchGroup",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"name",
+				"items",
+				"variant",
+				"value"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "SwitchItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"label",
+				"description",
+				"name",
+				"defaultChecked"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "TabItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"value",
+				"trigger",
+				"content"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": "data component: its parent reads it"
+		},
+		{
+			"name": "Table",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"columns"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "Tabs",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 1,
+			"propsTotal": 1,
+			"propsRead": [
+				"items"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "Tag",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 4,
+			"propsRead": [
+				"text",
+				"icon",
+				"size",
+				"variant"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"size":
+				{
+					"values": 3,
+					"notUsed": []
+				},
+				"variant":
+				{
+					"values": 5,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "TagBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"tags",
+				"size"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"size":
+				{
+					"values": 3,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "Text",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"value",
+				"subtext",
+				"subtextVariant",
+				"size"
+			],
+			"propsNotExercised": [
+				"variant"
+			],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 2,
+					"notUsed": []
+				},
+				"subtextVariant":
+				{
+					"values": 3,
+					"notUsed": []
+				},
+				"size":
+				{
+					"values": 4,
+					"notUsed": []
+				}
+			},
+			"notes": "`variant` number uses the same Inter styles as text, as in react-ui"
+		},
+		{
+			"name": "TextArea",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 5,
+			"propsTotal": 5,
+			"propsRead": [
+				"name",
+				"placeholder",
+				"rows",
+				"rules",
+				"value"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+			},
+			"notes": ""
+		},
+		{
+			"name": "TextCallout",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 3,
+			"propsTotal": 3,
+			"propsRead": [
+				"variant",
+				"title",
+				"description"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"variant":
+				{
+					"values": 5,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "TextContent",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 2,
+			"propsTotal": 2,
+			"propsRead": [
+				"text",
+				"size"
+			],
+			"propsNotExercised": [],
+			"enums":
+			{
+				"size":
+				{
+					"values": 5,
+					"notUsed": []
+				}
+			},
+			"notes": ""
+		},
+		{
+			"name": "VisualCardBlock",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": false,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"items",
+				"layout",
+				"action",
+				"gap"
+			],
+			"propsNotExercised": [
+				"responsive"
+			],
+			"enums":
+			{
+				"layout":
+				{
+					"values": 2,
+					"notUsed": []
+				}
+			},
+			"notes": "responsive breakpoints (2 columns under 768 px) are not applied; rows follow react-ui's row configuration"
+		},
+		{
+			"name": "VisualCardItem",
+			"libraries": [
+				"openui-chat",
+				"openui-playground"
+			],
+			"renderedNatively": true,
+			"dataOnly": true,
+			"inKitchenSinks": true,
+			"propsHandled": 4,
+			"propsTotal": 5,
+			"propsRead": [
+				"body",
+				"bgImageSrc",
+				"tag",
+				"bgImageAlt"
+			],
+			"propsNotExercised": [
+				"id"
+			],
+			"enums":
+			{
+			},
+			"notes": "data component: its block reads it; `id` goes into the click context, read when a card is clicked"
+		}
+	]
+}

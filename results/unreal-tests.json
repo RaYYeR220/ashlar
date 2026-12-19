@@ -1,11 +1,11 @@
 ﻿{
     "engine":  "5.8",
     "filter":  "Ashlar",
-    "succeeded":  21,
+    "succeeded":  29,
     "succeededWithWarnings":  0,
     "failed":  0,
     "notRun":  0,
-    "total":  21,
+    "total":  29,
     "tests":  [
                   {
                       "name":  "Ashlar.Charts.Normalize",
@@ -135,6 +135,62 @@
                   },
                   {
                       "name":  "Ashlar.Net.Sse.SplitUtf8",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.CaretSurvivesStreaming",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.Coverage",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.ErrorBoundaryAndCustomComponents",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.FixtureInteractions",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.FormValidation",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.KeyedMovesAndBindings",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.LibrariesInSync",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.Streaming",
                       "state":  "Success",
                       "errors":  [
 
