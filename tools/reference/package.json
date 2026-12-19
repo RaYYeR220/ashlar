@@ -12,7 +12,8 @@
     "corpus": "node src/corpus.mjs",
     "harvest": "node src/harvest.mjs",
     "summarize": "node src/cli.mjs",
-    "verify": "node src/verify.mjs"
+    "verify": "node src/verify.mjs",
+    "prompts": "node src/prompts.mjs"
   },
   "dependencies": {
     "@openuidev/lang-core": "1.3.1",

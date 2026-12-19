@@ -1,0 +1,290 @@
+{
+  "about": "Libraries authored in code for the prompt corpus (src/prompts.mjs). Each is built twice: with zod and createLibrary/extend by the oracle, and with ashlar::LibraryBuilder by ashlar-prompts. A schema node is {\"t\": kind, ...}: string, number, boolean, any, enum {values}, literal {value}, array {of}, object {shape}, union {of}, record {key, value}, optional/nullable {of}, default {of, value}, reactive {of} (a bindable prop), named {name, of} (tagSchemaId), type {name} (a shared entry of `types`, the same schema object every time), ref {component} (a component's props), action (action()), actionRef {name} (steps.OpenUrl.ref, steps.ToAssistant.ref, or a library action's ref).",
+  "libraries": [
+    {
+      "name": "travel",
+      "from": "thesysdev/openui packages/swift-lang/Tests/SharedFixtureTests/Fixtures/reference.mjs (the Swift and Kotlin shared fixture)",
+      "root": "Screen",
+      "types": {
+        "Rules": { "t": "object", "shape": {
+          "required": { "t": "optional", "of": { "t": "boolean" } },
+          "email": { "t": "optional", "of": { "t": "boolean" } },
+          "url": { "t": "optional", "of": { "t": "boolean" } },
+          "numeric": { "t": "optional", "of": { "t": "boolean" } },
+          "min": { "t": "optional", "of": { "t": "number" } },
+          "max": { "t": "optional", "of": { "t": "number" } },
+          "minLength": { "t": "optional", "of": { "t": "number" } },
+          "maxLength": { "t": "optional", "of": { "t": "number" } },
+          "pattern": { "t": "optional", "of": { "t": "string" } }
+        } },
+        "ImageRef": { "t": "object", "shape": { "src": { "t": "string" }, "alt": { "t": "optional", "of": { "t": "string" } } } }
+      },
+      "components": [
+        { "name": "Screen", "description": "A screen.", "props": {
+          "title": { "t": "string" },
+          "children": { "t": "array", "of": { "t": "union", "of": [
+            { "t": "ref", "component": "Tabs" }, { "t": "ref", "component": "Row" }, { "t": "ref", "component": "SeatPicker" },
+            { "t": "ref", "component": "PassengerCount" }, { "t": "ref", "component": "FlightCard" } ] } }
+        } },
+        { "name": "FlightCard", "description": "A flight between two airports.", "props": {
+          "from": { "t": "string" },
+          "to": { "t": "string" },
+          "price": { "t": "optional", "of": { "t": "number" } },
+          "cabin": { "t": "default", "of": { "t": "enum", "values": ["economy", "business", "premium-economy"] }, "value": "economy" },
+          "onBook": { "t": "optional", "of": { "t": "action" } }
+        } },
+        { "name": "Series", "description": "One data series.", "props": {
+          "name": { "t": "string" },
+          "values": { "t": "array", "of": { "t": "number" } }
+        } },
+        { "name": "LineChart", "description": "Lines over categories.", "props": {
+          "labels": { "t": "array", "of": { "t": "string" } },
+          "series": { "t": "array", "of": { "t": "ref", "component": "Series" } }
+        } },
+        { "name": "TabItem", "description": "One tab.", "props": {
+          "label": { "t": "string" },
+          "content": { "t": "array", "of": { "t": "union", "of": [ { "t": "ref", "component": "FlightCard" }, { "t": "ref", "component": "LineChart" } ] } }
+        } },
+        { "name": "Tabs", "description": "Tabs over content.", "props": {
+          "items": { "t": "array", "of": { "t": "ref", "component": "TabItem" } }
+        } },
+        { "name": "Row", "description": "A row with a leading item.", "props": {
+          "leading": { "t": "union", "of": [ { "t": "string" }, { "t": "type", "name": "ImageRef" }, { "t": "ref", "component": "FlightCard" } ] },
+          "title": { "t": "string" }
+        } },
+        { "name": "SeatPicker", "description": "Pick a seat.", "props": {
+          "name": { "t": "string" },
+          "seats": { "t": "array", "of": { "t": "string" } },
+          "rules": { "t": "optional", "of": { "t": "type", "name": "Rules" } },
+          "value": { "t": "reactive", "of": { "t": "optional", "of": { "t": "string" } } }
+        } },
+        { "name": "PassengerCount", "description": "Count passengers.", "props": {
+          "count": { "t": "reactive", "of": { "t": "number" } }
+        } }
+      ],
+      "componentGroups": [
+        { "name": "Travel", "components": ["Screen", "FlightCard", "Row", "Tabs", "TabItem"], "notes": ["- Show flights as FlightCard."] },
+        { "name": "Charts", "components": ["LineChart", "Series"] },
+        { "name": "Forms", "components": ["SeatPicker", "PassengerCount"], "notes": ["- Wrap fields in a form."] }
+      ],
+      "functions": [
+        { "name": "FormatPrice", "description": "Join amount and currency.", "params": { "amount": { "t": "number" }, "currency": { "t": "string" } }, "returns": { "t": "string" } }
+      ],
+      "actions": [
+        { "name": "CopyToClipboard", "description": "Copy a text.", "params": { "text": { "t": "string" } } }
+      ],
+      "tools": [
+        { "name": "search_flights", "description": "Search flights between two airports.",
+          "inputSchema": { "type": "object", "properties": { "from": { "type": "string" }, "to": { "type": "string" }, "date": { "type": "string" } }, "required": ["from", "to"] },
+          "outputSchema": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "price": { "type": "number" } }, "required": ["code", "price"] } } }
+      ]
+    },
+    {
+      "name": "named-types",
+      "from": "thesysdev/openui packages/kotlin-lang/openui-fixture-it/src/test/resources/named-types/reference.mjs",
+      "root": "Box",
+      "types": {
+        "Color": { "t": "named", "name": "Color", "of": { "t": "enum", "values": ["red", "dark-green"] } },
+        "Point": { "t": "named", "name": "Point", "of": { "t": "object", "shape": { "x": { "t": "number" }, "y": { "t": "number" } } } },
+        "NodeU": { "t": "named", "name": "Node", "of": { "t": "union", "of": [ { "t": "ref", "component": "Text" }, { "t": "ref", "component": "Icon" } ] } }
+      },
+      "components": [
+        { "name": "Box", "description": "A box.", "props": {
+          "children": { "t": "array", "of": { "t": "type", "name": "NodeU" } },
+          "background": { "t": "optional", "of": { "t": "type", "name": "Color" } },
+          "at": { "t": "optional", "of": { "t": "type", "name": "Point" } },
+          "in": { "t": "optional", "of": { "t": "string" } },
+          "trigger": { "t": "optional", "of": { "t": "union", "of": [ { "t": "string" }, { "t": "array", "of": { "t": "type", "name": "NodeU" } } ] } }
+        } },
+        { "name": "Text", "description": "Text or children.", "props": {
+          "text": { "t": "union", "of": [ { "t": "string" }, { "t": "array", "of": { "t": "ref", "component": "Icon" } } ] },
+          "color": { "t": "optional", "of": { "t": "type", "name": "Color" } }
+        } },
+        { "name": "Icon", "description": "An icon.", "props": { "name": { "t": "string" } } },
+        { "name": "Input", "description": "An input.", "props": {
+          "name": { "t": "string" },
+          "value": { "t": "reactive", "of": { "t": "optional", "of": { "t": "union", "of": [ { "t": "string" }, { "t": "number" } ] } } }
+        } }
+      ],
+      "functions": [
+        { "name": "Pick", "description": "Picks.", "params": { "in": { "t": "string" }, "limit": { "t": "optional", "of": { "t": "number" } }, "key": { "t": "string" } },
+          "returns": { "t": "nullable", "of": { "t": "union", "of": [ { "t": "string" }, { "t": "number" } ] } } },
+        { "name": "Stats", "description": "Stats.", "params": { "values": { "t": "array", "of": { "t": "number" } } },
+          "returns": { "t": "record", "key": { "t": "string" }, "value": { "t": "number" } } },
+        { "name": "Where", "description": "Where.", "params": { "id": { "t": "string" } },
+          "returns": { "t": "object", "shape": { "x": { "t": "number" }, "y": { "t": "optional", "of": { "t": "number" } } } } },
+        { "name": "Half", "description": "Halves.", "params": { "x": { "t": "number" } }, "returns": { "t": "nullable", "of": { "t": "number" } } }
+      ],
+      "tools": [
+        { "name": "find_places", "description": "Find places.",
+          "inputSchema": { "type": "object", "properties": { "query": { "type": "string", "description": "What to look for." }, "limit": { "type": "number", "description": "At most this many." } }, "required": ["query"] },
+          "outputSchema": { "type": "array", "items": { "type": "string" } } }
+      ]
+    },
+    {
+      "name": "workshop",
+      "from": "synthetic: an Unreal scene library (3D viewport, actor picker, sliders) with every schema kind the builder supports",
+      "id": "workshop",
+      "root": "Stack",
+      "types": {
+        "Vec3": { "t": "named", "name": "Vec3", "of": { "t": "object", "shape": { "x": { "t": "number" }, "y": { "t": "number" }, "z": { "t": "number" } } } },
+        "Unit": { "t": "named", "name": "Unit", "of": { "t": "enum", "values": ["cm", "m"] } },
+        "Rules": { "t": "object", "shape": { "required": { "t": "optional", "of": { "t": "boolean" } }, "min": { "t": "optional", "of": { "t": "number" } }, "max": { "t": "optional", "of": { "t": "number" } } } },
+        "Media": { "t": "named", "name": "Media", "of": { "t": "union", "of": [ { "t": "ref", "component": "Image" }, { "t": "ref", "component": "Viewport" } ] } },
+        "ShadowsComponent": { "t": "named", "name": "Badge", "of": { "t": "object", "shape": { "label": { "t": "string" } } } },
+        "SecondVec3": { "t": "named", "name": "Vec3", "of": { "t": "object", "shape": { "w": { "t": "number" } } } },
+        "ShadowsAction": { "t": "named", "name": "OpenUrl", "of": { "t": "enum", "values": ["tab", "window"] } },
+        "Tone": { "t": "enum", "values": ["info", "warn", "error"] }
+      },
+      "components": [
+        { "name": "Stack", "description": "Lays out children in a column or a row.", "props": {
+          "children": { "t": "array", "of": { "t": "union", "of": [
+            { "t": "ref", "component": "Stack" }, { "t": "ref", "component": "Text" }, { "t": "ref", "component": "Button" },
+            { "t": "ref", "component": "Viewport" }, { "t": "ref", "component": "ActorPicker" }, { "t": "ref", "component": "Badge" },
+            { "t": "ref", "component": "Gallery" }, { "t": "ref", "component": "Slider" } ] } },
+          "direction": { "t": "default", "of": { "t": "enum", "values": ["row", "column"] }, "value": "column" },
+          "gap": { "t": "default", "of": { "t": "number" }, "value": 8 },
+          "wrap": { "t": "optional", "of": { "t": "boolean" } }
+        } },
+        { "name": "Text", "description": "A run of text.", "props": {
+          "text": { "t": "string" },
+          "size": { "t": "optional", "of": { "t": "enum", "values": ["sm", "md", "lg"] } },
+          "color": { "t": "nullable", "of": { "t": "string" } }
+        } },
+        { "name": "Button", "description": "A clickable button.", "props": {
+          "label": { "t": "string" },
+          "action": { "t": "optional", "of": { "t": "action" } },
+          "variant": { "t": "optional", "of": { "t": "union", "of": [ { "t": "literal", "value": "primary" }, { "t": "literal", "value": "ghost" } ] } },
+          "share": { "t": "optional", "of": { "t": "union", "of": [ { "t": "actionRef", "name": "CopyToClipboard" }, { "t": "actionRef", "name": "OpenUrl" } ] } },
+          "onAsk": { "t": "optional", "of": { "t": "actionRef", "name": "ToAssistant" } }
+        } },
+        { "name": "Viewport", "description": "Renders a 3D asset in a live viewport. Units are centimeters unless `unit` says otherwise.", "props": {
+          "asset": { "t": "string" },
+          "position": { "t": "optional", "of": { "t": "type", "name": "Vec3" } },
+          "rotation": { "t": "optional", "of": { "t": "type", "name": "Vec3" } },
+          "scale": { "t": "default", "of": { "t": "number" }, "value": 1 },
+          "unit": { "t": "default", "of": { "t": "type", "name": "Unit" }, "value": "cm" },
+          "camera": { "t": "optional", "of": { "t": "object", "shape": { "fov": { "t": "number" }, "near": { "t": "optional", "of": { "t": "number" } }, "far": { "t": "default", "of": { "t": "number" }, "value": 10000 } } } },
+          "tags": { "t": "default", "of": { "t": "array", "of": { "t": "string" } }, "value": [] },
+          "meta": { "t": "optional", "of": { "t": "record", "key": { "t": "string" }, "value": { "t": "any" } } },
+          "debug": { "t": "default", "of": { "t": "boolean" }, "value": false },
+          "axis": { "t": "optional", "of": { "t": "literal", "value": 3 } },
+          "lit": { "t": "optional", "of": { "t": "literal", "value": true } },
+          "light": { "t": "default", "of": { "t": "object", "shape": { "color": { "t": "string" }, "intensity": { "t": "number" } } }, "value": { "color": "#ffffff", "intensity": 1.5 } }
+        } },
+        { "name": "ActorPicker", "description": "Pick actors from the level.", "props": {
+          "name": { "t": "string" },
+          "actors": { "t": "array", "of": { "t": "string" } },
+          "value": { "t": "reactive", "of": { "t": "optional", "of": { "t": "string" } } },
+          "rules": { "t": "optional", "of": { "t": "type", "name": "Rules" } },
+          "selection": { "t": "reactive", "of": { "t": "optional", "of": { "t": "array", "of": { "t": "string" } } } }
+        } },
+        { "name": "Badge", "description": "A small status label.", "props": {
+          "label": { "t": "string" },
+          "tone": { "t": "optional", "of": { "t": "type", "name": "Tone" } }
+        } },
+        { "name": "Image", "description": "A picture.", "props": {
+          "src": { "t": "string" },
+          "alt": { "t": "optional", "of": { "t": "string" } }
+        } },
+        { "name": "Gallery", "description": "Media in a grid.", "props": {
+          "items": { "t": "array", "of": { "t": "type", "name": "Media" } },
+          "caption": { "t": "optional", "of": { "t": "union", "of": [ { "t": "string" }, { "t": "ref", "component": "Text" } ] } },
+          "badge": { "t": "optional", "of": { "t": "type", "name": "ShadowsComponent" } },
+          "extent": { "t": "optional", "of": { "t": "type", "name": "SecondVec3" } },
+          "openIn": { "t": "optional", "of": { "t": "type", "name": "ShadowsAction" } },
+          "hero": { "t": "nullable", "of": { "t": "type", "name": "Media" } },
+          "tone": { "t": "type", "name": "Tone" }
+        } },
+        { "name": "Slider", "description": "A number input on a track.", "props": {
+          "name": { "t": "string" },
+          "min": { "t": "number" },
+          "max": { "t": "number" },
+          "value": { "t": "reactive", "of": { "t": "default", "of": { "t": "number" }, "value": 0 } },
+          "step": { "t": "nullable", "of": { "t": "union", "of": [ { "t": "number" }, { "t": "string" } ] } }
+        } },
+        { "name": "Legend", "description": "", "props": {
+          "10": { "t": "string" },
+          "2": { "t": "optional", "of": { "t": "string" } },
+          "text": { "t": "string" }
+        } }
+      ],
+      "componentGroups": [
+        { "name": "Layout", "components": ["Stack", "Gallery"], "notes": ["- Stack is the root.", "- Prefer Gallery for more than three images."] },
+        { "name": "Scene", "components": ["Viewport", "ActorPicker", "Viewport"] },
+        { "name": "Controls", "components": ["Button", "Slider"], "notes": [] },
+        { "name": "Status", "components": ["Badge"] }
+      ],
+      "functions": [
+        { "name": "Distance", "description": "Distance between two points, in the points' unit.", "params": { "a": { "t": "type", "name": "Vec3" }, "b": { "t": "type", "name": "Vec3" } }, "returns": { "t": "number" } },
+        { "name": "Format", "description": "Format a length.", "params": { "value": { "t": "number" }, "unit": { "t": "optional", "of": { "t": "type", "name": "Unit" } } }, "returns": { "t": "string" } },
+        { "name": "Clamp", "description": "Clamp a value into a range.", "params": { "value": { "t": "number" }, "min": { "t": "default", "of": { "t": "number" }, "value": 0 }, "max": { "t": "default", "of": { "t": "number" }, "value": 1 } }, "returns": { "t": "number" } },
+        { "name": "Lookup", "description": "Read a key from a table.", "params": { "table": { "t": "record", "key": { "t": "string" }, "value": { "t": "string" } }, "key": { "t": "string" } } },
+        { "name": "Pick", "description": "First match.", "params": { "items": { "t": "array", "of": { "t": "ref", "component": "Badge" } } }, "returns": { "t": "nullable", "of": { "t": "ref", "component": "Badge" } } },
+        { "name": "Tones", "description": "Every tone.", "params": {}, "returns": { "t": "array", "of": { "t": "type", "name": "Tone" } } }
+      ],
+      "actions": [
+        { "name": "CopyToClipboard", "description": "Copy text to the clipboard.", "params": { "text": { "t": "string" } } },
+        { "name": "SpawnActor", "description": "Spawn an actor of a class into the level.", "params": { "class": { "t": "string" }, "at": { "t": "optional", "of": { "t": "type", "name": "Vec3" } }, "count": { "t": "default", "of": { "t": "number" }, "value": 1 } } },
+        { "name": "Focus", "description": "Move the editor camera to the selection.", "params": {} }
+      ],
+      "tools": [
+        "refresh_cache",
+        { "name": "list_actors", "description": "List actors in the open level.",
+          "inputSchema": { "type": "object", "properties": { "class": { "type": "string" }, "limit": { "type": "integer" } }, "required": [] },
+          "outputSchema": { "type": "object", "properties": { "actors": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "x": { "type": "number" } } } }, "count": { "type": "integer" } } } }
+      ]
+    },
+    {
+      "name": "workshop-extended",
+      "from": "synthetic: workshop.extend() with every verb",
+      "base": "workshop",
+      "extend": {
+        "components": {
+          "add": [
+            { "component": { "name": "Gizmo", "description": "A transform gizmo for the selection.", "props": {
+              "mode": { "t": "enum", "values": ["translate", "rotate", "scale"] },
+              "target": { "t": "optional", "of": { "t": "ref", "component": "Viewport" } }
+            } }, "slots": ["Stack"] },
+            { "component": { "name": "Video", "description": "A video clip.", "props": { "src": { "t": "string" }, "loop": { "t": "default", "of": { "t": "boolean" }, "value": true } } }, "slots": ["Gallery.items", "Gallery.items"] },
+            { "name": "Light", "description": "A light in the scene.", "props": {
+              "kind": { "t": "enum", "values": ["point", "spot", "directional"] },
+              "color": { "t": "optional", "of": { "t": "string" } },
+              "at": { "t": "optional", "of": { "t": "ref", "component": "Viewport" } }
+            } }
+          ],
+          "override": [
+            { "name": "Text", "description": "A run of text, with an optional icon.", "props": {
+              "text": { "t": "string" },
+              "icon": { "t": "optional", "of": { "t": "ref", "component": "Image" } },
+              "size": { "t": "optional", "of": { "t": "enum", "values": ["sm", "md", "lg", "xl"] } }
+            } }
+          ],
+          "remove": ["Badge"]
+        },
+        "functions": {
+          "add": [
+            { "name": "Snap", "description": "Snap a value to a grid.", "params": { "value": { "t": "number" }, "grid": { "t": "default", "of": { "t": "number" }, "value": 10 } }, "returns": { "t": "number" } }
+          ]
+        },
+        "actions": {
+          "add": [
+            { "name": "Select", "description": "Select actors by name.", "params": { "names": { "t": "array", "of": { "t": "string" } } } }
+          ]
+        }
+      }
+    },
+    {
+      "name": "bare",
+      "from": "synthetic: no root, no groups, empty descriptions, a component prop that refers to a later component",
+      "components": [
+        { "name": "Panel", "description": "", "props": { "body": { "t": "ref", "component": "Note" }, "extra": { "t": "optional", "of": { "t": "array", "of": { "t": "ref", "component": "Note" } } } } },
+        { "name": "Note", "description": "Plain text.", "props": { "text": { "t": "string" } } },
+        { "name": "Empty", "description": "Nothing.", "props": {} }
+      ],
+      "componentGroups": [
+        { "name": "All", "components": ["Note", "Ghost", "Note"], "notes": ["- Ghost is not a component."] }
+      ]
+    }
+  ]
+}
