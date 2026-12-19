@@ -1,0 +1,36 @@
+# Review Ashlar in five minutes
+
+## 1. See it (1 minute)
+
+- Video: VIDEO_LINK
+- Screenshots: `docs/media/level/` (the demo scene), `docs/media/components/` (kitchen-sink programs mid-stream and final), `docs/media/product/` (conversation with Monid, 3D preview, Editor tab), `docs/media/primitives/` (native charts and controls, light and dark).
+
+## 2. Run it without a key (2 minutes)
+
+1. Download `AshlarDemo-Win64.zip` from the [latest release](RELEASE_LINK), unzip, run `AshlarDemo.exe`. It starts in **Replay** mode: recorded model answers play back with their original timing, so nothing needs a key, an account or a network connection.
+2. Click a suggestion chip (for example *Generate a 3D lantern prop*). Watch the answer build on the right-hand panel and on the screen in the room while it streams.
+3. Type into a form field while the answer is still arriving: the text and caret stay put as the rest of the screen streams in.
+4. Press **Place in level** under the 3D preview: the lantern lands on the shelf and lights the room.
+
+With your own key, set a provider in Project Settings → Plugins → Ashlar (or the `THESYS_API_KEY` / `OPENAI`-compatible variables) and the same panel talks to a live model.
+
+## 3. Check the claims against the judging criteria
+
+| Criterion | Evidence | Reproduce |
+|---|---|---|
+| **Spec coverage** | All official conformance fixtures pass: <!--n:conformance.l1-->59/59<!--/n--> Level 1, <!--n:conformance.l2-->12/12<!--/n--> Level 2 (interactions), <!--n:conformance.validation-->19/19<!--/n--> validation. <!--n:coverage.components-->86/86<!--/n--> standard components rendered natively, <!--n:coverage.enums-->189/189<!--/n--> enum values exercised. System prompts byte-identical to lang-core: <!--n:prompts.passed-->847/847<!--/n-->. | `results/conformance.json`, `results/coverage.json`, `results/prompts.json`; `core/build.ps1` runs the core suites |
+| **Streaming** | <!--n:diff.states-->2,805,101<!--/n--> streamed states equal `@openuidev/lang-core` 1.3.1 (<!--n:diff.mismatches-->0<!--/n--> mismatches), including real model streams with their recorded chunk boundaries. In the real Slate renderer: <!--n:streaming.recreations-->0<!--/n--> widget re-creations across <!--n:streaming.programs-->207<!--/n--> streamed programs, the streamed widget tree equals the batch-rendered tree (<!--n:streaming.mismatches-->0<!--/n--> mismatches), caret and focus survive the stream. | `results/differential.json`, `results/differential-llm.json`, `results/streaming.json`; Unreal automation `Ashlar.Renderer.Streaming`, `Ashlar.Renderer.CaretSurvivesStreaming` |
+| **Code quality** | Core: dependency-free C++20, no exceptions or RTTI, builds standalone with CMake and inside Unreal unchanged; <!--n:tests.unreal-->47/47<!--/n--> Unreal automation tests; a differential harness against the reference implementation; plugin split into focused modules. | `core/README.md`, `unreal/README.md`, `tools/reference/README.md` |
+| Reads OpenUI Lang | The core parses the full grammar of spec §1 and follows §2–§9. | `core/include/ashlar/` |
+| Renders while streaming | Each delta is parsed incrementally (completed statements cached, the pending tail re-parsed) and reconciled into existing widgets. | `Ashlar.Renderer.Streaming` |
+| Installable by others | Prebuilt plugin `Ashlar-UE5.8-Win64.zip`, install steps in the README, a demo project that uses the plugin in place. | README → Install |
+| Best Use of Monid | Model-side discovery (`monid_discover`, `monid_inspect`) and UI-side `Query`/`Mutation` bindings to `monid_run` with `maxCost`, `Idempotency-Key`, `X-Monid-Tenant`, budget checks, failover and receipts. | README → Monid; `Ashlar.Chat.Monid.*` tests |
+
+## 4. Where to look in the code
+
+- `core/src/parser.cpp` (batch parser and `StreamingParser`: completed statements are cached, only the pending tail is re-parsed), `core/src/statements.cpp` (statement boundaries), `core/src/materialize.cpp` (resolution and the evaluated tree), `core/src/runtime.cpp` (state, forms, queries, actions).
+- `unreal/Plugins/Ashlar/Source/AshlarRenderer/Private/AshlarReconciler.cpp`: keyed reconciliation.
+- `unreal/Plugins/Ashlar/Source/AshlarRenderer/Private/Views/`: one file per component family.
+- `unreal/Plugins/Ashlar/Source/AshlarChat/Private/AshlarMonidTools.cpp`: the Monid tool provider.
+
+See [CLAIMS.md](CLAIMS.md) for how each public claim is backed.
