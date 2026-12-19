@@ -398,7 +398,7 @@ struct StreamingParser::State {
             if (c == '(' || c == '[' || c == '{') {
                 ++depth;
             } else if (c == ')' || c == ']' || c == '}') {
-                depth = std::max(0, depth - 1);
+                depth = (std::max)(0, depth - 1);
             } else if (c == '?' && depth == 0) {
                 ++ternaryDepth;
             } else if (c == ':' && depth == 0 && ternaryDepth > 0) {

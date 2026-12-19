@@ -81,7 +81,7 @@ bool readText(const std::string& path, std::string& out) {
     return true;
 }
 
-std::vector<std::string> check(const std::string& id, const Value& expected, const ParseResult& result, const Library& lib,
+std::vector<std::string> compareResult(const std::string& id, const Value& expected, const ParseResult& result, const Library& lib,
                                const std::vector<std::string>* statements) {
     const CanonicalResult canon = canonicalResult(result, lib);
     std::vector<std::string> diffs;
@@ -136,8 +136,8 @@ void runProgram(const std::string& id, const std::string& dir, const std::shared
             parser.push(c.asString());
             joined += c.asString();
         }
-        prefixed("streamed", check(id, *expected, *parser.end(), *lib, nullptr));
-        prefixed("batch", check(id, *expected, parse(joined, *lib), *lib, nullptr));
+        prefixed("streamed", compareResult(id, *expected, *parser.end(), *lib, nullptr));
+        prefixed("batch", compareResult(id, *expected, parse(joined, *lib), *lib, nullptr));
         return;
     }
 
@@ -150,14 +150,14 @@ void runProgram(const std::string& id, const std::string& dir, const std::shared
     if (readText(tools::join(dir, "patch.oui"), patch)) {
         const std::string merged = mergeStatements(input, patch);
         const std::vector<std::string> names = statementNames(merged);
-        prefixed("merged", check(id, *expected, parse(merged, *lib), *lib, &names));
+        prefixed("merged", compareResult(id, *expected, parse(merged, *lib), *lib, &names));
         return;
     }
-    prefixed("batch", check(id, *expected, parse(input, *lib), *lib, nullptr));
+    prefixed("batch", compareResult(id, *expected, parse(input, *lib), *lib, nullptr));
     // Streaming equals parsing: the same text one character at a time, ended.
     StreamingParser parser(lib);
     for (char c : input) parser.push(std::string_view(&c, 1));
-    prefixed("char-streamed", check(id, *expected, *parser.end(), *lib, nullptr));
+    prefixed("char-streamed", compareResult(id, *expected, *parser.end(), *lib, nullptr));
 }
 
 void runValidation(const std::string& dir, CaseResult& out) {

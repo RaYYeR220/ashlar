@@ -21,6 +21,20 @@ add_library(ashlar_core STATIC ${ASHLAR_CORE_SOURCES})
 target_include_directories(ashlar_core PUBLIC include PRIVATE src)
 target_compile_options(ashlar_core PRIVATE ${ASHLAR_STRICT_FLAGS})
 
+# Every public header compiles on its own (one translation unit each).
+file(GLOB ASHLAR_PUBLIC_HEADERS CONFIGURE_DEPENDS include/ashlar/*.h)
+set(ASHLAR_HEADER_CHECKS "")
+foreach(header ${ASHLAR_PUBLIC_HEADERS})
+  get_filename_component(name "${header}" NAME_WE)
+  set(tu "${CMAKE_CURRENT_BINARY_DIR}/header_check/${name}.cpp")
+  file(WRITE "${tu}.in" "#include <ashlar/${name}.h>\n")
+  configure_file("${tu}.in" "${tu}" COPYONLY)
+  list(APPEND ASHLAR_HEADER_CHECKS "${tu}")
+endforeach()
+add_library(ashlar_header_check OBJECT ${ASHLAR_HEADER_CHECKS})
+target_include_directories(ashlar_header_check PRIVATE include)
+target_compile_options(ashlar_header_check PRIVATE ${ASHLAR_STRICT_FLAGS})
+
 # The default `pattern` engine wraps std::regex, which reports bad patterns by throwing, so it
 # lives in its own library built with exceptions. Hosts with their own engine skip it.
 add_library(ashlar_regex_std STATIC src/regex_std.cpp)
