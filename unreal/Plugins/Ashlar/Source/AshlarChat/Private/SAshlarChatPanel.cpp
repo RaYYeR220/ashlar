@@ -203,27 +203,7 @@ void SAshlarChatPanel::Construct(const FArguments& InArgs)
 	{
 		if (const FTurnView* View = Views.Find(Turn); View && View->Steps.IsValid())
 		{
-			View->Steps->AddSlot()
-			.AutoHeight()
-			.Padding(0.f, 2.f)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
-				.VAlign(VAlign_Top)
-				.Padding(0.f, 2.f, AshlarTokens::SpaceS, 0.f)
-				[
-					SNew(SAshlarIcon)
-					.Icon(Step.bOk ? EAshlarIcon::CircleCheck : EAshlarIcon::CircleX)
-					.Size(14.f)
-					.Color(FAshlarStyle::ColorAttr(Step.bOk ? &FAshlarPalette::TextAccentTertiary : &FAshlarPalette::TextDangerPrimary))
-				]
-				+ SHorizontalBox::Slot()
-				.FillWidth(1.f)
-				[
-					Ashlar::Text(FText::FromString(Step.Summary), EAshlarText::LabelSm, &FAshlarPalette::TextNeutralSecondary, true)
-				]
-			];
+			View->Steps->AddSlot().AutoHeight().Padding(0.f, 2.f)[MakeStepRow(Step)];
 		}
 		ScrollToEndSoon();
 	});
@@ -405,7 +385,7 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeComposer(const FText& Placeholder)
 			[
 				SAssignNew(RegenerateButton, SAshlarButton)
 				.Variant(EAshlarButtonVariant::Secondary)
-				.Size(EAshlarButtonSize::Medium)
+				.Size(EAshlarButtonSize::Large)
 				.Text(LOCTEXT("Regenerate", "Regenerate"))
 				.OnClicked(FSimpleDelegate::CreateLambda([this]() { Conversation->Regenerate(); }))
 			]
@@ -416,7 +396,7 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeComposer(const FText& Placeholder)
 			[
 				SAssignNew(SendButton, SAshlarButton)
 				.Variant(EAshlarButtonVariant::Primary)
-				.Size(EAshlarButtonSize::Medium)
+				.Size(EAshlarButtonSize::Large)
 				.Text(LOCTEXT("Send", "Send"))
 				.OnClicked(FSimpleDelegate::CreateSP(this, &SAshlarChatPanel::HandleSend))
 			]
@@ -526,7 +506,8 @@ void SAshlarChatPanel::AddTurnView(int32 TurnIndex)
 		[
 			SAssignNew(View.Status, STextBlock)
 			.Font(FAshlarStyle::Font(EAshlarText::LabelSm))
-			.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralTertiary))
+			.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))
+			.OverflowPolicy(ETextOverflowPolicy::Ellipsis)
 		]
 		+ SVerticalBox::Slot()
 		.AutoHeight()
@@ -563,11 +544,12 @@ void SAshlarChatPanel::AddTurnView(int32 TurnIndex)
 			SAssignNew(View.Footer, STextBlock)
 			.Font(FAshlarStyle::Font(EAshlarText::LabelXs))
 			.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralTertiary))
+			.OverflowPolicy(ETextOverflowPolicy::Ellipsis)
 		];
 
 	for (const FAshlarToolStep& Step : Turn->Steps)
 	{
-		View.Steps->AddSlot().AutoHeight()[Ashlar::Text(FText::FromString(Step.Summary), EAshlarText::LabelSm, &FAshlarPalette::TextNeutralSecondary, true)];
+		View.Steps->AddSlot().AutoHeight().Padding(0.f, 2.f)[MakeStepRow(Step)];
 	}
 	if (!Turn->Program.IsEmpty())
 	{
@@ -577,6 +559,28 @@ void SAshlarChatPanel::AddTurnView(int32 TurnIndex)
 	Messages->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, AshlarTokens::SpaceS)[Column];
 	RefreshTurn(TurnIndex);
 	ScrollToEndSoon();
+}
+
+TSharedRef<SWidget> SAshlarChatPanel::MakeStepRow(const FAshlarToolStep& Step) const
+{
+	// One line per tool call: an ok or failed mark, then the summary, cut with an ellipsis (full text on hover).
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot()
+		.AutoWidth()
+		.VAlign(VAlign_Center)
+		.Padding(0.f, 0.f, AshlarTokens::SpaceS, 0.f)
+		[
+			SNew(SAshlarIcon)
+			.Icon(Step.bOk ? EAshlarIcon::CircleCheck : EAshlarIcon::CircleX)
+			.Size(14.f)
+			.Color(FAshlarStyle::ColorAttr(Step.bOk ? &FAshlarPalette::TextAccentTertiary : &FAshlarPalette::TextDangerPrimary))
+		]
+		+ SHorizontalBox::Slot()
+		.FillWidth(1.f)
+		.VAlign(VAlign_Center)
+		[
+			Ashlar::FittedText(FText::FromString(Step.Summary), EAshlarText::LabelSm, &FAshlarPalette::TextNeutralSecondary)
+		];
 }
 
 TSharedRef<SWidget> SAshlarChatPanel::MakeReceiptRow(const FAshlarMonidReceipt& Receipt) const
@@ -624,7 +628,7 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeReceiptRow(const FAshlarMonidReceipt& 
 			.FillWidth(1.f)
 			.VAlign(VAlign_Center)
 			[
-				Ashlar::Text(FText::FromString(Line), EAshlarText::NumbersXs, &FAshlarPalette::TextNeutralSecondary)
+				Ashlar::FittedText(FText::FromString(Line), EAshlarText::NumbersXs, &FAshlarPalette::TextNeutralSecondary)
 			]
 			+ SHorizontalBox::Slot()
 			.AutoWidth()
@@ -643,14 +647,14 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeReceiptRow(const FAshlarMonidReceipt& 
 		.AutoHeight()
 		.Padding(0.f, 2.f, 0.f, 0.f)
 		[
-			Ashlar::Text(FText::Format(LOCTEXT("Failover", "failover from {0}"), FText::FromString(Receipt.FailoverFrom)), EAshlarText::LabelXs, &FAshlarPalette::TextAlertPrimary)
+			Ashlar::FittedText(FText::Format(LOCTEXT("Failover", "failover from {0}"), FText::FromString(Receipt.FailoverFrom)), EAshlarText::LabelXs, &FAshlarPalette::TextAlertPrimary)
 		];
 	}
 	return SNew(SAshlarFill)
 		.Fill(&FAshlarPalette::Sunk)
 		.Outline(&FAshlarPalette::BorderDefault)
 		.Radius(AshlarTokens::RadiusL)
-		.Padding(FMargin(AshlarTokens::SpaceM, AshlarTokens::SpaceXs))
+		.Padding(FMargin(AshlarTokens::SpaceM, AshlarTokens::SpaceS))
 		[
 			Box
 		];
