@@ -2,6 +2,7 @@
 
 // The error object of language.md, section 8.3.
 
+#include <ashlar/export.h>
 #include <ashlar/value.h>
 
 #include <optional>
@@ -10,7 +11,7 @@
 
 namespace ashlar {
 
-struct Error {
+struct ASHLAR_API Error {
     /// "parser", "runtime", "query" or "mutation".
     std::string source = "parser";
     /// One of the 16 codes of section 8.2, e.g. "missing-required".

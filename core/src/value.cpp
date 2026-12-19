@@ -19,6 +19,40 @@ const Element& Value::asElement() const { return *std::get<std::shared_ptr<const
 const ActionPlan& Value::asAction() const { return *std::get<std::shared_ptr<const ActionPlan>>(data_); }
 const Binding& Value::asBinding() const { return *std::get<std::shared_ptr<const Binding>>(data_); }
 
+namespace {
+template <typename T, typename Storage>
+const T* payloadIf(const Storage& data) noexcept {
+    const auto* p = std::get_if<std::shared_ptr<const T>>(&data);
+    return p ? p->get() : nullptr;
+}
+}  // namespace
+
+const Array* Value::asArrayPtr() const noexcept { return payloadIf<Array>(data_); }
+const Object* Value::asObjectPtr() const noexcept { return payloadIf<Object>(data_); }
+const Element* Value::asElementPtr() const noexcept { return payloadIf<Element>(data_); }
+const ActionPlan* Value::asActionPtr() const noexcept { return payloadIf<ActionPlan>(data_); }
+const Binding* Value::asBindingPtr() const noexcept { return payloadIf<Binding>(data_); }
+
+std::string Value::asStringOr(std::string_view fallback) const {
+    const std::string* s = asStringPtr();
+    return s ? *s : std::string(fallback);
+}
+
+std::string_view Value::asStringViewOr(std::string_view fallback) const noexcept {
+    const std::string* s = asStringPtr();
+    return s ? std::string_view(*s) : fallback;
+}
+
+double Value::asNumberOr(double fallback) const noexcept {
+    const double* d = std::get_if<double>(&data_);
+    return d ? *d : fallback;
+}
+
+bool Value::asBoolOr(bool fallback) const noexcept {
+    const bool* b = std::get_if<bool>(&data_);
+    return b ? *b : fallback;
+}
+
 const Value* Value::find(std::string_view key) const {
     return isObject() ? asObject().find(key) : nullptr;
 }

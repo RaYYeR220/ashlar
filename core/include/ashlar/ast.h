@@ -2,6 +2,7 @@
 
 // Expression trees of OpenUI Lang (language.md, section 1.5).
 
+#include <ashlar/export.h>
 #include <ashlar/value.h>
 
 #include <cstdint>
@@ -42,12 +43,12 @@ enum class Op : std::uint8_t {
     Not, Neg,
 };
 
-const char* opText(Op op) noexcept;
+ASHLAR_API const char* opText(Op op) noexcept;
 
 using NamedArgs = std::vector<std::pair<std::string, AstPtr>>;
 
 /// One expression node. Fields not used by a kind stay empty.
-struct Ast {
+struct ASHLAR_API Ast {
     AstKind kind = AstKind::Null;
     /// Str: the value. Ref, Placeholder, StateRef, RuntimeRef: the name. Comp: the callee.
     /// Member: the field. Assign: the target.
@@ -70,35 +71,35 @@ struct Ast {
 };
 
 namespace ast {
-AstPtr str(std::string v);
-AstPtr num(double v);
-AstPtr boolean(bool v);
-AstPtr null();
-AstPtr arr(std::vector<AstPtr> elements);
-AstPtr obj(std::vector<std::string> keys, std::vector<AstPtr> values);
-AstPtr ref(std::string name);
-AstPtr placeholder(std::string name);
-AstPtr stateRef(std::string name);
-AstPtr runtimeRef(std::string name, RefType type);
-AstPtr comp(std::string name, std::vector<AstPtr> args);
-AstPtr binOp(Op op, AstPtr left, AstPtr right);
-AstPtr unary(Op op, AstPtr operand);
-AstPtr ternary(AstPtr cond, AstPtr then, AstPtr otherwise);
-AstPtr member(AstPtr object, std::string field);
-AstPtr index(AstPtr object, AstPtr indexExpr);
-AstPtr assign(std::string target, AstPtr value);
+ASHLAR_API AstPtr str(std::string v);
+ASHLAR_API AstPtr num(double v);
+ASHLAR_API AstPtr boolean(bool v);
+ASHLAR_API AstPtr null();
+ASHLAR_API AstPtr arr(std::vector<AstPtr> elements);
+ASHLAR_API AstPtr obj(std::vector<std::string> keys, std::vector<AstPtr> values);
+ASHLAR_API AstPtr ref(std::string name);
+ASHLAR_API AstPtr placeholder(std::string name);
+ASHLAR_API AstPtr stateRef(std::string name);
+ASHLAR_API AstPtr runtimeRef(std::string name, RefType type);
+ASHLAR_API AstPtr comp(std::string name, std::vector<AstPtr> args);
+ASHLAR_API AstPtr binOp(Op op, AstPtr left, AstPtr right);
+ASHLAR_API AstPtr unary(Op op, AstPtr operand);
+ASHLAR_API AstPtr ternary(AstPtr cond, AstPtr then, AstPtr otherwise);
+ASHLAR_API AstPtr member(AstPtr object, std::string field);
+ASHLAR_API AstPtr index(AstPtr object, AstPtr indexExpr);
+ASHLAR_API AstPtr assign(std::string target, AstPtr value);
 
 /// Pre-order walk over a node, its children, and a call's mapped arguments.
-void walk(const Ast& node, const std::function<void(const Ast&)>& visit);
+ASHLAR_API void walk(const Ast& node, const std::function<void(const Ast&)>& visit);
 
 /// A literal expression for a plain value (`{n: [1]}` -> Obj with an Arr).
-AstPtr fromValue(const Value& v);
+ASHLAR_API AstPtr fromValue(const Value& v);
 
 /// The value of a literal expression, or nullopt when it holds a reference or a call.
-std::optional<Value> literalValue(const Ast& node);
+ASHLAR_API std::optional<Value> literalValue(const Ast& node);
 
 /// The node as the TypeScript reference prints it in JSON (`{"k": "Str", "v": "x"}`).
-Value toJsonShape(const Ast& node);
+ASHLAR_API Value toJsonShape(const Ast& node);
 }  // namespace ast
 
 }  // namespace ashlar

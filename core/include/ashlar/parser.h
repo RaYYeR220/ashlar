@@ -5,6 +5,7 @@
 
 #include <ashlar/ast.h>
 #include <ashlar/errors.h>
+#include <ashlar/export.h>
 #include <ashlar/library.h>
 #include <ashlar/value.h>
 
@@ -16,7 +17,7 @@
 namespace ashlar {
 
 /// `name = Query(tool, args, defaults, refreshSeconds?)`, with its arguments resolved.
-struct QueryStatement {
+struct ASHLAR_API QueryStatement {
     std::string statementId;
     AstPtr tool;
     AstPtr args;
@@ -30,13 +31,13 @@ struct QueryStatement {
 };
 
 /// `name = Mutation(tool, args)`.
-struct MutationStatement {
+struct ASHLAR_API MutationStatement {
     std::string statementId;
     AstPtr tool;
     AstPtr args;
 };
 
-struct ParseMeta {
+struct ASHLAR_API ParseMeta {
     /// The input ended inside an unclosed string or bracket.
     bool incomplete = false;
     /// References to missing statements (and those that close a cycle).
@@ -48,7 +49,7 @@ struct ParseMeta {
     ErrorList errors;
 };
 
-struct ParseResult {
+struct ASHLAR_API ParseResult {
     /// The entry's element, with literal props resolved and runtime expressions kept as
     /// `Expr` values for the evaluator. Null when nothing renders yet.
     Value root;
@@ -64,12 +65,12 @@ struct ParseResult {
 using ParseResultPtr = std::shared_ptr<const ParseResult>;
 
 /// Parses a complete program.
-ParseResult parse(std::string_view text, const Library& library);
+ASHLAR_API ParseResult parse(std::string_view text, const Library& library);
 
 /// Parses a program as it streams in (section 4). Completed statements are parsed once and
 /// cached; only the pending tail is parsed again on each chunk. After `end()`, the result
 /// equals `parse()` of the whole text.
-class StreamingParser {
+class ASHLAR_API StreamingParser {
 public:
     explicit StreamingParser(std::shared_ptr<const Library> library);
     ~StreamingParser();

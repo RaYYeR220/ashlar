@@ -4,6 +4,7 @@
 // component, each component's positional props, the custom functions and actions, and the
 // host's implementations of the functions.
 
+#include <ashlar/export.h>
 #include <ashlar/value.h>
 
 #include <functional>
@@ -17,7 +18,7 @@
 namespace ashlar {
 
 /// One positional parameter of a component, function or action.
-struct ParamDef {
+struct ASHLAR_API ParamDef {
     std::string name;
     bool required = false;
     /// The schema's `default`, when it has one.
@@ -29,7 +30,7 @@ struct ParamDef {
 enum class CallKind : std::uint8_t { Function, Action };
 
 /// A `@Name(...)` call: a built-in, or one of the library's functions or actions.
-struct CallDef {
+struct ASHLAR_API CallDef {
     CallKind kind = CallKind::Function;
     std::vector<ParamDef> params;
     /// Built-ins coerce their arguments, so they are mapped by name and not validated.
@@ -38,7 +39,7 @@ struct CallDef {
     bool lazy = false;
 };
 
-struct ComponentDef {
+struct ASHLAR_API ComponentDef {
     std::string name;
     std::string signature;
     std::string description;
@@ -53,7 +54,7 @@ struct ComponentDef {
 
 /// What a custom function returns: a value, or a failure (the TypeScript reference's throw),
 /// which the evaluator reports as `runtime-error`.
-struct FunctionResult {
+struct ASHLAR_API FunctionResult {
     bool ok = true;
     Value value;
     std::string error;
@@ -67,7 +68,7 @@ struct FunctionResult {
 using LibraryFunction = std::function<FunctionResult(const Object& args)>;
 
 /// Hashing for maps keyed by std::string that look up by std::string_view without copying.
-struct StringHash {
+struct ASHLAR_API StringHash {
     using is_transparent = void;
     std::size_t operator()(std::string_view s) const noexcept { return std::hash<std::string_view>{}(s); }
 };
@@ -75,7 +76,7 @@ struct StringHash {
 template <typename T>
 using StringMap = std::unordered_map<std::string, T, StringHash, std::equal_to<>>;
 
-class Library {
+class ASHLAR_API Library {
 public:
     struct LoadResult {
         std::shared_ptr<Library> library;
@@ -123,8 +124,8 @@ private:
 };
 
 /// The built-in call names: functions, action steps and `Action`.
-bool isBuiltinCall(std::string_view name) noexcept;
+ASHLAR_API bool isBuiltinCall(std::string_view name) noexcept;
 /// `Query` and `Mutation`, the reserved statement forms.
-bool isReservedCall(std::string_view name) noexcept;
+ASHLAR_API bool isReservedCall(std::string_view name) noexcept;
 
 }  // namespace ashlar

@@ -72,6 +72,8 @@ bool ownPropsSame(const Element& a, const Element& b) {
 
 struct Builder {
     RenderTree& tree;
+    // The element Value of each node (shares the payload), for its snapshot.
+    std::vector<Value>& elements;
 
     int add(const Value& v, const std::string& key, int parent) {
         const Element& el = v.asElement();
@@ -81,6 +83,7 @@ struct Builder {
         node.element = &el;
         node.parent = parent;
         tree.nodes.push_back(std::move(node));
+        elements.push_back(v);
         for (const auto& [prop, value] : el.props) visit(value, key + "/" + prop, index);
         return index;
     }
@@ -112,6 +115,21 @@ struct Builder {
 
 bool rendersSame(const Value& a, const Value& b) { return rendersSameAt(a, b, 0); }
 
+std::string_view NodeSnapshot::typeName() const noexcept {
+    const Element* el = element.asElementPtr();
+    return el ? std::string_view(el->typeName) : std::string_view();
+}
+
+const Object* NodeSnapshot::props() const noexcept {
+    const Element* el = element.asElementPtr();
+    return el ? &el->props : nullptr;
+}
+
+const Value* NodeSnapshot::prop(std::string_view name) const noexcept {
+    const Object* p = props();
+    return p ? p->find(name) : nullptr;
+}
+
 const RenderNode* RenderTree::find(std::string_view key) const {
     const auto it = byKey_.find(std::string(key));
     return it == byKey_.end() ? nullptr : &nodes[static_cast<std::size_t>(it->second)];
@@ -125,8 +143,9 @@ const RenderNode* RenderTree::nodeOf(const Element* element) const {
 RenderTree RenderTree::build(Value root, const RenderTree* previous) {
     RenderTree tree;
     tree.root = std::move(root);
+    std::vector<Value> elements;
     if (tree.root.isElement()) {
-        Builder b{tree};
+        Builder b{tree, elements};
         const Element& el = tree.root.asElement();
         b.add(tree.root, el.statementId.empty() ? (el.componentId.empty() ? el.typeName : el.componentId) : el.statementId, -1);
     }
@@ -140,6 +159,17 @@ RenderTree RenderTree::build(Value root, const RenderTree* previous) {
         n.changed = !(before->element == n.element || rendersSameAt(Value(before->element->props), Value(n.element->props), 1)) ||
                     before->element->typeName != n.element->typeName;
         n.selfChanged = n.changed && !ownPropsSame(*before->element, *n.element);
+        if (!n.changed && before->snapshot) n.snapshot = before->snapshot;
+    }
+    for (std::size_t i = 0; i < tree.nodes.size(); ++i) {
+        RenderNode& n = tree.nodes[i];
+        if (n.snapshot) continue;
+        auto snap = std::make_shared<NodeSnapshot>();
+        snap->key = n.key;
+        snap->element = elements[i];
+        snap->childKeys.reserve(n.children.size());
+        for (int c : n.children) snap->childKeys.push_back(tree.nodes[static_cast<std::size_t>(c)].key);
+        n.snapshot = std::move(snap);
     }
     if (previous) {
         for (const RenderNode& n : previous->nodes) {

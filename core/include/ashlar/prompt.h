@@ -4,6 +4,7 @@
 // byte for byte as lang-core 1.3's `generateSystemPrompt` writes them: the same LibrarySpec and
 // options give the same text on every platform.
 
+#include <ashlar/export.h>
 #include <ashlar/value.h>
 
 #include <optional>
@@ -15,12 +16,12 @@ namespace ashlar {
 /// A tool the prompt lists for Query() and Mutation(), as a ToolSpec object:
 /// `{name, description?, inputSchema, outputSchema}`. A plain tool name (a string Value) works
 /// too, wherever a tool is expected.
-Value toolSpec(std::string name, std::string description, Value inputSchema, Value outputSchema);
+ASHLAR_API Value toolSpec(std::string name, std::string description, Value inputSchema, Value outputSchema);
 
 /// The prompt options (prompt.md, section 4.2). Unset options take lang-core's defaults:
 /// `toolCalls` is on when tools are given, `bindings` follows `toolCalls`, `builtinFunctions`
 /// follows either.
-struct PromptOptions {
+struct ASHLAR_API PromptOptions {
     std::optional<bool> toolCalls;
     std::optional<bool> bindings;
     std::optional<bool> builtinFunctions;
@@ -42,13 +43,13 @@ struct PromptOptions {
 
 /// `generateSystemPrompt({ library, promptOptions })`. Options written into the spec itself (a
 /// spec saved with `tools`, for example) apply unless `options` sets the same option.
-std::string generateSystemPrompt(const Value& librarySpec, const PromptOptions& options = {});
+ASHLAR_API std::string generateSystemPrompt(const Value& librarySpec, const PromptOptions& options = {});
 
 /// The same, with the options as a JSON object (`{...library, ...promptOptions}` in lang-core).
-std::string generateSystemPrompt(const Value& librarySpec, const Value& promptOptions);
+ASHLAR_API std::string generateSystemPrompt(const Value& librarySpec, const Value& promptOptions);
 
 /// One problem `validateChatLibrary` finds in a library sent to OpenUI Cloud.
-struct LibraryIssue {
+struct ASHLAR_API LibraryIssue {
     /// `invalid-shape`, `root-not-found`, `invalid-required`, `unresolved-ref`, `unknown-group-component`.
     std::string code;
     std::string message;
@@ -57,10 +58,10 @@ struct LibraryIssue {
 };
 
 /// lang-core's structural check of a library before it is sent in cloud mode.
-std::vector<LibraryIssue> validateChatLibrary(const Value& library);
+ASHLAR_API std::vector<LibraryIssue> validateChatLibrary(const Value& library);
 
 /// `generateSystemPrompt({ cloud: true, library?, promptOptions?, instructions? })`.
-struct CloudConfigRequest {
+struct ASHLAR_API CloudConfigRequest {
     /// The library to send; null to use OpenUI Cloud's built-in chat library.
     const Value* library = nullptr;
     /// Only `examples`, `preamble` and `additionalRules` reach the wire; the rest are dropped.
@@ -69,7 +70,7 @@ struct CloudConfigRequest {
     std::string instructions;
 };
 
-struct PromptResult {
+struct ASHLAR_API PromptResult {
     std::string text;
     /// Set instead of `text` where lang-core throws (an invalid library, conflicting options).
     std::string error;
@@ -77,9 +78,9 @@ struct PromptResult {
 };
 
 /// The `]]>openui:config` system message for the OpenUI Gateway's cloud mode.
-PromptResult generateCloudConfig(const CloudConfigRequest& request);
+ASHLAR_API PromptResult generateCloudConfig(const CloudConfigRequest& request);
 
 /// The same, with `promptOptions` as a JSON object (null when absent).
-PromptResult generateCloudConfig(const Value* library, const Value& promptOptions, const std::string& instructions);
+ASHLAR_API PromptResult generateCloudConfig(const Value* library, const Value& promptOptions, const std::string& instructions);
 
 }  // namespace ashlar

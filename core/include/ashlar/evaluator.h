@@ -5,6 +5,7 @@
 
 #include <ashlar/ast.h>
 #include <ashlar/errors.h>
+#include <ashlar/export.h>
 #include <ashlar/library.h>
 #include <ashlar/value.h>
 
@@ -17,7 +18,7 @@ namespace ashlar {
 struct ParseResult;
 
 /// What evaluation reads from its host. Every callback may be empty.
-struct EvalEnv {
+struct ASHLAR_API EvalEnv {
     /// `$name` -> its value; null when unset. Form field wrappers (`{value, componentType}`)
     /// should already be unwrapped.
     std::function<Value(std::string_view name)> getState;
@@ -32,18 +33,18 @@ struct EvalEnv {
 };
 
 /// Evaluates one expression.
-Value evaluate(const Ast& node, const EvalEnv& env);
+ASHLAR_API Value evaluate(const Ast& node, const EvalEnv& env);
 
 /// Evaluates an element's props, recursively: the tree a renderer draws. Bindable props keep a
 /// `Binding`, action props an `ActionPlan`; everything else becomes plain values. Failures in
 /// a prop are reported to `errors` as `runtime-error` on the element's statement.
-Value evaluateElement(const Value& element, const EvalEnv& env, ErrorList* errors);
+ASHLAR_API Value evaluateElement(const Value& element, const EvalEnv& env, ErrorList* errors);
 
 /// Evaluates the entry: the parsed root, or the component a runtime entry (`root = $t ? A : B`)
 /// picks. Null when nothing renders; a runtime entry that gives no component reports `no-root`.
-Value evaluateRoot(const ParseResult& result, const EvalEnv& env, ErrorList* errors);
+ASHLAR_API Value evaluateRoot(const ParseResult& result, const EvalEnv& env, ErrorList* errors);
 
 /// The value a store entry reads as in expressions: a form field's `value`, else itself.
-Value unwrapFieldValue(const Value& v);
+ASHLAR_API Value unwrapFieldValue(const Value& v);
 
 }  // namespace ashlar

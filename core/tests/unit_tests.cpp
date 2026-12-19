@@ -207,6 +207,17 @@ void jsonTests() {
     EXPECT(!json::parse("[1] x").has_value());
 }
 
+std::shared_ptr<Library> loadSpecLibrary(const char* path) {
+    std::string text;
+    std::FILE* f = std::fopen((std::string(ASHLAR_REPO_ROOT "/") + path).c_str(), "rb");
+    if (!f) return nullptr;
+    char buf[4096];
+    std::size_t n = 0;
+    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
+    std::fclose(f);
+    return Library::fromSpecJson(text).library;
+}
+
 std::shared_ptr<Library> fixtureLibrary() {
     std::string text;
     std::FILE* f = std::fopen(ASHLAR_REPO_ROOT "/spec/fixtures/1.0/library.json", "rb");
@@ -517,6 +528,169 @@ void authoringTests() {
     EXPECT_STR(generateCloudConfig(CloudConfigRequest{}).text, "]]>openui:config\n{\"libraryVersion\":\"0.1.0\"}");
 }
 
+
+// Tools that answer every call with something unexpected, in turn.
+class WeirdTools final : public ToolProvider {
+public:
+    void callTool(const std::string&, const Value&, ToolCompletion done) override {
+        switch (calls_++ % 5) {
+            case 0: done(ToolResult::ok(Value("not an object"))); break;
+            case 1: done(ToolResult::ok(Value(Array{Value(1), Value(Object()), Value()}))); break;
+            case 2: done(ToolResult::error("down")); break;
+            case 3: done(ToolResult{ToolResult::Status::NotFound, Value(), "", {"list"}}); break;
+            default: {
+                Object o;
+                o.set("rows", Value("no"));
+                o.set("status", Value(7));
+                done(ToolResult::ok(Value(std::move(o))));
+            }
+        }
+    }
+
+private:
+    int calls_ = 0;
+};
+
+// Model output with the wrong type in every prop and argument of every component of the three
+// libraries, then everything a host does with a tree: render, mount, trigger every action,
+// read and write every binding, set form fields, validate, serialize, summarize. Nothing may
+// abort (a failed std::get would end the process).
+void wrongTypeTests() {
+    const Value n(5);
+    EXPECT(n.asStringPtr() == nullptr && n.asArrayPtr() == nullptr && n.asObjectPtr() == nullptr && n.asElementPtr() == nullptr);
+    EXPECT(n.asActionPtr() == nullptr && n.asBindingPtr() == nullptr && n.asExprPtr() == nullptr && n.getIf<std::string>() == nullptr);
+    EXPECT_STR(n.asStringOr("x"), "x");
+    EXPECT(n.asNumberOr(1) == 5 && Value("s").asNumberOr(1) == 1 && Value("s").asBoolOr(true) && !Value().asBoolOr());
+    EXPECT(Value("s").asStringViewOr() == "s" && *Value("s").getIf<std::string>() == "s" && *n.getIf<double>() == 5);
+    EXPECT(Value(Array{Value(1)}).getIf<Array>()->size() == 1 && Value(Object()).getIf<Object>() != nullptr);
+
+    const std::vector<std::string> wrongs = {
+        "42", "-0.5", "true", "null", "\"text\"", "\"\"", "[1, \"a\", null, [2]]", "{a: 1, b: [true]}", "{}", "[]", "$v", "q",
+        "q.rows", "m.status", "m", "@Each(q.rows, \"i\", i)", "@ToAssistant({x: 1}, [2])",
+        "Action([5, \"x\", @OpenUrl(7), @Set($v, {a: 1}), @Reset(5), @Run(m), @Run(q)])", "@Set(5, 1)", "@Reset($v, 3)",
+        "@Run(\"m\")", "@OpenUrl([1])", "@Sum(\"abc\")", "@Sort({a: 1}, 5, 7)", "@Filter(\"x\", 1, {}, [])", "@Round(\"x\", \"y\")",
+        "@Count(5)", "@First(\"s\")", "@Avg([\"a\", {}])", "@Upper(5)", "@CopyToClipboard({})", "Action(5)", "@Nope(1)", "Missing(1)",
+        "{type: \"open_url\", url: 5}", "[{type: \"continue_conversation\", context: []}]", "$v ? q : m", "-q", "q[\"rows\"][0].x",
+    };
+    const std::string prelude =
+        "$v = [1, {a: 2}]\nq = Query(5, \"args\", 7, \"x\")\nm = Mutation([], 3)\nq2 = Query(\"list\", {f: $v}, {rows: \"no\"}, \"x\")\n";
+    int renders = 0;
+    int triggered = 0;
+    int bindings = 0;
+    for (const char* path : {"spec/fixtures/1.0/library.json", "spec/libraries/openui-chat.spec.json", "spec/libraries/openui-playground.spec.json"}) {
+        const std::shared_ptr<Library> lib = loadSpecLibrary(path);
+        EXPECT(lib != nullptr);
+        if (!lib) continue;
+        lib->setFunction("Upper", [](const Object& args) {
+            const Value* t = args.find("text");
+            return FunctionResult::success(Value(t ? t->asStringOr() : std::string()));
+        });
+        std::vector<std::string> programs;
+        std::vector<std::string> always;  // a `$variable` in every bindable prop, never sampled out
+        for (const ComponentDef& c : lib->components()) {
+            const std::size_t count = c.params.size();
+            if (!c.bindable.empty()) {
+                std::string args;
+                for (std::size_t j = 0; j < count; ++j) args += std::string(j ? ", " : "") + "$v";
+                always.push_back("root = " + c.name + "(" + args + ")\n");
+            }
+            for (const std::string& w : wrongs) {
+                std::string all;
+                for (std::size_t i = 0; i < count; ++i) all += (i ? ", " : "") + w;
+                programs.push_back("root = " + c.name + "(" + all + ")\n");
+            }
+            for (std::size_t i = 0; i < count; ++i) {
+                for (std::size_t k = 0; k < wrongs.size(); k += 3) {
+                    std::string args;
+                    for (std::size_t j = 0; j < count; ++j) args += std::string(j ? ", " : "") + (j == i ? wrongs[k] : "null");
+                    programs.push_back("root = " + c.name + "(" + args + ")\n");
+                }
+            }
+        }
+#ifdef NDEBUG
+        constexpr std::size_t stride = 1;
+#else
+        constexpr std::size_t stride = 25;  // the whole sweep runs in Release; Debug samples it
+#endif
+        std::vector<std::string> run = always;
+        for (std::size_t p = 0; p < programs.size(); p += stride) run.push_back(programs[p]);
+        for (const std::string& body : run) {
+            const std::string text = prelude + body;
+            WeirdTools tools;
+            RuntimeOptions options;
+            options.tools = &tools;
+            options.callbacks.onAction = [&triggered](const ActionEvent&) { ++triggered; };
+            options.clock = [] { return std::int64_t(0); };
+            Runtime rt(lib, options);
+            const RenderTree& tree = rt.render(text, false);
+            rt.mount();
+            ++renders;
+            std::vector<std::shared_ptr<const NodeSnapshot>> snaps;
+            for (const RenderNode& node : tree.nodes) snaps.push_back(node.snapshot);
+            const Value root = tree.root;
+            for (const auto& snap : snaps) {
+                const Object* props = snap ? snap->props() : nullptr;
+                if (!props) continue;
+                for (const auto& [key, prop] : *props) {
+                    if (prop.isAction() || prop.isObject() || prop.isNull() || prop.isArray()) {
+                        rt.triggerAction(key, std::nullopt, prop);
+                        rt.triggerAction(key, std::string("form"), prop);
+                    }
+                    if (const Binding* b = prop.asBindingPtr()) {
+                        ++bindings;
+                        rt.bindingValue(*b);
+                        rt.writeBinding(*b, Value(Object()));
+                        rt.writeBinding(*b, Value(Array{Value(), Value("x")}));
+                    }
+                    rt.setFieldValue(std::string("form"), std::string(snap->typeName()), key, prop);
+                    rt.fieldValue(std::string("form"), key);
+                    FormValidator validator;
+                    validator.validateField(key, prop, parseStructuredRules(prop));
+                    validator.validateField(key, Value(Object()), parseRules(prop));
+                    (void)prop.asStringOr();
+                    (void)prop.asNumberOr();
+                    (void)js::toString(prop);
+                }
+            }
+            rt.tick(1000000);
+            rt.retry();
+            rt.render(text, false);
+            rt.commit();
+            (void)serialize(root, *lib);
+            (void)json::write(root);
+            if (const ParseResultPtr parsed = rt.parseResult()) (void)canonicalText(canonicalResult(*parsed, *lib).summary);
+            StreamingParser streaming(lib);
+            for (std::size_t at = 0; at < text.size(); at += 7) streaming.push(std::string_view(text).substr(at, 7));
+            streaming.end();
+        }
+    }
+    std::printf("wrong-type sweep: %d renders, %d actions delivered, %d bindings written\n", renders, triggered, bindings);
+    EXPECT(renders > 300 && triggered > 0 && bindings > 0);
+}
+
+// A widget keeps its node's snapshot across renders: it outlives the tree, and a node that did
+// not change keeps the same snapshot.
+void snapshotTests(const std::shared_ptr<Library>& lib) {
+    Runtime rt(lib);
+    const RenderTree& first = rt.render("root = Stack([a, b])\na = Text(\"A\")\nb = Text(\"B\")", false);
+    rt.mount();
+    const RenderNode* a = first.find("root/children[0]:a");
+    EXPECT(a && a->snapshot && a->snapshot->typeName() == "Text");
+    const std::shared_ptr<const NodeSnapshot> keptA = a ? a->snapshot : nullptr;
+    const std::shared_ptr<const NodeSnapshot> keptRoot = first.nodes.empty() ? nullptr : first.nodes[0].snapshot;
+    EXPECT(keptRoot && keptRoot->childKeys == (std::vector<std::string>{"root/children[0]:a", "root/children[1]:b"}));
+    const RenderTree& second = rt.render("root = Stack([a, b])\na = Text(\"A\")\nb = Text(\"Changed\")", false);
+    rt.commit();
+    const RenderNode* a2 = second.find("root/children[0]:a");
+    EXPECT(a2 && keptA && a2->snapshot == keptA);
+    const RenderTree& third = rt.render("root = Card(\"Other\")", false);
+    rt.commit();
+    EXPECT(third.find("root/children[0]:a") == nullptr);
+    EXPECT(keptA && keptA->prop("text") && keptA->prop("text")->asStringOr() == "A");
+    EXPECT(keptA && keptA->prop("missing") == nullptr && keptA->key == "root/children[0]:a");
+    EXPECT(NodeSnapshot().typeName().empty() && NodeSnapshot().props() == nullptr);
+}
+
 }  // namespace
 
 int main() {
@@ -528,11 +702,13 @@ int main() {
     lexerTests();
     jsonTests();
     authoringTests();
+    wrongTypeTests();
     if (auto lib = fixtureLibrary()) {
         streamingTests(lib);
         runtimeTests(lib);
         referenceBehaviourTests(lib);
         queryManagerTests(lib);
+        snapshotTests(lib);
     } else {
         g_failures.emplace_back("cannot load spec/fixtures/1.0/library.json");
     }

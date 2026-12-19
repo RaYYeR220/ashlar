@@ -20,7 +20,7 @@ against lang-core itself on a corpus of 1.6 million streamed states.
 | Validation sub-cases (`state/005-validation-rules`) | **19 / 19** | `results/conformance.json` |
 | Differential vs lang-core 1.3.1: 10,573 streams, 1,645,173 summaries (every streamed state, `final`, `batch`) | **0 mismatches** | `results/differential.json` |
 | System prompts, cloud config blocks and authored LibrarySpecs vs lang-core 1.3.1: 368 records (268 prompts: 8 libraries × 31-33 option sets; 78 cloud blocks incl. 40 rejections; 5 specs built in code, JSON Schema included; 17 definitions `createLibrary`/`extend` reject) | **804 / 804 byte-identical** | `results/prompts.json` |
-| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, query and mutation lifecycle, render errors, reference behaviours, library authoring) | 173 / 173 | `ashlar-unit-tests` |
+| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, query and mutation lifecycle, render errors, reference behaviours, library authoring, a wrong-type sweep: every prop and argument of every component in the three libraries given ~40 wrongly typed values, then rendered, actions triggered, bindings written, validated, serialized; 9,667 runs in Release, sampled in Debug; nothing may abort) | 190 / 190 | `ashlar-unit-tests` |
 
 Every Level 1 program case is checked as a batch parse and again streamed one character at a
 time (streaming must equal parsing); streaming cases also run their own `chunks.json`.
@@ -69,6 +69,10 @@ The executables land in `core/build/<Config>/`:
 | `ashlar-prompts [--corpus file] [--show N]` | Replays `tools/reference/out/prompts.jsonl` (prompts, cloud blocks, authored specs, rejected definitions), writes `results/prompts.json` |
 | `ashlar-unit-tests` | Unit tests |
 
+Every public class and function is marked `ASHLAR_API` (`include/ashlar/export.h`), empty by
+default; a shared-library build (an Unreal module that other modules link) defines it as its
+export/import macro.
+
 The library is compiled with the flags an Unreal module uses: `/W4 /WX /we4456 /we4457
 /we4458 /we4459 /EHs-c- /GR- /D_HAS_EXCEPTIONS=0`. No `throw`/`try`, no `dynamic_cast` or
 `typeid`, no `<iostream>` or `<regex>`, no global mutable state, no static locals with
@@ -83,6 +87,7 @@ standalone builds; Unreal injects its own `RegexEngine`.
 | Path | Contents |
 | --- | --- |
 | `include/ashlar/ashlar.h` | Umbrella header |
+| `include/ashlar/export.h` | `ASHLAR_API` |
 | `include/ashlar/value.h`, `json.h`, `js.h` | Values, JSON, and the ECMAScript semantics the spec requires (Number::toString, ToNumber, IsLooselyEqual, `localeCompare`) |
 | `include/ashlar/library.h` | `Library::fromSpecJson`: components, positional props, bindable props, functions, actions |
 | `include/ashlar/parser.h` | `parse()`, `StreamingParser`, `ParseResult` |
@@ -135,6 +140,18 @@ What a Slate renderer uses:
   finishes, render with `isStreaming = false`: queries run, errors are reported. Then
   `mount()` once and `commit()` after every render. `isStreaming()` tells components to
   disable interaction. (Without a runtime: `StreamingParser::push/end/reset`, or `parse()`.)
+- **Keeping a node**: `RenderNode::element` points into the tree and dangles after the next
+  render. `RenderNode::snapshot` (`shared_ptr<const NodeSnapshot>`) is owned and immutable:
+  `key`, `element` (a `Value` of kind Element sharing the tree's payload), `childKeys`, and
+  the checked readers `typeName()`, `props()`, `prop(name)`. A widget keeps it across frames;
+  a node that did not change keeps the previous render's snapshot (same pointer).
+- **Reading model data**: props and arguments are whatever the model wrote. `asString()`,
+  `asArray()`, ... are unchecked (the kind must be known; on a mismatch the process aborts,
+  since nothing can throw). On model data use the checked forms: `asStringPtr()`,
+  `asArrayPtr()`, `asObjectPtr()`, `asElementPtr()`, `asActionPtr()`, `asBindingPtr()`,
+  `asExprPtr()`, `getIf<T>()` (null on a mismatch), `asStringOr(fallback)`,
+  `asStringViewOr(fallback)`, `asNumberOr(fallback)`, `asBoolOr(fallback)`. The core itself
+  only uses the unchecked forms after a kind check or on data it built.
 - **The tree**: `RenderTree::root` is the evaluated element tree (`Element{typeName,
   statementId, componentId, props}`); props are plain values, `ActionPlan` for actions and
   `Binding` for two-way bindings. `RenderTree::nodes` lists every element in pre-order with a

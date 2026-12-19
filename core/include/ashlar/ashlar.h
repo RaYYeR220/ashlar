@@ -6,6 +6,7 @@
 #include <ashlar/authoring.h>
 #include <ashlar/errors.h>
 #include <ashlar/evaluator.h>
+#include <ashlar/export.h>
 #include <ashlar/js.h>
 #include <ashlar/json.h>
 #include <ashlar/library.h>

@@ -12,6 +12,7 @@
 // Destroying the Runtime from one of its callbacks is safe: it is freed once the call returns.
 
 #include <ashlar/errors.h>
+#include <ashlar/export.h>
 #include <ashlar/library.h>
 #include <ashlar/parser.h>
 #include <ashlar/query_manager.h>
@@ -30,7 +31,7 @@
 namespace ashlar {
 
 /// What the host receives when an action reaches it (language.md, section 6.3).
-struct ActionEvent {
+struct ASHLAR_API ActionEvent {
     /// "continue_conversation", "open_url", or a custom action's name.
     std::string type;
     Object params;
@@ -42,7 +43,7 @@ struct ActionEvent {
     Value toJson() const;
 };
 
-struct RuntimeCallbacks {
+struct ASHLAR_API RuntimeCallbacks {
     std::function<void(const ActionEvent&)> onAction;
     /// The store after a user change (not after declared defaults).
     std::function<void(const Object& state)> onStateUpdate;
@@ -52,7 +53,7 @@ struct RuntimeCallbacks {
     std::function<void(const ParseResult* result)> onParseResult;
 };
 
-struct RuntimeOptions {
+struct ASHLAR_API RuntimeOptions {
     /// Query and mutation tools; may be null. Not owned; must outlive the runtime.
     ToolProvider* tools = nullptr;
     /// Restored state: `$`-keys are bindings, other keys form state.
@@ -63,7 +64,7 @@ struct RuntimeOptions {
 };
 
 /// A component's default value, persisted once streaming finishes unless the user set one.
-struct DefaultValueRequest {
+struct ASHLAR_API DefaultValueRequest {
     std::optional<std::string> formName;
     std::optional<std::string> componentType;
     std::string name;
@@ -73,7 +74,7 @@ struct DefaultValueRequest {
     bool notifyStateUpdate = false;
 };
 
-class Runtime {
+class ASHLAR_API Runtime {
 public:
     Runtime(std::shared_ptr<const Library> library, RuntimeOptions options = {});
     ~Runtime();

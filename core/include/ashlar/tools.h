@@ -3,6 +3,7 @@
 // Tools behind Query() and Mutation() (language.md, section 6.4). The host supplies them; a
 // call completes through a callback, on the host's thread, now or later.
 
+#include <ashlar/export.h>
 #include <ashlar/value.h>
 
 #include <functional>
@@ -13,7 +14,7 @@
 
 namespace ashlar {
 
-struct ToolResult {
+struct ASHLAR_API ToolResult {
     enum class Status : unsigned char { Ok, NotFound, Error, McpError };
     Status status = Status::Ok;
     Value data;
@@ -28,7 +29,7 @@ struct ToolResult {
 
 using ToolCompletion = std::function<void(ToolResult)>;
 
-class ToolProvider {
+class ASHLAR_API ToolProvider {
 public:
     virtual ~ToolProvider() = default;
     /// Runs `tool` with `args`. Tool names are case-sensitive. `done` must be called exactly
@@ -37,7 +38,7 @@ public:
 };
 
 /// A map of named tools. An unknown name completes with NotFound and the list of names.
-class ToolMap final : public ToolProvider {
+class ASHLAR_API ToolMap final : public ToolProvider {
 public:
     using Handler = std::function<void(const Value& args, ToolCompletion done)>;
 

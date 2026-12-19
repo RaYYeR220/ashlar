@@ -3,6 +3,7 @@
 // The state store (language.md, section 5.1): a flat map from `$name` (and form names) to
 // values, scoped to one rendered program.
 
+#include <ashlar/export.h>
 #include <ashlar/value.h>
 
 #include <cstdint>
@@ -17,7 +18,7 @@ namespace ashlar {
 
 using SubscriptionId = std::uint64_t;
 
-class Store {
+class ASHLAR_API Store {
 public:
     /// The value, or nullptr when the key was never set.
     const Value* get(std::string_view name) const { return state_.find(name); }

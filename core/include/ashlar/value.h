@@ -8,11 +8,14 @@
 // results). Values are immutable and share their payload, so copies are cheap and a copy is
 // the "same reference" in the JavaScript sense (see Value::sameRef).
 
+#include <ashlar/export.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -46,9 +49,9 @@ enum class Kind : std::uint8_t {
     Undefined,
 };
 
-struct UndefinedTag {};
+struct ASHLAR_API UndefinedTag {};
 
-class Value {
+class ASHLAR_API Value {
 public:
     Value() noexcept = default;
     Value(std::nullptr_t) noexcept {}
@@ -83,7 +86,10 @@ public:
     /// null or undefined (JavaScript `v == null`).
     bool isNullish() const noexcept { return isNull() || isUndefined(); }
 
-    // Accessors require the matching kind.
+    // Unchecked accessors: the kind must already be known (isString() before asString(), a
+    // `switch (kind())`, or data Ashlar built itself). On a mismatch they abort the process,
+    // since nothing can throw. For anything the model wrote (props, arguments, tool results)
+    // use the checked forms below.
     bool asBool() const { return std::get<bool>(data_); }
     double asNumber() const { return std::get<double>(data_); }
     const std::string& asString() const { return std::get<std::string>(data_); }
@@ -94,6 +100,39 @@ public:
     const Binding& asBinding() const;
     const AstPtr& asExpr() const { return std::get<AstPtr>(data_); }
 
+    // Checked accessors: never abort. A pointer that is null when the kind differs, or the
+    // fallback.
+    const std::string* asStringPtr() const noexcept { return std::get_if<std::string>(&data_); }
+    const Array* asArrayPtr() const noexcept;
+    const Object* asObjectPtr() const noexcept;
+    const Element* asElementPtr() const noexcept;
+    const ActionPlan* asActionPtr() const noexcept;
+    const Binding* asBindingPtr() const noexcept;
+    const AstPtr* asExprPtr() const noexcept { return std::get_if<AstPtr>(&data_); }
+    std::string asStringOr(std::string_view fallback = {}) const;
+    /// A view of this value's own string (valid while the value lives), or the fallback.
+    std::string_view asStringViewOr(std::string_view fallback = {}) const noexcept;
+    double asNumberOr(double fallback = 0) const noexcept;
+    bool asBoolOr(bool fallback = false) const noexcept;
+    /// `getIf<T>()` for T in bool, double, std::string, Array, Object, Element, ActionPlan,
+    /// Binding, AstPtr: the payload, or null when the kind differs.
+    template <typename T>
+    const T* getIf() const noexcept {
+        if constexpr (std::is_same_v<T, Array>) {
+            return asArrayPtr();
+        } else if constexpr (std::is_same_v<T, Object>) {
+            return asObjectPtr();
+        } else if constexpr (std::is_same_v<T, Element>) {
+            return asElementPtr();
+        } else if constexpr (std::is_same_v<T, ActionPlan>) {
+            return asActionPtr();
+        } else if constexpr (std::is_same_v<T, Binding>) {
+            return asBindingPtr();
+        } else {
+            return std::get_if<T>(&data_);
+        }
+    }
+
     /// Object field lookup; nullptr when this is not an object or has no such key.
     const Value* find(std::string_view key) const;
 
@@ -101,7 +140,7 @@ public:
     bool sameRef(const Value& other) const noexcept;
 
     /// Deep structural equality (numbers by value, objects by keys regardless of order).
-    friend bool operator==(const Value& a, const Value& b);
+    friend ASHLAR_API bool operator==(const Value& a, const Value& b);
     friend bool operator!=(const Value& a, const Value& b) { return !(a == b); }
 
 private:
@@ -122,7 +161,7 @@ private:
 /// A string-keyed map that keeps JavaScript property order: array-index keys ("0", "17")
 /// ascending first, then the other keys in insertion order. Setting an existing key keeps
 /// its position.
-class Object {
+class ASHLAR_API Object {
 public:
     using Entry = std::pair<std::string, Value>;
 
@@ -144,10 +183,10 @@ private:
 };
 
 /// Whether `key` is a canonical array index ("0", "12", not "01" or "-1").
-bool isArrayIndexKey(std::string_view key) noexcept;
+ASHLAR_API bool isArrayIndexKey(std::string_view key) noexcept;
 
 /// A component call: its type, the statement and call it came from, and its named props.
-struct Element {
+struct ASHLAR_API Element {
     std::string typeName;
     /// The statement this element is the value of; empty for an inline call.
     std::string statementId;
@@ -167,7 +206,7 @@ enum class RefType : std::uint8_t { Query, Mutation };
 enum class StepKind : std::uint8_t { Run, ToAssistant, OpenUrl, Set, Reset, Custom, Data };
 
 /// One step of an action plan. Which fields are used depends on `kind`.
-struct ActionStep {
+struct ASHLAR_API ActionStep {
     StepKind kind = StepKind::ToAssistant;
     /// Run: the query or mutation statement id. Set: the `$name` target. Custom: the action name.
     std::string name;
@@ -188,13 +227,13 @@ struct ActionStep {
 };
 
 /// What an action prop holds: steps run in order when the component triggers it.
-struct ActionPlan {
+struct ASHLAR_API ActionPlan {
     std::vector<ActionStep> steps;
 };
 
 /// A `$variable` passed to a bindable prop: the component reads `target` and writes back
 /// through `expr`, which is evaluated with `$value` bound to the new input.
-struct Binding {
+struct ASHLAR_API Binding {
     std::string target;
     AstPtr expr;
 };

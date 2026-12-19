@@ -6,6 +6,7 @@
 
 #include <ashlar/errors.h>
 #include <ashlar/evaluator.h>
+#include <ashlar/export.h>
 #include <ashlar/parser.h>
 #include <ashlar/store.h>
 #include <ashlar/tools.h>
@@ -22,7 +23,7 @@
 
 namespace ashlar {
 
-class QueryManager {
+class ASHLAR_API QueryManager {
 public:
     /// `tools` may be null (nothing is fetched). `clock` gives milliseconds for refresh timers;
     /// empty uses a steady clock.

@@ -13,6 +13,7 @@
 // node, so a copy is the same type: where lang-core tells types apart by identity (a named type
 // is written to `$defs` once; another type with the same name stays inline), so does this.
 
+#include <ashlar/export.h>
 #include <ashlar/library.h>
 #include <ashlar/prompt.h>
 #include <ashlar/value.h>
@@ -29,7 +30,7 @@ namespace detail {
 struct SchemaNode;
 }
 
-class Schema {
+class ASHLAR_API Schema {
 public:
     /// `z.any()`.
     Schema();
@@ -78,7 +79,7 @@ private:
 using Shape = std::vector<std::pair<std::string, Schema>>;
 
 /// `defineComponent({ name, description, props })`.
-struct ComponentDefinition {
+struct ASHLAR_API ComponentDefinition {
     std::string name;
     std::string description;
     Shape props;
@@ -86,7 +87,7 @@ struct ComponentDefinition {
 
 /// `defineFunction({ name, description, params, returns })`. The host implements it with
 /// `Library::setFunction` on the runtime library.
-struct FunctionDefinition {
+struct ASHLAR_API FunctionDefinition {
     std::string name;
     std::string description;
     Shape params;
@@ -94,20 +95,20 @@ struct FunctionDefinition {
 };
 
 /// `defineAction({ name, description, params })`. Delivered to `onAction`.
-struct ActionDefinition {
+struct ASHLAR_API ActionDefinition {
     std::string name;
     std::string description;
     Shape params;
 };
 
-struct ComponentGroup {
+struct ASHLAR_API ComponentGroup {
     std::string name;
     std::vector<std::string> components;
     std::optional<std::vector<std::string>> notes;
 };
 
 /// `createLibrary({ components, componentGroups, functions, actions, root, id })`.
-struct LibraryDefinition {
+struct ASHLAR_API LibraryDefinition {
     std::vector<ComponentDefinition> components;
     std::optional<std::vector<ComponentGroup>> componentGroups;
     std::vector<FunctionDefinition> functions;
@@ -117,7 +118,7 @@ struct LibraryDefinition {
 };
 
 /// `library.extend({ components: { add, override, remove }, functions: { add }, actions: { add } })`.
-struct LibraryExtension {
+struct ASHLAR_API LibraryExtension {
     struct Addition {
         ComponentDefinition component;
         /// "Parent.prop", or "Parent" when the parent has one content slot: the new component
@@ -133,7 +134,7 @@ struct LibraryExtension {
     std::vector<ActionDefinition> actions;
 };
 
-class AuthoredLibrary {
+class ASHLAR_API AuthoredLibrary {
 public:
     struct Result {
         std::shared_ptr<const AuthoredLibrary> library;
@@ -177,7 +178,7 @@ private:
 ///       .action("SpawnActor", "Spawn an actor into the level.", {{"class", Schema::string()}})
 ///       .root("Stack")
 ///       .build();
-class LibraryBuilder {
+class ASHLAR_API LibraryBuilder {
 public:
     /// Adds a component; with `group`, also lists it in that component group (created on first use).
     LibraryBuilder& component(std::string name, std::string description, Shape props, const std::string& group = {});
