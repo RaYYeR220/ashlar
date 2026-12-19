@@ -26,6 +26,12 @@ public:
 	/** Restarts chart build-in animations. */
 	void ReplayAnimations();
 
+	/**
+	 * Puts the visible page into its interactive states for screenshots: a pinned chart
+	 * tooltip, an open select menu, a focused input. Off restores the resting state.
+	 */
+	void SetShowcase(bool bEnabled);
+
 	static TSharedPtr<SAshlarGallery> Get() { return Instance.Pin(); }
 
 private:
@@ -49,6 +55,12 @@ private:
 	int32 Page = 0;
 	TArray<TWeakPtr<SAshlarChart>> Charts;
 	TArray<TSharedPtr<SAshlarButton>> NavButtons;
+	TSharedPtr<SAshlarChart> ShowcaseBar;
+	TSharedPtr<SAshlarChart> ShowcaseDonut;
+	TSharedPtr<SAshlarChart> ShowcaseLine;
+	TSharedPtr<class SAshlarSelect> ShowcaseSelect;
+	TSharedPtr<class SAshlarTextInput> ShowcaseInput;
+	bool bShowcase = false;
 
 	static TWeakPtr<SAshlarGallery> Instance;
 };

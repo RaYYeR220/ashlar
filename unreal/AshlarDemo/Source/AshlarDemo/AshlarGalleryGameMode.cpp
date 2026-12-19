@@ -107,6 +107,7 @@ void AAshlarGalleryGameMode::StartShotSequence(const FString& Directory)
 		}
 	}
 
+	bShowcase = !FParse::Param(FCommandLine::Get(), TEXT("AshlarResting"));
 	UE_LOG(LogAshlarDemo, Display, TEXT("Capturing %d screenshots to %s"), Shots.Num(), *ShotDirectory);
 	ShotTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &AAshlarGalleryGameMode::TickShots));
 }
@@ -134,13 +135,21 @@ bool AAshlarGalleryGameMode::TickShots(float DeltaTime)
 	if (ShotClock == 0.f && !bShotRequested)
 	{
 		FAshlarStyle::SetTheme(Shot.Theme.Equals(TEXT("dark"), ESearchCase::IgnoreCase) ? EAshlarTheme::Dark : EAshlarTheme::Light);
+		Gallery->SetShowcase(false);
 		if (!Gallery->SetPage(Shot.Page))
 		{
 			UE_LOG(LogAshlarDemo, Warning, TEXT("Unknown gallery page '%s'"), *Shot.Page);
 		}
+		bShowcaseApplied = false;
 	}
 
 	ShotClock += DeltaTime;
+	if (!bShowcaseApplied && ShotClock >= 0.5f)
+	{
+		// Interactive states (tooltip, open menu, focus) once the layout has settled.
+		Gallery->SetShowcase(bShowcase);
+		bShowcaseApplied = true;
+	}
 	if (!bShotRequested && ShotClock >= AshlarDemo::SettleSeconds)
 	{
 		const FString File = ShotDirectory / FString::Printf(TEXT("%s-%s.png"), *Shot.Page.ToLower(), *Shot.Theme.ToLower());

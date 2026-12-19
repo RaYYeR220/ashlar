@@ -151,6 +151,7 @@ void SAshlarSelect::Construct(const FArguments& InArgs)
 	[
 		SAssignNew(Anchor, SMenuAnchor)
 		.Method(EPopupMethod::UseCurrentWindow)
+		.ShowMenuBackground(false)
 		.Placement(MenuPlacement_ComboBox)
 		.OnMenuOpenChanged(this, &SAshlarSelect::HandleMenuOpenChanged)
 		.MenuContent(Menu)
@@ -247,11 +248,11 @@ bool SAshlarSelect::IsOpen() const
 	return Anchor.IsValid() && Anchor->IsOpen();
 }
 
-void SAshlarSelect::SetOpen(bool bOpen)
+void SAshlarSelect::SetOpen(bool bOpen, bool bFocusMenu)
 {
-	if (Anchor.IsValid())
+	if (Anchor.IsValid() && Anchor->IsOpen() != bOpen)
 	{
-		Anchor->SetIsOpen(bOpen, true);
+		Anchor->SetIsOpen(bOpen, bFocusMenu);
 	}
 }
 

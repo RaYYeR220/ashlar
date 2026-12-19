@@ -357,6 +357,7 @@ void SAshlarDatePicker::Construct(const FArguments& InArgs)
 	[
 		SAssignNew(Anchor, SMenuAnchor)
 		.Method(EPopupMethod::UseCurrentWindow)
+		.ShowMenuBackground(false)
 		.Placement(MenuPlacement_BelowAnchor)
 		.MenuContent(Popup)
 		[

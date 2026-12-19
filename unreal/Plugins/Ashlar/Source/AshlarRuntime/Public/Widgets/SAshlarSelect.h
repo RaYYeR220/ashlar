@@ -44,7 +44,7 @@ public:
 
 	const FString& GetValue() const { return Value; }
 	bool IsOpen() const;
-	void SetOpen(bool bOpen);
+	void SetOpen(bool bOpen, bool bFocusMenu = true);
 
 private:
 	void RebuildMenu();

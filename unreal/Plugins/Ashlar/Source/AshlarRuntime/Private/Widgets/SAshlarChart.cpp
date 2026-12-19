@@ -186,6 +186,7 @@ void SAshlarChart::OnMouseLeave(const FPointerEvent& MouseEvent)
 {
 	SLeafWidget::OnMouseLeave(MouseEvent);
 	MouseLocal.Reset();
+	PinnedHover.Reset();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -209,6 +210,11 @@ int32 SAshlarChart::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 		AshlarChart::SeriesColors(SeriesCount, Data.Type), GetProgress(), InWidgetStyle.GetColorAndOpacityTint().A,
 		FAshlarStyle::Font(EAshlarText::LabelXs), FAshlarStyle::Font(EAshlarText::LabelSm), FAshlarStyle::Font(EAshlarText::LabelXsHeavy)
 	};
+
+	if (!IsHovered())
+	{
+		MouseLocal = PinnedHover.IsSet() ? TOptional<FVector2f>(*PinnedHover * Ctx.Size) : TOptional<FVector2f>();
+	}
 
 	const bool bEmpty = Data.Type == EAshlarChartType::Scatter ? Data.ScatterSeries.Num() == 0 : (Data.Series.Num() == 0 || Data.Categories.Num() == 0);
 	if (bEmpty)

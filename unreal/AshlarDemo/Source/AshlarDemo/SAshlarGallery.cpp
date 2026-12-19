@@ -1,6 +1,7 @@
 #include "SAshlarGallery.h"
 
 #include "Charts/AshlarChartData.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Theme/AshlarStyle.h"
 #include "Widgets/AshlarText.h"
 #include "Widgets/Layout/SBox.h"
@@ -259,6 +260,20 @@ bool SAshlarGallery::SetPage(const FString& NameOrIndex)
 	return false;
 }
 
+void SAshlarGallery::SetShowcase(bool bEnabled)
+{
+	bShowcase = bEnabled;
+	const FString Name = GetPageName(Page);
+	ShowcaseBar->SetPinnedHover(bEnabled && Name == TEXT("Charts") ? TOptional<FVector2f>(FVector2f(0.7f, 0.45f)) : TOptional<FVector2f>());
+	ShowcaseLine->SetPinnedHover(bEnabled && Name == TEXT("Charts") ? TOptional<FVector2f>(FVector2f(0.66f, 0.35f)) : TOptional<FVector2f>());
+	ShowcaseDonut->SetPinnedHover(bEnabled && Name == TEXT("Charts II") ? TOptional<FVector2f>(FVector2f(0.17f, 0.5f)) : TOptional<FVector2f>());
+	if (bEnabled && Name == TEXT("Forms") && FSlateApplication::IsInitialized())
+	{
+		FSlateApplication::Get().SetAllUserFocus(ShowcaseInput->GetEditableText(), EFocusCause::SetDirectly);
+	}
+	ShowcaseSelect->SetOpen(bEnabled && Name == TEXT("Forms"), false);
+}
+
 void SAshlarGallery::ReplayAnimations()
 {
 	for (const TWeakPtr<SAshlarChart>& Weak : Charts)
@@ -323,9 +338,9 @@ TSharedRef<SWidget> SAshlarGallery::MakeChartsPage()
 
 	return Stack({
 		Row({
-			Panel(LOCTEXT("BarTitle", "Revenue vs. costs"), LOCTEXT("BarCaption", "BarChart, grouped"), Chart(Grouped, 230.f)),
+			Panel(LOCTEXT("BarTitle", "Revenue vs. costs"), LOCTEXT("BarCaption", "BarChart, grouped"), SAssignNew(ShowcaseBar, SAshlarChart).Data(Grouped).Height(230.f)),
 			Panel(LOCTEXT("StackTitle", "New accounts by channel"), LOCTEXT("StackCaption", "BarChart, stacked"), Chart(Stacked, 230.f)),
-			Panel(LOCTEXT("LineTitle", "Monthly active users"), LOCTEXT("LineCaption", "LineChart, natural curve"), Chart(Line, 230.f)),
+			Panel(LOCTEXT("LineTitle", "Monthly active users"), LOCTEXT("LineCaption", "LineChart, natural curve"), SAssignNew(ShowcaseLine, SAshlarChart).Data(Line).Height(230.f)),
 		}),
 		Row({
 			Panel(LOCTEXT("AreaTitle", "Sessions"), LOCTEXT("AreaCaption", "AreaChart"), Chart(Area, 220.f)),
@@ -378,7 +393,7 @@ TSharedRef<SWidget> SAshlarGallery::MakeChartsPage2()
 	return Stack({
 		Row({
 			Panel(LOCTEXT("PieTitle", "Cloud spend"), LOCTEXT("PieCaption", "PieChart"), Chart(Pie, 230.f)),
-			Panel(LOCTEXT("DonutTitle", "Browsers"), LOCTEXT("DonutCaption", "PieChart, donut"), Chart(Donut, 230.f)),
+			Panel(LOCTEXT("DonutTitle", "Browsers"), LOCTEXT("DonutCaption", "PieChart, donut"), SAssignNew(ShowcaseDonut, SAshlarChart).Data(Donut).Height(230.f)),
 			Panel(LOCTEXT("RadialTitle", "Release readiness"), LOCTEXT("RadialCaption", "RadialChart"), Chart(Radial, 230.f)),
 		}),
 		Row({
@@ -419,14 +434,14 @@ TSharedRef<SWidget> SAshlarGallery::MakeFormsPage()
 	Single.Start = FDateTime(2026, 12, 19);
 
 	TSharedRef<SWidget> Inputs = Stack({
-		Field(LOCTEXT("Email", "Work email"), SNew(SAshlarTextInput).Placeholder(LOCTEXT("EmailPh", "you@company.com"))),
+		Field(LOCTEXT("Email", "Work email"), SAssignNew(ShowcaseInput, SAshlarTextInput).Value(TEXT("ada@northwind.dev")).Placeholder(LOCTEXT("EmailPh", "you@company.com"))),
 		Field(LOCTEXT("Password", "Password"), SNew(SAshlarTextInput).Value(TEXT("correct horse")).Password(true), LOCTEXT("PasswordHint", "At least 12 characters.")),
 		Field(LOCTEXT("Domain", "Custom domain"), SNew(SAshlarTextInput).Value(TEXT("northwind..app")).Error(true), LOCTEXT("DomainError", "That domain is not valid.")),
 	}, AshlarTokens::SpaceL);
 
 	TSharedRef<SWidget> Selects = Stack({
 		Field(LOCTEXT("Name", "Project name"), SNew(SAshlarTextInput).Value(TEXT("Northwind dashboard")).Placeholder(LOCTEXT("NamePh", "My project"))),
-		Field(LOCTEXT("Region", "Region"), SNew(SAshlarSelect).Options(Regions).Value(TEXT("eu"))),
+		Field(LOCTEXT("Region", "Region"), SAssignNew(ShowcaseSelect, SAshlarSelect).Options(Regions).Value(TEXT("eu"))),
 		Field(LOCTEXT("Plan", "Plan"), SNew(SAshlarSelect).Options({ { TEXT("free"), LOCTEXT("Free", "Free") }, { TEXT("pro"), LOCTEXT("Pro", "Pro") } }).Placeholder(LOCTEXT("PlanPh", "Choose a plan"))),
 		Field(LOCTEXT("Notes", "Notes"), SNew(SAshlarTextArea).Placeholder(LOCTEXT("NotesPh", "Anything the team should know")).Rows(3)),
 		Field(LOCTEXT("Launch", "Launch date"), SNew(SAshlarDatePicker).Selection(Single)),

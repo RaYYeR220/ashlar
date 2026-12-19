@@ -32,6 +32,12 @@ public:
 	/** Animation progress in [0, 1] (eased). */
 	float GetProgress() const;
 
+	/**
+	 * Shows the hover state (highlight and tooltip) at a point given in [0, 1] widget space
+	 * while the pointer is elsewhere: for previews, screenshots and guided demos.
+	 */
+	void SetPinnedHover(TOptional<FVector2f> NormalizedPosition) { PinnedHover = NormalizedPosition; }
+
 	virtual FVector2D ComputeDesiredSize(float) const override;
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
@@ -73,5 +79,6 @@ private:
 	bool bAnimate = true;
 	float PlotHeight = 296.f;
 
-	TOptional<FVector2f> MouseLocal;
+	mutable TOptional<FVector2f> MouseLocal;
+	TOptional<FVector2f> PinnedHover;
 };

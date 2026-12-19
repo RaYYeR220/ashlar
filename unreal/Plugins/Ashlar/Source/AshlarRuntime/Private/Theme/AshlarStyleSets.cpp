@@ -55,6 +55,23 @@ namespace AshlarStyleSets
 
 		// Inline code (markdown): sunk bg, 1px border-default, 4px radius.
 		Set.Set("Ashlar.InlineCode", RoundedBordered(P.Sunk, RadiusXs, P.BorderDefault));
+
+		// One rounded box per radius token, for containers built outside the primitives:
+		//   Ashlar.Box.<Radius>         foreground + border-default hairline
+		//   Ashlar.Box.Sunk.<Radius>    sunk + border-default hairline
+		//   Ashlar.Box.Fill.<Radius>    foreground, no border
+		struct FRadius { const TCHAR* Name; float Value; };
+		static const FRadius Radii[] = {
+			{ TEXT("3xs"), Radius3xs }, { TEXT("2xs"), Radius2xs }, { TEXT("Xs"), RadiusXs }, { TEXT("S"), RadiusS },
+			{ TEXT("M"), RadiusM }, { TEXT("L"), RadiusL }, { TEXT("Xl"), RadiusXl }, { TEXT("2xl"), Radius2xl },
+			{ TEXT("3xl"), Radius3xl }, { TEXT("4xl"), Radius4xl }, { TEXT("5xl"), Radius5xl }, { TEXT("Full"), RadiusFull },
+		};
+		for (const FRadius& Radius : Radii)
+		{
+			Set.Set(FName(*FString::Printf(TEXT("Ashlar.Box.%s"), Radius.Name)), RoundedBordered(P.Foreground, Radius.Value, P.BorderDefault));
+			Set.Set(FName(*FString::Printf(TEXT("Ashlar.Box.Sunk.%s"), Radius.Name)), RoundedBordered(P.Sunk, Radius.Value, P.BorderDefault));
+			Set.Set(FName(*FString::Printf(TEXT("Ashlar.Box.Fill.%s"), Radius.Name)), RoundedFill(P.Foreground, Radius.Value));
+		}
 	}
 
 	static void RegisterButtonStyles(FSlateStyleSet& Set, const FAshlarPalette& P)

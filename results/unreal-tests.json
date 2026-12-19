@@ -1,8 +1,8 @@
 ﻿{
     "engine":  "5.8",
     "filter":  "Ashlar",
-    "succeeded":  18,
-    "succeededWithWarnings":  1,
+    "succeeded":  19,
+    "succeededWithWarnings":  0,
     "failed":  0,
     "notRun":  0,
     "total":  19,

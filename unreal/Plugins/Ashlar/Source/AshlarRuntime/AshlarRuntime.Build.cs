@@ -27,5 +27,9 @@ public class AshlarRuntime : ModuleRules
 			"RenderCore",
 			"AshlarLang",
 		});
+
+		// Inter and JetBrains Mono are loaded from disk at runtime; stage them with the build.
+		RuntimeDependencies.Add("$(PluginDir)/Resources/Fonts/*.ttf");
+		RuntimeDependencies.Add("$(PluginDir)/Resources/Fonts/*.txt");
 	}
 }

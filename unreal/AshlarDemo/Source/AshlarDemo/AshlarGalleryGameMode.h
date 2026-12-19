@@ -11,7 +11,9 @@ class SAshlarGallery;
  * Fills the viewport with the primitives gallery (the level behind it is not rendered).
  *
  * With -AshlarShots=<dir> it captures every page in both themes and quits:
- *   -AshlarShots=C:/out [-AshlarPages=charts,forms] [-AshlarThemes=light,dark]
+ *   -AshlarShots=C:/out [-AshlarPages=charts,forms] [-AshlarThemes=light,dark] [-AshlarResting]
+ * Pages are shown in their interactive states (pinned tooltips, open menu, focused input)
+ * unless -AshlarResting is given.
  */
 UCLASS()
 class AAshlarGalleryGameMode : public AGameModeBase
@@ -41,5 +43,7 @@ private:
 	int32 ShotIndex = 0;
 	float ShotClock = 0.f;
 	bool bShotRequested = false;
+	bool bShowcase = true;
+	bool bShowcaseApplied = false;
 	FTSTicker::FDelegateHandle ShotTicker;
 };
