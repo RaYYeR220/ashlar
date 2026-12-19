@@ -29,9 +29,10 @@ namespace AshlarStage
 {
 	/** Shown while nothing has been asked yet. */
 	static const TCHAR* IdleProgram =
-		TEXT("root = Card([head, body])\n")
+		TEXT("root = Card([head, body, tags])\n")
 		TEXT("head = CardHeader(\"Workshop\", \"Ask for an interface in the chat\")\n")
-		TEXT("body = TextContent(\"The answer streams here as native Unreal widgets, built while the model writes it.\")\n");
+		TEXT("body = TextContent(\"The answer streams onto this screen as native Unreal widgets, built while the model writes it.\", \"large\")\n")
+		TEXT("tags = TagBlock([\"Live data through Monid\", \"3D props for the level\", \"Game UI\"], \"md\")\n");
 
 	static const FSlateRoundedBoxBrush DotBrush(FLinearColor::White, 4.f);
 	static const FLinearColor Amber(1.f, 0.62f, 0.26f, 1.f);
@@ -118,6 +119,7 @@ void AAshlarStageScreen::EndPlay(const EEndPlayReason::Type Reason)
 		Pinned->OnAssistantDelta.RemoveAll(this);
 		Pinned->OnProgramReset.RemoveAll(this);
 		Pinned->OnTurnFinished.RemoveAll(this);
+		Pinned->OnToolStep.RemoveAll(this);
 	}
 	Screen->SetSlateWidget(nullptr);
 	Surface.Reset();
@@ -244,6 +246,7 @@ void AAshlarStageScreen::Attach(const TSharedRef<FAshlarConversation>& InConvers
 		Previous->OnAssistantDelta.RemoveAll(this);
 		Previous->OnProgramReset.RemoveAll(this);
 		Previous->OnTurnFinished.RemoveAll(this);
+		Previous->OnToolStep.RemoveAll(this);
 	}
 	Conversation = InConversation;
 	Tools = InTools;
@@ -275,6 +278,13 @@ void AAshlarStageScreen::Attach(const TSharedRef<FAshlarConversation>& InConvers
 		{
 			Surface->AppendChunk(Chunk);
 			++Chunks;
+		}
+	});
+	InConversation->OnToolStep.AddWeakLambda(this, [this](int32 Turn, const FAshlarToolStep& ToolStep)
+	{
+		if (Turn == ActiveTurn)
+		{
+			Step = ToolStep.Summary;
 		}
 	});
 	InConversation->OnProgramReset.AddWeakLambda(this, [this](int32 Turn)
@@ -327,6 +337,7 @@ void AAshlarStageScreen::BeginAnswer(int32 TurnIndex)
 	StartSeconds = FPlatformTime::Seconds();
 	EndSeconds = 0.0;
 	Chunks = 0;
+	Step.Reset();
 	TargetPower = 1.f;
 	Scroll->SetScrollOffset(0.f);
 }
@@ -346,6 +357,7 @@ void AAshlarStageScreen::PlayRecord(const FAshlarReplayRecord& Record, float Spe
 	Surface->Reset();
 	Surface->SetToolProvider(nullptr);
 	Prompt = Record.User;
+	Step.Reset();
 	Source = FString::Printf(TEXT("Replay \u00B7 %s"), *Record.Model);
 	StartSeconds = FPlatformTime::Seconds();
 	EndSeconds = 0.0;
@@ -437,6 +449,10 @@ FText AAshlarStageScreen::GetStatusText() const
 	}
 	if (EndSeconds <= 0.0)
 	{
+		if (Chunks == 0 && !Step.IsEmpty())
+		{
+			return FText::FromString(Step);
+		}
 		return FText::FromString(FString::Printf(TEXT("streaming  %d chunks  %.1f s"), Chunks, FPlatformTime::Seconds() - StartSeconds));
 	}
 	return FText::FromString(FString::Printf(TEXT("rendered in %.1f s  %d chunks"), EndSeconds - StartSeconds, Chunks));

@@ -185,7 +185,7 @@ def material_sky():
     world = expr(m, unreal.MaterialExpressionWorldPosition, -800, 0)
     low = vector(m, "Horizon", (0.55, 0.42, 0.40, 1), -800, 120)
     high = vector(m, "Zenith", (0.06, 0.10, 0.22, 1), -800, 240)
-    intensity = scalar(m, "Intensity", 2.0, -800, 360)
+    intensity = scalar(m, "Intensity", 60.0, -800, 360)
     code = "float t = saturate((World.z - 40.0) / 520.0);\nt = t * t * (3.0 - 2.0 * t);\nreturn lerp(Low, High, t) * Intensity;"
     node = custom(m, code, ["World", "Low", "High", "Intensity"], unreal.CustomMaterialOutputType.CMOT_FLOAT3, -450, 0, "Dusk")
     mel.connect_material_expressions(world, "", node, "World")
@@ -210,19 +210,19 @@ def material_screen():
     tex = expr(m, unreal.MaterialExpressionTextureSampleParameter2D, -900, 0, parameter_name="SlateUI", texture=white)
     uv = expr(m, unreal.MaterialExpressionTextureCoordinate, -900, 250)
     power = scalar(m, "Power", 1.0, -900, 350)
-    bright = scalar(m, "Brightness", 3.5, -900, 450)
+    bright = scalar(m, "Brightness", 110.0, -900, 450)
     glass = vector(m, "Glass", (0.012, 0.012, 0.014, 1), -900, 550)
-    glass_opacity = scalar(m, "GlassOpacity", 0.42, -900, 650)
+    glass_opacity = scalar(m, "GlassOpacity", 0.78, -900, 650)
     edge = vector(m, "EdgeColor", (0.9, 0.92, 1.0, 1), -900, 750)
     edge_width = scalar(m, "EdgeWidth", 0.0016, -900, 850)
-    aspect = scalar(m, "Aspect", 1280.0 / 860.0, -900, 950)
+    aspect = scalar(m, "Aspect", 1280.0 / 960.0, -900, 950)
     code = (
         "float2 d = min(UV, 1.0 - UV);\n"
         "float e = min(d.x * Aspect, d.y);\n"
         "float rim = 1.0 - smoothstep(EdgeWidth * 0.4, EdgeWidth, e);\n"
         "float a = saturate(Ui.a);\n"
         "float3 light = Ui.rgb * Bright * Power;\n"
-        "float3 col = lerp(Glass, light, a) + Edge * rim * 0.6 * Power;\n"
+        "float3 col = lerp(Glass, light, a) + Edge * rim * 0.3 * Bright * Power;\n"
         "float op = saturate(max(a * (0.55 + 0.4 * Power), GlassOp * Power) + rim * 0.5);\n"
         "return float4(col, op);"
     )
@@ -271,7 +271,7 @@ def build_materials():
         "stone": instance("MI_Stone", studio, {"Roughness": 0.68, "Variation": 0.10, "VariationScale": 70.0},
                           {"BaseColor": (0.050, 0.044, 0.038, 1)}),
         "stones": [instance("MI_Stone_%d" % i, studio, {"Roughness": 0.62 + 0.04 * i, "Variation": 0.10, "VariationScale": 60.0 + 9 * i},
-                            {"BaseColor": tuple(c * (0.84 + 0.1 * i) for c in (0.050, 0.044, 0.038)) + (1,)}) for i in range(4)],
+                            {"BaseColor": tuple(c * (0.84 + 0.1 * i) for c in (0.040, 0.035, 0.030)) + (1,)}) for i in range(4)],
         "wall": instance("MI_Wall", studio, {"Roughness": 0.82, "Variation": 0.08, "VariationScale": 300.0},
                          {"BaseColor": (0.028, 0.025, 0.022, 1)}),
         "ceiling": instance("MI_Ceiling", studio, {"Roughness": 0.9, "Variation": 0.0},
@@ -280,17 +280,17 @@ def build_materials():
                           {"BaseColor": (0.032, 0.022, 0.016, 1)}),
         "metal": instance("MI_DarkMetal", studio, {"Roughness": 0.3, "Metallic": 1.0, "Variation": 0.04},
                           {"BaseColor": (0.20, 0.17, 0.14, 1)}),
-        "ceramic": instance("MI_Ceramic", studio, {"Roughness": 0.55, "Variation": 0.03, "VariationScale": 8.0},
-                            {"BaseColor": (0.42, 0.40, 0.37, 1)}),
+        "ceramic": instance("MI_Ceramic", studio, {"Roughness": 0.5, "Variation": 0.03, "VariationScale": 8.0},
+                            {"BaseColor": (0.15, 0.14, 0.13, 1)}),
         "paper": instance("MI_BookGrey", studio, {"Roughness": 0.85, "Variation": 0.05},
                           {"BaseColor": (0.11, 0.10, 0.092, 1)}),
         "ink": instance("MI_BookBlack", studio, {"Roughness": 0.7, "Variation": 0.05},
                         {"BaseColor": (0.018, 0.017, 0.016, 1)}),
         "fixture": instance("MI_Fixture", studio, {"Roughness": 0.4, "Metallic": 1.0, "Variation": 0.0},
                             {"BaseColor": (0.03, 0.028, 0.026, 1)}),
-        "strip_warm": instance("MI_StripWarm", emissive, {"Intensity": 14.0}, {"Color": (1.0, 0.78, 0.55, 1)}),
-        "strip_cool": instance("MI_StripCool", emissive, {"Intensity": 3.0}, {"Color": (0.75, 0.82, 1.0, 1)}),
-        "marker": instance("MI_Marker", emissive, {"Intensity": 6.0}, {"Color": (1.0, 0.56, 0.22, 1)}),
+        "strip_warm": instance("MI_StripWarm", emissive, {"Intensity": 180.0}, {"Color": (1.0, 0.78, 0.55, 1)}),
+        "strip_cool": instance("MI_StripCool", emissive, {"Intensity": 90.0}, {"Color": (0.75, 0.82, 1.0, 1)}),
+        "marker": instance("MI_Marker", emissive, {"Intensity": 36.0}, {"Color": (1.0, 0.56, 0.22, 1)}),
     }
     return mats
 
@@ -420,7 +420,7 @@ def build_map(meshes, mats):
 
     # The stage screen floats behind the bench, facing the room.
     screen_cls = load_class("/Script/AshlarDemo.AshlarStageScreen")
-    screen = spawn(screen_cls, (bench_x + 70, -20, 238), rotator(0, 180), label="StageScreen", folder="Stage")
+    screen = spawn(screen_cls, (bench_x + 70, -20, 246), rotator(0, 180), label="StageScreen", folder="Stage")
     screen.set_editor_property("screen_material", mats["screen"])
     screen.set_editor_property("world_width", 300.0)
 
@@ -432,7 +432,7 @@ def build_map(meshes, mats):
     mesh_actor(meshes["strip"], mats["strip_warm"], (BACK - 34, 40, 0.6), scale=(1.5, 12.0, 1.0), label="Wash_Floor_Strip", folder="Lights", shadows=False)
     rect_light((BACK - 34, 40, 2), rotator(72, 0), 1180, 3, 5000.0, (255, 196, 140, 255), "Wash_Floor", barn=40.0, volumetric=0.15)
     mesh_actor(meshes["strip"], mats["strip_warm"], (BACK - 70, 40, HEIGHT - 0.6), scale=(1.5, 12.0, 1.0), label="Wash_Ceiling_Strip", folder="Lights", shadows=False)
-    rect_light((BACK - 70, 40, HEIGHT - 2), rotator(-68, 0), 1180, 3, 9000.0, (255, 214, 172, 255), "Wash_Ceiling", barn=40.0, volumetric=0.1)
+    rect_light((BACK - 70, 40, HEIGHT - 2), rotator(-68, 0), 1180, 3, 5500.0, (255, 214, 172, 255), "Wash_Ceiling", barn=40.0, volumetric=0.1)
 
     # Ceiling lines: two long, thin strips running toward the stone wall.
     for y in (-330.0, 380.0):
@@ -442,7 +442,7 @@ def build_map(meshes, mats):
     rect_light((win_x, LEFT - 40, 260), rotator(-14, 90), 46, 380, 2400.0, (150, 175, 255, 255), "Window_Light", barn=40.0, volumetric=0.5, radius=2600.0)
 
     # A low, cool fill from behind the camera so the darks keep their shape.
-    rect_light((-820, 40, 280), rotator(-8, 0), 900, 300, 2500.0, (170, 185, 255, 255), "Fill", barn=88.0, shadows=False, volumetric=0.0, radius=3000.0)
+    rect_light((-820, 40, 280), rotator(-8, 0), 900, 300, 600.0, (170, 185, 255, 255), "Fill", barn=88.0, shadows=False, volumetric=0.0, radius=3000.0)
 
     # Atmosphere -------------------------------------------------------------------------
     fog_actor = spawn(unreal.ExponentialHeightFog, (0, 0, 0), label="Fog", folder="Atmosphere")
@@ -464,7 +464,7 @@ def build_map(meshes, mats):
         s.set_editor_property(name, value)
     setp("auto_exposure_method", unreal.AutoExposureMethod.AEM_MANUAL)
     setp("auto_exposure_apply_physical_camera_exposure", False)
-    setp("auto_exposure_bias", 0.0)
+    setp("auto_exposure_bias", -5.5)
     setp("bloom_intensity", 0.6)
     setp("bloom_threshold", -1.0)
     setp("vignette_intensity", 0.38)
@@ -486,7 +486,7 @@ def build_map(meshes, mats):
     def shot(name, order, location, look_at, focal, aperture, drift=(0, 0, 0), drift_yaw=0.0, seconds=14.0, offset=0.0):
         loc = unreal.Vector(*location)
         rot = unreal.MathLibrary.find_look_at_rotation(loc, unreal.Vector(*look_at))
-        rot = unreal.Rotator(roll=0.0, pitch=rot.pitch, yaw=rot.yaw + offset * 35.0 / focal * 0.85)
+        rot = unreal.Rotator(roll=0.0, pitch=rot.pitch, yaw=rot.yaw + offset * 35.0 / focal)
         cam = actors.spawn_actor_from_class(shot_cls, loc, rot)
         cam.set_actor_label("Shot_" + name)
         cam.set_folder_path("Shots")
@@ -507,11 +507,11 @@ def build_map(meshes, mats):
     # With the chat on screen the level is the left 56% of the frame: those shots aim right of
     # their subject so it sits in the middle of the visible part.
     chat = 12.7
-    shot("hero", 0, (40, 70, 172), (630, -60, 190), 30.0, 5.6, drift=(0, -36, 0), seconds=16.0, offset=chat)
-    shot("screen", 1, (262, -20, 236), (630, -20, 236), 35.0, 8.0, drift=(26, 0, 0), seconds=12.0)
+    shot("hero", 0, (-190, 30, 170), (630, -80, 192), 30.0, 5.6, drift=(0, -36, 0), seconds=16.0, offset=chat)
+    shot("screen", 1, (232, -20, 246), (630, -20, 246), 35.0, 8.0, drift=(14, 0, 0), seconds=20.0)
     shot("bench", 2, (300, 40, 124), (556, -150, 92), 35.0, 4.0, drift=(0, -24, 0), seconds=14.0, offset=chat)
     shot("lantern", 3, (436, -78, 108), (556, -150, 100), 55.0, 2.0, drift=(0, 18, 0), drift_yaw=-3.0, seconds=12.0)
-    shot("wide", 4, (-560, 480, 240), (640, -120, 150), 24.0, 8.0, drift=(30, -26, 0), seconds=16.0)
+    shot("wide", 4, (-360, 400, 190), (640, -110, 190), 24.0, 8.0, drift=(30, -26, 0), seconds=16.0)
 
     world = editor.get_editor_world()
     ok = unreal.EditorLoadingAndSavingUtils.save_map(world, MAP)

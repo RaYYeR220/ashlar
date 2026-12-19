@@ -42,7 +42,7 @@ public:
 
 	/** Panel resolution in Slate units. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashlar")
-	FIntPoint DrawSize = FIntPoint(1280, 860);
+	FIntPoint DrawSize = FIntPoint(1280, 960);
 
 	/** Panel width in the world (cm); the height follows the draw size. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashlar")
@@ -54,7 +54,7 @@ public:
 
 	/** Glow intensity at full power (nits). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashlar")
-	float GlowNits = 320.f;
+	float GlowNits = 1200.f;
 
 	/** Panel brightness while nothing streams (0..1). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ashlar")
@@ -108,6 +108,8 @@ private:
 	bool bCustomLibrary = false;
 	FString Prompt;
 	FString Source;
+	/** The model's latest tool step, shown until the answer starts streaming. */
+	FString Step;
 	double StartSeconds = 0.0;
 	double EndSeconds = 0.0;
 	int32 Chunks = 0;

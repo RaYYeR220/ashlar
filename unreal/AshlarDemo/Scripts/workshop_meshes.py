@@ -167,9 +167,9 @@ def plane(sx, sy, uv_scale=100.0):
     return mesh
 
 
-# Unreal's DynamicMesh treats a triangle as facing the side its winding computes with
-# cross(b - a, c - a); flip any triangle whose face normal disagrees with its vertex normals.
-FLIP_WINDING = False
+# Every triangle is wound so it faces the way its vertex normals point. Unreal's DynamicMesh
+# (left-handed) shows a triangle from the side opposite to cross(b - a, c - a), hence the flip.
+FLIP_WINDING = True
 
 
 def _orient_outward(mesh):

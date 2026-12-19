@@ -81,7 +81,7 @@ namespace AshlarAssistant
 	{
 		if (Name == TEXT("hero"))
 		{
-			return { TEXT("reset"), TEXT("hud:show"), TEXT("camera:hero@0"), TEXT("wait:1.5"), TEXT("play:monid-reddit-pulse"), TEXT("wait:3"), TEXT("shot:hero-streaming"),
+			return { TEXT("reset"), TEXT("hud:show"), TEXT("camera:hero@0"), TEXT("wait:1.5"), TEXT("play:monid-reddit-pulse"), TEXT("wait:4.4"), TEXT("shot:hero-streaming"),
 				TEXT("idle"), TEXT("wait:4"), TEXT("shot:hero-reddit"), TEXT("hud:hide"), TEXT("camera:screen@3"), TEXT("wait:4.5"), TEXT("shot:screen-reddit") };
 		}
 		if (Name == TEXT("lantern"))
@@ -504,12 +504,14 @@ void AAshlarAssistantGameMode::ResetStage()
 
 bool AAshlarAssistantGameMode::RunSequence(const FString& Name)
 {
-	const TArray<FString> Commands = AshlarAssistant::Sequence(Name);
+	TArray<FString> Commands = AshlarAssistant::Sequence(Name);
 	if (Commands.Num() == 0)
 	{
 		UE_LOG(LogAshlarAssistant, Warning, TEXT("No sequence '%s' (sequences: %s)"), *Name, *FString::Join(GetSequenceNames(), TEXT(", ")));
 		return false;
 	}
+	// A take starts once shaders are ready (and from -ExecCmds, once the level is up).
+	Commands.Insert(TEXT("ready"), 0);
 	StartSteps(Commands);
 	return true;
 }
