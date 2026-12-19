@@ -18,6 +18,13 @@ public class AshlarDemo : ModuleRules
 			"AshlarRenderer",
 			"AshlarChat",
 			"AshlarScene",
+			"AshlarLang",
+			"UMG",
+			"CinematicCamera",
+			"ProceduralMeshComponent",
+			"RHI",
+			"RenderCore",
+			"Json",
 		});
 	}
 }
