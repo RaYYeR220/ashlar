@@ -321,6 +321,17 @@ FString FAshlarChatClient::BuildRequestBody(const FAshlarChatRequest& Request) c
 		Root->SetArrayField(TEXT("tools"), Tools);
 	}
 
+	if (Request.ExtraBody.IsValid())
+	{
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Request.ExtraBody->Values)
+		{
+			if (!Root->HasField(Field.Key))
+			{
+				Root->SetField(Field.Key, Field.Value);
+			}
+		}
+	}
+
 	FString Out;
 	const TSharedRef<TJsonWriter<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>> Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Out);
 	FJsonSerializer::Serialize(Root, Writer);

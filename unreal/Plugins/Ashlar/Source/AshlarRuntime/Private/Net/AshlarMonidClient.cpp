@@ -135,22 +135,65 @@ FAshlarMonidEndpoint FAshlarMonidClient::ParseEndpoint(const TSharedPtr<FJsonObj
 		return Out;
 	}
 	Json->TryGetStringField(TEXT("provider"), Out.Provider);
-	Json->TryGetStringField(TEXT("providerName"), Out.ProviderName);
-	Json->TryGetStringField(TEXT("endpoint"), Out.Endpoint);
-	if (!Json->TryGetStringField(TEXT("description"), Out.Description))
+	if (!Json->TryGetStringField(TEXT("providerDisplayName"), Out.ProviderName))
 	{
-		Json->TryGetStringField(TEXT("summary"), Out.Description);
+		Json->TryGetStringField(TEXT("providerName"), Out.ProviderName);
+	}
+	Json->TryGetStringField(TEXT("endpoint"), Out.Endpoint);
+	if (!Json->TryGetStringField(TEXT("displayName"), Out.DisplayName) || Out.DisplayName.IsEmpty())
+	{
+		Out.DisplayName = Out.Endpoint;
+	}
+	if (!Json->TryGetStringField(TEXT("description"), Out.Description) || Out.Description.IsEmpty())
+	{
+		if (!Json->TryGetStringField(TEXT("displayDescription"), Out.Description) || Out.Description.IsEmpty())
+		{
+			Json->TryGetStringField(TEXT("summary"), Out.Description);
+		}
 	}
 	Json->TryGetNumberField(TEXT("score"), Out.Score);
 	Json->TryGetStringArrayField(TEXT("tags"), Out.Tags);
+	Json->TryGetStringArrayField(TEXT("categories"), Out.Categories);
 	Json->TryGetStringField(TEXT("docUrl"), Out.DocUrl);
 	Json->TryGetStringArrayField(TEXT("notes"), Out.Notes);
+	Json->TryGetStringField(TEXT("method"), Out.Method);
 
 	const TSharedPtr<FJsonObject>* Price = nullptr;
 	if (Json->TryGetObjectField(TEXT("price"), Price) && Price->IsValid())
 	{
 		(*Price)->TryGetStringField(TEXT("type"), Out.PriceType);
 		Out.PriceUsd = ParseMoneyUsd((*Price)->TryGetField(TEXT("amount")));
+	}
+
+	const TSharedPtr<FJsonObject>* Offer = nullptr;
+	if (Json->TryGetObjectField(TEXT("offer"), Offer) && Offer->IsValid())
+	{
+		(*Offer)->TryGetStringField(TEXT("label"), Out.OfferLabel);
+		(*Offer)->TryGetStringField(TEXT("regularEndpoint"), Out.OfferRegularEndpoint);
+		(*Offer)->TryGetStringField(TEXT("limits"), Out.OfferLimits);
+	}
+
+	const TArray<TSharedPtr<FJsonValue>>* Alternatives = nullptr;
+	if (Json->TryGetArrayField(TEXT("alternatives"), Alternatives))
+	{
+		for (const TSharedPtr<FJsonValue>& Item : *Alternatives)
+		{
+			const TSharedPtr<FJsonObject> Alt = Item.IsValid() ? Item->AsObject() : nullptr;
+			if (!Alt.IsValid())
+			{
+				continue;
+			}
+			FAshlarMonidAlternative& Entry = Out.Alternatives.AddDefaulted_GetRef();
+			Alt->TryGetStringField(TEXT("endpoint"), Entry.Endpoint);
+			Alt->TryGetStringField(TEXT("label"), Entry.Label);
+			Alt->TryGetStringArrayField(TEXT("tags"), Entry.Tags);
+			Alt->TryGetStringField(TEXT("limits"), Entry.Limits);
+			const TSharedPtr<FJsonObject>* AltPrice = nullptr;
+			if (Alt->TryGetObjectField(TEXT("price"), AltPrice) && AltPrice->IsValid())
+			{
+				Entry.PriceUsd = ParseMoneyUsd((*AltPrice)->TryGetField(TEXT("amount")));
+			}
+		}
 	}
 
 	const TSharedPtr<FJsonObject>* Metrics = nullptr;
@@ -211,7 +254,24 @@ FAshlarMonidError FAshlarMonidClient::ParseError(const FAshlarHttpResponse& Resp
 	return Error;
 }
 
-FAshlarHttpRequest FAshlarMonidClient::MakeRequest(const FString& Verb, const FString& Path, const TSharedPtr<FJsonObject>& Body) const
+FString FAshlarMonidClient::SanitizeTenant(const FString& Raw)
+{
+	FString Out;
+	Out.Reserve(Raw.Len());
+	for (const TCHAR Char : Raw)
+	{
+		const bool bAllowed = FChar::IsAlnum(Char) && Char < 128;
+		Out.AppendChar(bAllowed || Char == TEXT('.') || Char == TEXT('_') || Char == TEXT(':') || Char == TEXT('@') || Char == TEXT('-') ? Char : TEXT('-'));
+	}
+	Out.LeftInline(128);
+	if (Out.StartsWith(TEXT("tnt_")) || Out == TEXT("main") || Out == TEXT("workspace"))
+	{
+		Out = TEXT("t-") + Out.Left(126);
+	}
+	return Out;
+}
+
+FAshlarHttpRequest FAshlarMonidClient::MakeRequest(const FString& Verb, const FString& Path, const TSharedPtr<FJsonObject>& Body, const FString& TenantOverride) const
 {
 	FAshlarHttpRequest Request;
 	Request.Verb = Verb;
@@ -222,9 +282,10 @@ FAshlarHttpRequest FAshlarMonidClient::MakeRequest(const FString& Verb, const FS
 	{
 		Request.Headers.Add(TEXT("Authorization"), TEXT("Bearer ") + Config.ApiKey);
 	}
-	if (!Config.Tenant.IsEmpty())
+	const FString& Tenant = TenantOverride.IsEmpty() ? Config.Tenant : TenantOverride;
+	if (!Tenant.IsEmpty())
 	{
-		Request.Headers.Add(TEXT("X-Monid-Tenant"), Config.Tenant);
+		Request.Headers.Add(TEXT("X-Monid-Tenant"), Tenant);
 	}
 	if (Body.IsValid())
 	{
@@ -234,35 +295,92 @@ FAshlarHttpRequest FAshlarMonidClient::MakeRequest(const FString& Verb, const FS
 	return Request;
 }
 
-void FAshlarMonidClient::Discover(const FString& Query, int32 Limit, TFunction<void(const FAshlarMonidDiscoverResult&)> OnDone)
+void FAshlarMonidClient::ParseDiscoverResponse(const FAshlarHttpResponse& Response, FAshlarMonidDiscoverResult& Result)
 {
-	const TSharedRef<FJsonObject> Body = MakeShared<FJsonObject>();
-	Body->SetStringField(TEXT("query"), Query);
-	if (Limit > 0)
+	const TSharedPtr<FJsonObject> Json = Response.IsSuccess() ? AshlarMonid::ParseObject(Response.Body) : nullptr;
+	const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
+	if (Json.IsValid() && (Json->TryGetArrayField(TEXT("items"), Items) || Json->TryGetArrayField(TEXT("results"), Items)))
 	{
-		Body->SetNumberField(TEXT("limit"), Limit);
-	}
-
-	Transport->Send(MakeRequest(TEXT("POST"), TEXT("/v1/discover"), Body), [OnDone = MoveTemp(OnDone)](const FAshlarHttpResponse& Response)
-	{
-		FAshlarMonidDiscoverResult Result;
-		const TSharedPtr<FJsonObject> Json = Response.IsSuccess() ? AshlarMonid::ParseObject(Response.Body) : nullptr;
-		const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
-		if (Json.IsValid() && (Json->TryGetArrayField(TEXT("results"), Items) || Json->TryGetArrayField(TEXT("items"), Items)))
+		Result.bSucceeded = true;
+		Json->TryGetNumberField(TEXT("total"), Result.Total);
+		for (const TSharedPtr<FJsonValue>& Item : *Items)
 		{
-			Result.bSucceeded = true;
-			for (const TSharedPtr<FJsonValue>& Item : *Items)
+			if (Item.IsValid() && Item->Type == EJson::Object)
 			{
-				if (Item.IsValid() && Item->Type == EJson::Object)
-				{
-					Result.Endpoints.Add(ParseEndpoint(Item->AsObject()));
-				}
+				Result.Endpoints.Add(ParseEndpoint(Item->AsObject()));
 			}
 		}
-		else
+		if (Result.Total < Result.Endpoints.Num())
 		{
-			Result.Error = ParseError(Response);
+			Result.Total = Result.Endpoints.Num();
 		}
+	}
+	else
+	{
+		Result.Error = ParseError(Response);
+	}
+}
+
+void FAshlarMonidClient::Discover(const FString& Query, int32 Limit, TFunction<void(const FAshlarMonidDiscoverResult&)> OnDone)
+{
+	FAshlarMonidDiscoverRequest Request;
+	Request.Query = Query;
+	Request.Limit = Limit;
+	Discover(Request, MoveTemp(OnDone));
+}
+
+void FAshlarMonidClient::Discover(const FAshlarMonidDiscoverRequest& Request, TFunction<void(const FAshlarMonidDiscoverResult&)> OnDone)
+{
+	const TSharedRef<FJsonObject> Body = MakeShared<FJsonObject>();
+	Body->SetStringField(TEXT("q"), Request.Query);
+	if (Request.Limit > 0)
+	{
+		Body->SetNumberField(TEXT("limit"), Request.Limit);
+	}
+	if (Request.Tags.Num() > 0)
+	{
+		TArray<TSharedPtr<FJsonValue>> Tags;
+		for (const FString& Tag : Request.Tags)
+		{
+			Tags.Add(MakeShared<FJsonValueString>(Tag));
+		}
+		Body->SetArrayField(TEXT("tags"), Tags);
+	}
+	if (Request.bReadonly.IsSet())
+	{
+		Body->SetBoolField(TEXT("readonly"), *Request.bReadonly);
+	}
+
+	Transport->Send(MakeRequest(TEXT("POST"), TEXT("/v1/discover/endpoints"), Body), [OnDone = MoveTemp(OnDone)](const FAshlarHttpResponse& Response)
+	{
+		FAshlarMonidDiscoverResult Result;
+		ParseDiscoverResponse(Response, Result);
+		OnDone(Result);
+	});
+}
+
+void FAshlarMonidClient::BrowsePublic(const FAshlarMonidDiscoverRequest& Request, TFunction<void(const FAshlarMonidDiscoverResult&)> OnDone)
+{
+	FString Path = TEXT("/public/v1/endpoints?q=") + FGenericPlatformHttp::UrlEncode(Request.Query);
+	if (Request.Limit > 0)
+	{
+		Path += FString::Printf(TEXT("&limit=%d"), Request.Limit);
+	}
+	if (Request.Tags.Num() > 0)
+	{
+		Path += TEXT("&tags=") + FGenericPlatformHttp::UrlEncode(FString::Join(Request.Tags, TEXT(",")));
+	}
+	FAshlarHttpRequest Http;
+	Http.Verb = TEXT("GET");
+	Http.Url = Config.BaseUrl + Path;
+	Http.TimeoutSeconds = Config.RequestTimeoutSeconds;
+	Http.Headers.Add(TEXT("Accept"), TEXT("application/json"));
+
+	Transport->Send(Http, [OnDone = MoveTemp(OnDone)](const FAshlarHttpResponse& Response)
+	{
+		FAshlarMonidDiscoverResult Result;
+		Result.bPublicCatalog = true;
+		ParseDiscoverResponse(Response, Result);
 		OnDone(Result);
 	});
 }
@@ -305,6 +423,7 @@ void FAshlarMonidClient::Run(const FAshlarMonidRunRequest& Request, TFunction<vo
 	Receipt.Provider = Request.Provider;
 	Receipt.Endpoint = Request.Endpoint;
 	Receipt.IdempotencyKey = State->Request.IdempotencyKey;
+	Receipt.Tenant = Request.Tenant.IsEmpty() ? Config.Tenant : Request.Tenant;
 	Receipt.MaxCostUsd = Request.MaxCostUsd.Get(Config.DefaultMaxCostUsd);
 	Receipt.Timestamp = FDateTime::UtcNow();
 
@@ -314,10 +433,15 @@ void FAshlarMonidClient::Run(const FAshlarMonidRunRequest& Request, TFunction<vo
 		Refused.Receipt = Receipt;
 		Refused.Receipt.Status = TEXT("REFUSED");
 		Refused.Error.Code = TEXT("SESSION_BUDGET_EXCEEDED");
+		Refused.Receipt.ErrorCode = Refused.Error.Code;
 		Refused.Error.Message = FString::Printf(TEXT("This call may cost up to $%.4f but only $%.4f of the $%.2f session budget is left."),
 			Receipt.MaxCostUsd, GetRemainingUsd(), Config.SessionBudgetUsd);
 		Receipts.Add(Refused.Receipt);
 		State->OnDone(Refused);
+		if (OnReceipt)
+		{
+			OnReceipt(Refused.Receipt);
+		}
 		return;
 	}
 
@@ -341,7 +465,7 @@ void FAshlarMonidClient::Run(const FAshlarMonidRunRequest& Request, TFunction<vo
 		Body->SetStringField(TEXT("tag"), Request.Tag);
 	}
 
-	FAshlarHttpRequest Http = MakeRequest(TEXT("POST"), TEXT("/v1/run"), Body);
+	FAshlarHttpRequest Http = MakeRequest(TEXT("POST"), TEXT("/v1/run"), Body, Receipt.Tenant);
 	Http.Headers.Add(TEXT("Idempotency-Key"), State->Request.IdempotencyKey);
 
 	const TWeakPtr<FAshlarMonidClient> WeakThis = AsShared();
@@ -398,6 +522,7 @@ void FAshlarMonidClient::HandleRunResponse(TSharedRef<FRunState> State, const FA
 	{
 		(*Provider)->TryGetNumberField(TEXT("httpStatus"), Result.ProviderHttpStatus);
 	}
+	Result.Receipt.ProviderHttpStatus = Result.ProviderHttpStatus;
 	if (!Result.bSucceeded)
 	{
 		Result.Error.Code = Status;
@@ -440,7 +565,7 @@ void FAshlarMonidClient::Poll(TSharedRef<FRunState> State)
 
 	const FString Path = TEXT("/v1/runs/") + FGenericPlatformHttp::UrlEncode(State->Receipt.RunId);
 	const TWeakPtr<FAshlarMonidClient> WeakThis = AsShared();
-	Transport->Send(MakeRequest(TEXT("GET"), Path, nullptr), [WeakThis, State](const FAshlarHttpResponse& Response)
+	Transport->Send(MakeRequest(TEXT("GET"), Path, nullptr, State->Receipt.Tenant), [WeakThis, State](const FAshlarHttpResponse& Response)
 	{
 		if (const TSharedPtr<FAshlarMonidClient> This = WeakThis.Pin())
 		{
@@ -468,13 +593,22 @@ void FAshlarMonidClient::FinishRun(TSharedRef<FRunState> State, FAshlarMonidRunR
 
 	Result.Receipt.CostUsd = ChargedUsd;
 	Result.Receipt.LatencyMs = (FPlatformTime::Seconds() - State->StartSeconds) * 1000.0;
+	if (Result.Receipt.ErrorCode.IsEmpty() && Result.Error.IsSet())
+	{
+		Result.Receipt.ErrorCode = Result.Error.Code;
+	}
 	Receipts.Add(Result.Receipt);
 
 	UE_LOG(LogAshlar, Verbose, TEXT("Monid %s %s -> %s, $%.5f, %.0f ms"), *Result.Receipt.Provider, *Result.Receipt.Endpoint,
 		*Result.Receipt.Status, Result.Receipt.CostUsd, Result.Receipt.LatencyMs);
 
+	const FAshlarMonidReceipt Finished = Result.Receipt;
 	if (State->OnDone)
 	{
 		State->OnDone(Result);
+	}
+	if (OnReceipt)
+	{
+		OnReceipt(Finished);
 	}
 }

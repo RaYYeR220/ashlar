@@ -71,6 +71,14 @@ struct ASHLARRENDERER_API FAshlarError
 	UPROPERTY(BlueprintReadOnly, Category = "Ashlar")
 	FString Hint;
 
+	/** JSON pointer to the prop ("/labels"); empty for the whole call. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashlar")
+	FString Path;
+
+	/** Query and mutation errors: the tool. */
+	UPROPERTY(BlueprintReadOnly, Category = "Ashlar")
+	FString ToolName;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Ashlar")
 	bool bWarning = false;
 };

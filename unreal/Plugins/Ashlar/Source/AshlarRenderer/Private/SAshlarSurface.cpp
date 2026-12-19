@@ -153,6 +153,7 @@ void SAshlarSurface::CreateRuntime()
 	}
 	Overlays.Reset();
 	Errors.Reset();
+	ErrorsJson = TEXT("[]");
 	bMounted = false;
 	bDirty = !Program.IsEmpty();
 	AliveToken = MakeShared<bool>(true);
@@ -335,8 +336,10 @@ void SAshlarSurface::HandleAction(const ashlar::ActionEvent& Event)
 void SAshlarSurface::HandleErrors(const std::vector<ashlar::Error>& InErrors)
 {
 	Errors.Reset();
+	ashlar::Array Wire;
 	for (const ashlar::Error& Error : InErrors)
 	{
+		Wire.push_back(Error.toJson());
 		FAshlarError& Out = Errors.AddDefaulted_GetRef();
 		Out.Source = AshlarLang::ToFString(Error.source);
 		Out.Code = AshlarLang::ToFString(Error.code);
@@ -344,8 +347,11 @@ void SAshlarSurface::HandleErrors(const std::vector<ashlar::Error>& InErrors)
 		Out.StatementId = OptionalText(Error.statementId);
 		Out.Component = OptionalText(Error.component);
 		Out.Hint = OptionalText(Error.hint);
+		Out.Path = OptionalText(Error.path);
+		Out.ToolName = OptionalText(Error.toolName);
 		Out.bWarning = Error.warning;
 	}
+	ErrorsJson = AshlarLang::ToFString(ashlar::json::write(ashlar::Value(std::move(Wire))));
 	OnErrors.ExecuteIfBound(Errors);
 }
 

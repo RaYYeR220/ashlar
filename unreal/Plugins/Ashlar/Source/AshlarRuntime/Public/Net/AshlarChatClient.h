@@ -61,6 +61,8 @@ struct FAshlarChatRequest
 	TOptional<int32> MaxTokens;
 	/** Ask for a final usage chunk (stream_options.include_usage). */
 	bool bIncludeUsage = true;
+	/** Server-specific fields merged into the request body (e.g. Venice's venice_parameters). */
+	TSharedPtr<FJsonObject> ExtraBody;
 };
 
 struct FAshlarChatResult

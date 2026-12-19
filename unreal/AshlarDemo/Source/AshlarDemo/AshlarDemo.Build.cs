@@ -16,6 +16,7 @@ public class AshlarDemo : ModuleRules
 			"Slate",
 			"AshlarRuntime",
 			"AshlarRenderer",
+			"AshlarChat",
 		});
 	}
 }

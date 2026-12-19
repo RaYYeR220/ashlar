@@ -28,6 +28,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "AshlarChat",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "AshlarEditor",
 			"Type": "Editor",
 			"LoadingPhase": "PostEngineInit"

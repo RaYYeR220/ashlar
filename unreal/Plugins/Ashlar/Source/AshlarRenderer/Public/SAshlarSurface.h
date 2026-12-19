@@ -101,6 +101,8 @@ public:
 	const FString& GetProgram() const { return Program; }
 	bool IsStreaming() const { return bStreaming; }
 	const TArray<FAshlarError>& GetErrors() const { return Errors; }
+	/** The error list in the wire shape of language.md 8.3 (a JSON array), ready to send to a model. */
+	const FString& GetErrorsJson() const { return ErrorsJson; }
 	FAshlarReconciler& GetReconciler() const { return *Reconciler; }
 	const FAshlarReconcileStats& GetLastStats() const { return Reconciler->GetLastStats(); }
 	ashlar::Runtime* GetRuntime() const { return Runtime.Get(); }
@@ -143,6 +145,7 @@ private:
 	double LastRuntimeSeconds = 0.0;
 	double LastReconcileSeconds = 0.0;
 	TArray<FAshlarError> Errors;
+	FString ErrorsJson = TEXT("[]");
 	TMap<FString, TSharedPtr<SWidget>> Overlays;
 
 	TSharedPtr<SBox> RootBox;
