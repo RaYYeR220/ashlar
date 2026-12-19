@@ -97,6 +97,77 @@ namespace AshlarPaint
 		Shadow(Out, Layer, Geometry, Position, Size, Radius, { 16.f, 32.f, -8.f, FLinearColor(0, 0, 0, 0.08f * Boost) });
 	}
 
+	void Triangles(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry, const TArray<FVector2f>& Points,
+		const TArray<FLinearColor>& Colors, const TArray<uint32>& Indices)
+	{
+		if (Points.Num() < 3 || Indices.Num() < 3 || !FSlateApplication::IsInitialized())
+		{
+			return;
+		}
+		static const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
+		const FSlateResourceHandle Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*White);
+		const FSlateRenderTransform& Transform = Geometry.GetAccumulatedRenderTransform();
+
+		TArray<FSlateVertex> Verts;
+		Verts.Reserve(Points.Num());
+		for (int32 Index = 0; Index < Points.Num(); ++Index)
+		{
+			const FLinearColor& Color = Colors.IsValidIndex(Index) ? Colors[Index] : Colors.Last();
+			Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Transform, Points[Index], FVector2f(0.5f, 0.5f), Color.ToFColor(true)));
+		}
+		TArray<SlateIndex> SlateIndices;
+		SlateIndices.Reserve(Indices.Num());
+		for (uint32 Index : Indices)
+		{
+			SlateIndices.Add(static_cast<SlateIndex>(Index));
+		}
+		FSlateDrawElement::MakeCustomVerts(Out, Layer, Handle, Verts, SlateIndices, nullptr, 0, 0);
+	}
+
+	void AnnularSector(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry, const FVector2f& Center,
+		float InnerRadius, float OuterRadius, float StartAngle, float EndAngle, const FLinearColor& Color, bool bSmoothEdges)
+	{
+		const float Sweep = EndAngle - StartAngle;
+		if (Sweep <= 1e-4f || OuterRadius <= InnerRadius || Color.A <= 0.f)
+		{
+			return;
+		}
+		const int32 Segments = FMath::Clamp(FMath::CeilToInt(Sweep / (2.f * PI) * 128.f), 2, 128);
+		TArray<FVector2f> Points;
+		TArray<uint32> Indices;
+		Points.Reserve((Segments + 1) * 2);
+		for (int32 Step = 0; Step <= Segments; ++Step)
+		{
+			const float A = StartAngle + Sweep * Step / Segments;
+			Points.Add(PolarPoint(Center, OuterRadius, A));
+			Points.Add(PolarPoint(Center, InnerRadius, A));
+			if (Step > 0)
+			{
+				const uint32 Base = (Step - 1) * 2;
+				Indices.Append({ Base, Base + 1, Base + 2, Base + 1, Base + 3, Base + 2 });
+			}
+		}
+		Triangles(Out, Layer, Geometry, Points, { Color }, Indices);
+
+		if (bSmoothEdges)
+		{
+			// Hairline outlines along the curved edges hide the aliasing of the triangle mesh.
+			TArray<FVector2f> Outer, Inner;
+			for (int32 Step = 0; Step <= Segments; ++Step)
+			{
+				Outer.Add(Points[Step * 2]);
+				Inner.Add(Points[Step * 2 + 1]);
+			}
+			Polyline(Out, Layer, Geometry, Outer, Color, 1.f);
+			if (InnerRadius > 0.5f)
+			{
+				Polyline(Out, Layer, Geometry, Inner, Color, 1.f);
+			}
+			Polyline(Out, Layer, Geometry, { Points[0], Points[1] }, Color, 1.f);
+			Polyline(Out, Layer, Geometry, { Points[Segments * 2], Points[Segments * 2 + 1] }, Color, 1.f);
+		}
+	}
+
 	void Polyline(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry, const TArray<FVector2f>& Points,
 		const FLinearColor& Color, float Thickness)
 	{
@@ -289,26 +360,19 @@ namespace AshlarPaint
 			break;
 		case EAshlarIcon::Moon:
 		{
-			// Crescent: an arc from the top, around the left, closing with an inner arc.
+			// Lucide "moon": M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z. A 270 degree arc of the outer
+			// circle, closed by the inner bite (a half circle centered on (16.5, 7.5)).
 			TArray<FVector2f> Points;
-			const FVector2f C = Pen.P(12, 12);
-			const float R = 9.f * Pen.Scale;
-			for (int32 I = 0; I <= 24; ++I)
+			for (int32 I = 0; I <= 36; ++I)
 			{
-				const float A = FMath::DegreesToRadians(-60.f - 240.f * I / 24.f);
-				Points.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R);
+				const float A = FMath::DegreesToRadians(270.f * I / 36.f);
+				Points.Add(Pen.P(12.f + 9.f * FMath::Cos(A), 12.f + 9.f * FMath::Sin(A)));
 			}
-			const FVector2f C2 = Pen.P(16, 8);
-			const float R2 = 7.f * Pen.Scale;
-			const FVector2f End = Points.Last();
-			const FVector2f Start = Points[0];
-			const float A0 = FMath::Atan2(End.Y - C2.Y, End.X - C2.X);
-			float A1 = FMath::Atan2(Start.Y - C2.Y, Start.X - C2.X);
-			if (A1 > A0) A1 -= 2.f * PI;
-			for (int32 I = 1; I <= 16; ++I)
+			const float BiteRadius = 6.364f;
+			for (int32 I = 1; I <= 18; ++I)
 			{
-				const float A = FMath::Lerp(A0, A1, I / 16.f);
-				Points.Add(C2 + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R2);
+				const float A = FMath::DegreesToRadians(225.f - 180.f * I / 18.f);
+				Points.Add(Pen.P(16.5f + BiteRadius * FMath::Cos(A), 7.5f + BiteRadius * FMath::Sin(A)));
 			}
 			Polyline(Out, Layer, Geometry, Points, Color, StrokeWidth * Pen.Scale);
 			break;

@@ -69,6 +69,20 @@ namespace AshlarPaint
 	ASHLARRUNTIME_API void ShadowPopover(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry,
 		const FVector2f& Position, const FVector2f& Size, float Radius);
 
+	/** Filled triangles in local space (one color per vertex). Edges are not anti-aliased. */
+	ASHLARRUNTIME_API void Triangles(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry,
+		const TArray<FVector2f>& Points, const TArray<FLinearColor>& Colors, const TArray<uint32>& Indices);
+
+	/** Filled ring sector between two radii; angles in radians, 0 = 12 o'clock, clockwise. */
+	ASHLARRUNTIME_API void AnnularSector(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry,
+		const FVector2f& Center, float InnerRadius, float OuterRadius, float StartAngle, float EndAngle, const FLinearColor& Color, bool bSmoothEdges = true);
+
+	/** Point on a circle using the same angle convention as AnnularSector. */
+	inline FVector2f PolarPoint(const FVector2f& Center, float Radius, float Angle)
+	{
+		return Center + FVector2f(FMath::Sin(Angle), -FMath::Cos(Angle)) * Radius;
+	}
+
 	ASHLARRUNTIME_API void Polyline(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry,
 		const TArray<FVector2f>& Points, const FLinearColor& Color, float Thickness);
 

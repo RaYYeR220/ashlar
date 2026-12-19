@@ -30,7 +30,7 @@ namespace AshlarChoice
 
 		virtual FVector2D ComputeDesiredSize(float) const override
 		{
-			return Kind == EAshlarChoiceKind::Switch ? FVector2D(28.f, 16.f) : FVector2D(16.f, 16.f);
+			return Kind == EAshlarChoiceKind::Switch ? FVector2D(30.f, 18.f) : FVector2D(16.f, 16.f);
 		}
 
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Culling,
@@ -92,14 +92,14 @@ namespace AshlarChoice
 				const float Progress = AnimStart < 0.0 ? 1.f : FMath::Clamp(static_cast<float>((Now - AnimStart) / 0.15), 0.f, 1.f);
 				SwitchT = FMath::Lerp(AnimFrom, Target, AshlarPaint::EaseStandard(Progress));
 
-				const FVector2f TrackSize(28.f, 16.f);
-				const FLinearColor Off = L(P.Sunk);
+				const FVector2f TrackSize(30.f, 18.f);
+				const FLinearColor Off = L(P.HighlightStrong);
 				const FLinearColor On = L(P.InteractiveAccentDefault);
-				AshlarPaint::RoundedBox(Out, LayerId, Geometry, FVector2f::ZeroVector, TrackSize, FMath::Lerp(Off, On, SwitchT), 8.f,
+				AshlarPaint::RoundedBox(Out, LayerId, Geometry, FVector2f::ZeroVector, TrackSize, FMath::Lerp(Off, On, SwitchT), 9.f,
 					bChecked ? L(P.BorderAccent) : L(bHover ? P.BorderInteractive : P.BorderDefault), 1.f);
-				const FVector2f ThumbCenter(8.f + 12.f * SwitchT, 8.f);
-				AshlarPaint::ShadowSmall(Out, LayerId + 1, Geometry, ThumbCenter - FVector2f(5.f), FVector2f(10.f), 5.f);
-				AshlarPaint::Circle(Out, LayerId + 2, Geometry, ThumbCenter, 5.f, bChecked ? L(P.TextAccentPrimary) : L(P.Foreground));
+				const FVector2f ThumbCenter(9.f + 12.f * SwitchT, 9.f);
+				AshlarPaint::ShadowSmall(Out, LayerId + 1, Geometry, ThumbCenter - FVector2f(6.f), FVector2f(12.f), 6.f);
+				AshlarPaint::Circle(Out, LayerId + 2, Geometry, ThumbCenter, 6.f, bChecked ? L(P.TextAccentPrimary) : L(P.Foreground));
 				break;
 			}
 			}
@@ -139,7 +139,7 @@ namespace AshlarChoice
 				+ SHorizontalBox::Slot()
 				.AutoWidth()
 				.VAlign(VAlign_Top)
-				.Padding(0.f, 4.f, AshlarTokens::SpaceS, 0.f)
+				.Padding(0.f, 3.f, AshlarTokens::SpaceS, 0.f)
 				[
 					SNew(SIndicator)
 					.Kind(InArgs._Kind)

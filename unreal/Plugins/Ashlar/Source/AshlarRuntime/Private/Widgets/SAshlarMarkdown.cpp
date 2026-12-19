@@ -1,0 +1,281 @@
+#include "Widgets/SAshlarMarkdown.h"
+
+#include "Fonts/FontMeasure.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Framework/Text/SlateHyperlinkRun.h"
+#include "Framework/Text/SlateWidgetRun.h"
+#include "Framework/Text/TextDecorators.h"
+#include "Rendering/SlateRenderer.h"
+#include "Styling/SlateStyle.h"
+#include "Theme/AshlarPaint.h"
+#include "Theme/AshlarStyle.h"
+#include "Widgets/AshlarText.h"
+#include "Widgets/SAshlarContent.h"
+#include "Widgets/SAshlarSurface.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/SRichTextBlock.h"
+
+namespace AshlarMarkdownWidget
+{
+	/** <code>...</> inline span: sunk pill with a hairline (markdown.scss). */
+	static FSlateWidgetRun::FWidgetRunInfo MakeCodeSpan(const FTextRunInfo& RunInfo, const ISlateStyle* Style)
+	{
+		const FSlateFontInfo Font = FAshlarStyle::Font(EAshlarText::CodeSm);
+		const TSharedRef<SWidget> Widget =
+			SNew(SAshlarSurface)
+			.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Sunk))
+			.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderDefault))
+			.Radius(AshlarTokens::RadiusXs)
+			.Padding(FMargin(4.f, 1.f))
+			[
+				SNew(STextBlock)
+				.Text(RunInfo.Content)
+				.Font(Font)
+				.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralPrimary))
+			];
+
+		// Sit the span's text on the surrounding baseline.
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		const FSlateFontInfo BodyFont = FAshlarStyle::Font(EAshlarText::Body);
+		const int16 BodyBaseline = Measure->GetBaseline(BodyFont);
+		const int16 Baseline = static_cast<int16>(BodyBaseline - 2);
+		return FSlateWidgetRun::FWidgetRunInfo(Widget, Baseline);
+	}
+}
+
+void SAshlarMarkdown::Construct(const FArguments& InArgs)
+{
+	OnLinkClicked = InArgs._OnLinkClicked;
+
+	ChildSlot
+	[
+		SAssignNew(Container, SVerticalBox)
+	];
+
+	SetMarkdown(InArgs._Markdown);
+	FAshlarStyle::OnThemeChanged().AddSP(this, &SAshlarMarkdown::RefreshTheme);
+}
+
+float SAshlarMarkdown::GapBefore(const FAshlarMdBlock* Previous, const FAshlarMdBlock& Block)
+{
+	if (!Previous)
+	{
+		return 0.f;
+	}
+	// markdown.scss: list items 8 apart, headings followed by 8, paragraphs 18 apart.
+	if (Previous->Type == EAshlarMdBlockType::ListItem && Block.Type == EAshlarMdBlockType::ListItem)
+	{
+		return AshlarTokens::SpaceS;
+	}
+	if (Previous->Type == EAshlarMdBlockType::Heading)
+	{
+		return AshlarTokens::SpaceS;
+	}
+	if (Block.Type == EAshlarMdBlockType::ListItem || Previous->Type == EAshlarMdBlockType::ListItem)
+	{
+		return AshlarTokens::SpaceM;
+	}
+	return AshlarTokens::SpaceL;
+}
+
+SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& Block)
+{
+	++BlockWidgetsCreated;
+	FBlockWidget Out;
+	Out.Block = Block;
+
+	auto MakeRich = [this](const FString& Inline, const FName& StyleName, EAshlarText LineStyle) -> TSharedRef<SRichTextBlock>
+	{
+		return SNew(SRichTextBlock)
+			.Text(FText::FromString(AshlarMarkdown::ToRichText(Inline)))
+			.TextStyle(&FAshlarStyle::Get().GetWidgetStyle<FTextBlockStyle>(StyleName))
+			.DecoratorStyleSet(&FAshlarStyle::Get())
+			.AutoWrapText(true)
+			.LineHeightPercentage(FAshlarStyle::LineHeightPercentage(LineStyle))
+			.ApplyLineHeightToBottomLine(false)
+			+ SRichTextBlock::HyperlinkDecorator(TEXT("a"), FSlateHyperlinkRun::FOnClick::CreateSP(this, &SAshlarMarkdown::HandleLink))
+			+ SRichTextBlock::WidgetDecorator(TEXT("code"), FWidgetDecorator::FCreateWidget::CreateStatic(&AshlarMarkdownWidget::MakeCodeSpan));
+	};
+
+	switch (Block.Type)
+	{
+	case EAshlarMdBlockType::Heading:
+	{
+		// react-ui renders every heading level as heading-xs; the first level gets one step up.
+		const TSharedRef<SRichTextBlock> Rich = MakeRich(Block.Text, "Ashlar.Markdown.Heading", EAshlarText::HeadingXs);
+		if (Block.Level <= 1)
+		{
+			FTextBlockStyle Style = FAshlarStyle::Get().GetWidgetStyle<FTextBlockStyle>("Ashlar.Markdown.Heading");
+			Style.SetFont(FAshlarStyle::Font(EAshlarText::HeadingSm));
+			Rich->SetTextStyle(Style);
+		}
+		const TWeakPtr<SRichTextBlock> Weak = Rich;
+		Out.Widget = Rich;
+		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		{
+			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+		};
+		break;
+	}
+	case EAshlarMdBlockType::ListItem:
+	{
+		const TSharedRef<SRichTextBlock> Rich = MakeRich(Block.Text, "Ashlar.Markdown.Body", EAshlarText::Body);
+		const TSharedRef<STextBlock> Marker = SNew(STextBlock)
+			.Text(FText::FromString(Block.bOrdered ? FString::Printf(TEXT("%d."), Block.Number) : FString(TEXT("\u2022"))))
+			.Font(FAshlarStyle::Font(EAshlarText::Body))
+			.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary));
+		Out.Widget =
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot()
+			.AutoWidth()
+			.Padding(Block.Level * 20.f + 4.f, 0.f, 0.f, 0.f)
+			[
+				SNew(SBox)
+				.WidthOverride(Block.bOrdered ? 22.f : 16.f)
+				[
+					Marker
+				]
+			]
+			+ SHorizontalBox::Slot()
+			.FillWidth(1.f)
+			[
+				Rich
+			];
+		const TWeakPtr<SRichTextBlock> WeakRich = Rich;
+		const TWeakPtr<STextBlock> WeakMarker = Marker;
+		Out.Update = [WeakRich, WeakMarker](const FAshlarMdBlock& Updated)
+		{
+			if (const TSharedPtr<SRichTextBlock> Pinned = WeakRich.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+			if (const TSharedPtr<STextBlock> Pinned = WeakMarker.Pin()) Pinned->SetText(FText::FromString(Updated.bOrdered ? FString::Printf(TEXT("%d."), Updated.Number) : FString(TEXT("\u2022"))));
+		};
+		break;
+	}
+	case EAshlarMdBlockType::Code:
+	{
+		const TSharedRef<SAshlarCodeBlock> Code = SNew(SAshlarCodeBlock).Code(Block.Text).Language(Block.Language);
+		const TWeakPtr<SAshlarCodeBlock> Weak = Code;
+		Out.Widget = Code;
+		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		{
+			if (const TSharedPtr<SAshlarCodeBlock> Pinned = Weak.Pin())
+			{
+				Pinned->SetCode(Updated.Text);
+				Pinned->SetLanguage(Updated.Language);
+			}
+		};
+		break;
+	}
+	case EAshlarMdBlockType::Quote:
+	{
+		const TSharedRef<SRichTextBlock> Rich = MakeRich(Block.Text, "Ashlar.Markdown.i", EAshlarText::Body);
+		Out.Widget =
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot()
+			.AutoWidth()
+			[
+				SNew(SAshlarSurface)
+				.Fill_Lambda([]() { return AshlarPaint::WithAlpha(FAshlarStyle::Color(&FAshlarPalette::TextNeutralPrimary), 0.7f); })
+				.Radius(0.f)
+				[
+					SNew(SBox).WidthOverride(4.f)
+				]
+			]
+			+ SHorizontalBox::Slot()
+			.FillWidth(1.f)
+			.Padding(AshlarTokens::SpaceML, 0.f, 0.f, 0.f)
+			[
+				Rich
+			];
+		const TWeakPtr<SRichTextBlock> Weak = Rich;
+		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		{
+			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+		};
+		break;
+	}
+	case EAshlarMdBlockType::Rule:
+		Out.Widget = SNew(SBox).Padding(0.f, AshlarTokens::SpaceS)[SNew(SAshlarSeparator)];
+		Out.Update = [](const FAshlarMdBlock&) {};
+		break;
+	default:
+	{
+		const TSharedRef<SRichTextBlock> Rich = MakeRich(Block.Text, "Ashlar.Markdown.Body", EAshlarText::Body);
+		const TWeakPtr<SRichTextBlock> Weak = Rich;
+		Out.Widget = Rich;
+		Out.Update = [Weak](const FAshlarMdBlock& Updated)
+		{
+			if (const TSharedPtr<SRichTextBlock> Pinned = Weak.Pin()) Pinned->SetText(FText::FromString(AshlarMarkdown::ToRichText(Updated.Text)));
+		};
+		break;
+	}
+	}
+	return Out;
+}
+
+void SAshlarMarkdown::SetMarkdown(const FString& InMarkdown)
+{
+	if (InMarkdown.Equals(Markdown, ESearchCase::CaseSensitive) && BlockWidgets.Num() == Blocks.Num() && (Blocks.Num() > 0 || InMarkdown.IsEmpty()))
+	{
+		return;
+	}
+	Markdown = InMarkdown;
+	Blocks = AshlarMarkdown::Parse(Markdown);
+
+	// Keep every leading block whose kind still matches; update text in place.
+	int32 FirstChanged = 0;
+	for (; FirstChanged < Blocks.Num() && FirstChanged < BlockWidgets.Num(); ++FirstChanged)
+	{
+		FBlockWidget& Existing = BlockWidgets[FirstChanged];
+		const FAshlarMdBlock& Next = Blocks[FirstChanged];
+		const bool bSameKind = Existing.Block.Type == Next.Type && Existing.Block.Level == Next.Level && Existing.Block.bOrdered == Next.bOrdered;
+		if (!bSameKind)
+		{
+			break;
+		}
+		if (!(Existing.Block == Next))
+		{
+			Existing.Update(Next);
+			Existing.Block = Next;
+		}
+	}
+	Rebuild(FirstChanged);
+}
+
+void SAshlarMarkdown::Rebuild(int32 FirstChanged)
+{
+	// Drop widgets from the first structural change on, then append the rest.
+	while (BlockWidgets.Num() > FirstChanged)
+	{
+		Container->RemoveSlot(BlockWidgets.Last().Widget.ToSharedRef());
+		BlockWidgets.Pop();
+	}
+	for (int32 Index = FirstChanged; Index < Blocks.Num(); ++Index)
+	{
+		FBlockWidget Entry = MakeBlock(Blocks[Index]);
+		const FAshlarMdBlock* Previous = Index > 0 ? &Blocks[Index - 1] : nullptr;
+		Container->AddSlot()
+		.AutoHeight()
+		.Padding(0.f, GapBefore(Previous, Blocks[Index]), 0.f, 0.f)
+		[
+			Entry.Widget.ToSharedRef()
+		];
+		BlockWidgets.Add(MoveTemp(Entry));
+	}
+}
+
+void SAshlarMarkdown::HandleLink(const TMap<FString, FString>& LinkData)
+{
+	if (const FString* Url = LinkData.Find(TEXT("href")))
+	{
+		OnLinkClicked.ExecuteIfBound(*Url);
+	}
+}
+
+void SAshlarMarkdown::RefreshTheme()
+{
+	// Rich text caches resolved styles; rebuilding is cheap and keeps the code path simple.
+	BlockWidgets.Reset();
+	Container->ClearChildren();
+	Rebuild(0);
+}

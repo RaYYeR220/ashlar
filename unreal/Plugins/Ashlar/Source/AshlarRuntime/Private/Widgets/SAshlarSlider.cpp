@@ -10,7 +10,7 @@ namespace AshlarSlider
 	static constexpr float TrackInset = 10.f;
 	static constexpr float Thumb = 20.f;
 	static constexpr float LabelGap = 8.f;
-	static constexpr int32 MaxMarks = 24;
+	static constexpr int32 MaxMarks = 12;
 }
 
 void SAshlarSlider::Construct(const FArguments& InArgs)
