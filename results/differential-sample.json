@@ -3,17 +3,17 @@
   "corpus": [
     {
       "file": "tools/reference/out/sample.jsonl",
-      "records": 180
+      "records": 187
     }
   ],
-  "programs": 180,
-  "states": 3531,
+  "programs": 187,
+  "states": 3653,
   "statesNote": "per record: every streamed state, plus final (streaming parser after end) and batch",
   "mismatches": 0,
   "mismatchedRecords": 0,
   "collationSuspectMismatches": 0,
   "collationNote": "mismatched states in records whose program calls @Sort on non-ASCII text, where the ICU approximation may differ; they are counted in `mismatches` too",
   "badRecords": 0,
-  "seconds": 0.2588913,
+  "seconds": 0.2126759,
   "firstMismatches": []
 }

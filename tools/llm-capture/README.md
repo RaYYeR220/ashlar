@@ -33,11 +33,14 @@ Failed requests are logged and never retried.
 `generateSystemPrompt` from lang-core 1.3.1 with the library's LibrarySpec and the official
 prompt options of that library (`openuiChatPromptOptions` for `chat`, `openuiPromptOptions` for
 `playground`, vendored in [`data/prompt-options.json`](data/prompt-options.json) from
-`@openuidev/react-ui` at thesysdev/openui@1934a26, MIT). The vendored LibrarySpecs predate the
-card-block components those options now use (`ContextCardBlock`, `IconText`, `EntityList`,
-`OptionCards`, ...), so examples and rules that name a component the spec lacks are left out:
-chat keeps 1 of 5 examples and 27 of 40 rules, playground 4 of 6 and 10 of 15. The exact prompts
-sent are in [`system-prompts/`](system-prompts), named by library and hash.
+`@openuidev/react-ui` at thesysdev/openui@1934a26, MIT). The captures were recorded when the
+vendored LibrarySpecs predated the card-block components those options use (`ContextCardBlock`,
+`IconText`, `EntityList`, `OptionCards`, ...), so examples and rules that name a component the
+spec lacked were left out: chat kept 1 of 5 examples and 27 of 40 rules, playground 4 of 6 and 10
+of 15. The exact prompts sent are in [`system-prompts/`](system-prompts), named by library and
+hash. The specs are now the react-ui 0.20.7 ones (`spec/libraries/`), which define every component
+the options name, so a new capture gets the full official prompt; the recorded captures are
+validated against the current specs.
 
 ## Prompts
 
@@ -50,18 +53,20 @@ are sent with the earlier exchange as history.
 ## Results
 
 `results/llm-capture.json` (run `validate.mjs --write`). A capture is valid when the oracle's
-summary after the last delta has no error, and renders when it has a root.
+summary after the last delta has no error, and renders when it has a root. Checked against the
+current specs (react-ui 0.20.7); the answers were generated with the earlier prompts (above).
 
 | Model | Calls | Valid | Root renders | TTFT median | Tokens/s median |
 | --- | --- | --- | --- | --- | --- |
-| qwen-4-35b-a3b (all prompts) | 119 | 86.6% | 99.2% | 686 ms | 257 |
+| qwen-4-35b-a3b (all prompts) | 119 | 85.7% | 99.2% | 686 ms | 257 |
 | claude-haiku-5-5 (game prompts) | 22 | 95.5% | 100% | 1002 ms | 264 |
 | deepseek-v4-flash-0731 (pilot) | 3 | 100% | 100% | 1003 ms | 182 |
-| **all** | **144** | **88.2%** | **99.3%** | 708 ms | 259 |
+| **all** | **144** | **87.5%** | **99.3%** | 708 ms | 259 |
 
-Spend: $0.058 for all 144 calls. Errors by capture: `type-mismatch` 13 (props of the wrong
+Spend: $0.058 for all 144 calls. Errors by capture: `type-mismatch` 14 (props of the wrong
 type: chart and `Button` variants, `Slider` defaults, `ListItem` images, Carousel slides, `Table`
-columns, layout arguments on `Card`/`Stack`), `null-required` 3 (two answers cut at 1500 tokens
+columns, layout arguments on `Card`/`Stack`, and one game HUD whose `Tag` icons are emoji strings,
+which the 0.20.7 `Tag` takes as an `Icon` component), `null-required` 3 (two answers cut at 1500 tokens
 inside a `Col`, one with an unbalanced string in a code sample), `excess-args` 2. Six answers hit
 the 1500-token cap; one answered in plain Markdown (renders nothing, no error). Median: 174
 deltas a call, 8 characters a delta.

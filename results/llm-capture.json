@@ -2,6 +2,8 @@
   "generatedBy": "tools/llm-capture/src/validate.mjs",
   "oracle": "@openuidev/lang-core 1.3.1 (tools/reference)",
   "endpoint": "Venice (OpenAI-compatible), streaming, max_tokens 1500, temperature 0.7, reasoning off",
+  "librarySpecs": "spec/libraries/openui-chat.spec.json, spec/libraries/openui-playground.spec.json (@openuidev/react-ui 0.20.7)",
+  "systemPromptNote": "The captures were generated with the earlier system prompts in tools/llm-capture/system-prompts/ (built from the LibrarySpecs before react-ui 0.20.7, without the official examples and rules that name the newer components); validity is checked against the current specs.",
   "models": [
     "claude-haiku-5-5",
     "deepseek-v4-flash-0731",
@@ -10,18 +12,18 @@
   "calls": 144,
   "captures": 144,
   "spendUsd": 0.0579,
-  "validPct": 88.2,
+  "validPct": 87.5,
   "rootRenderedPct": 99.3,
-  "withErrors": 17,
+  "withErrors": 18,
   "fencedPct": 2.1,
   "incompleteAtEnd": 7,
   "errorCodes": {
-    "type-mismatch": 35,
+    "type-mismatch": 38,
     "excess-args": 5,
     "null-required": 4
   },
   "errorCodesByCapture": {
-    "type-mismatch": 13,
+    "type-mismatch": 14,
     "null-required": 3,
     "excess-args": 2
   },
@@ -39,9 +41,9 @@
     },
     "playground": {
       "calls": 38,
-      "valid": 30,
+      "valid": 29,
       "rootRendered": 38,
-      "validPct": 78.9,
+      "validPct": 76.3,
       "rootRenderedPct": 100
     }
   },
@@ -93,6 +95,7 @@
       "spendUsd": 0.0106,
       "failures": [
         {
+          "id": "pg-game-hud__claude-haiku-5-5",
           "errors": [
             "type-mismatch",
             "type-mismatch",
@@ -145,18 +148,18 @@
     },
     "qwen-4-35b-a3b": {
       "calls": 119,
-      "validPct": 86.6,
+      "validPct": 85.7,
       "rootRenderedPct": 99.2,
-      "withErrors": 16,
+      "withErrors": 17,
       "fencedPct": 2.5,
       "incompleteAtEnd": 7,
       "errorCodes": {
-        "type-mismatch": 29,
+        "type-mismatch": 32,
         "excess-args": 5,
         "null-required": 4
       },
       "errorCodesByCapture": {
-        "type-mismatch": 12,
+        "type-mismatch": 13,
         "null-required": 3,
         "excess-args": 2
       },
@@ -174,9 +177,9 @@
         },
         "playground": {
           "calls": 30,
-          "valid": 23,
+          "valid": 22,
           "rootRendered": 30,
-          "validPct": 76.7,
+          "validPct": 73.3,
           "rootRenderedPct": 100
         }
       },
@@ -189,6 +192,7 @@
       "spendUsd": 0.0455,
       "failures": [
         {
+          "id": "carousel-recipes__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch",
             "type-mismatch",
@@ -199,6 +203,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "chart-line-stock__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch"
           ],
@@ -206,6 +211,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "compare-phones__qwen-4-35b-a3b",
           "errors": [
             "null-required"
           ],
@@ -213,6 +219,7 @@
           "finishReason": "length"
         },
         {
+          "id": "feedback-survey__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch",
             "type-mismatch"
@@ -221,6 +228,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "gallery-dogs__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch",
             "type-mismatch",
@@ -233,6 +241,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "game-character-sheet__qwen-4-35b-a3b",
           "errors": [
             "excess-args"
           ],
@@ -240,6 +249,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "game-match-stats__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch"
           ],
@@ -247,6 +257,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "job-application__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch",
             "type-mismatch"
@@ -255,6 +266,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "pg-carousel-hikes__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch",
             "type-mismatch",
@@ -265,6 +277,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "pg-code-fetch__qwen-4-35b-a3b",
           "errors": [
             "null-required",
             "null-required"
@@ -273,6 +286,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "pg-compare-laptops__qwen-4-35b-a3b",
           "errors": [
             "null-required"
           ],
@@ -280,6 +294,7 @@
           "finishReason": "length"
         },
         {
+          "id": "pg-fu-laptops__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch"
           ],
@@ -287,6 +302,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "pg-game-crafting__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch"
           ],
@@ -294,6 +310,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "pg-game-graphics__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch"
           ],
@@ -301,6 +318,17 @@
           "finishReason": "stop"
         },
         {
+          "id": "pg-game-hud__qwen-4-35b-a3b",
+          "errors": [
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "id": "pg-kanban__qwen-4-35b-a3b",
           "errors": [
             "excess-args",
             "type-mismatch",
@@ -315,6 +343,7 @@
           "finishReason": "stop"
         },
         {
+          "id": "table-crypto__qwen-4-35b-a3b",
           "errors": [
             "type-mismatch",
             "type-mismatch"

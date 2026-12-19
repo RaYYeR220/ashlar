@@ -93,7 +93,7 @@ function stats(captures) {
     completionTokensMedian: median(captures.map((c) => c.usage?.completion_tokens)),
     promptTokensMedian: median(captures.map((c) => c.usage?.prompt_tokens)),
     spendUsd: round(captures.reduce((s, c) => s + (c.costUsd ?? 0), 0), 4),
-    failures: vs.filter((x) => !x.v.valid).map((x) => ({ id: x.id, errors: x.v.errorCodes, rootRendered: x.v.rootRendered, finishReason: x.c.finishReason })),
+    failures: vs.filter((x) => !x.v.valid).map((x) => ({ id: x.v.id, errors: x.v.errorCodes, rootRendered: x.v.rootRendered, finishReason: x.c.finishReason })),
   };
 }
 
@@ -117,6 +117,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       generatedBy: "tools/llm-capture/src/validate.mjs",
       oracle: "@openuidev/lang-core 1.3.1 (tools/reference)",
       endpoint: "Venice (OpenAI-compatible), streaming, max_tokens 1500, temperature 0.7, reasoning off",
+      librarySpecs: "spec/libraries/openui-chat.spec.json, spec/libraries/openui-playground.spec.json (@openuidev/react-ui 0.20.7)",
+      systemPromptNote:
+        "The captures were generated with the earlier system prompts in tools/llm-capture/system-prompts/ (built from the " +
+        "LibrarySpecs before react-ui 0.20.7, without the official examples and rules that name the newer components); " +
+        "validity is checked against the current specs.",
       models,
       calls: ledger.length,
       captures: captures.length,

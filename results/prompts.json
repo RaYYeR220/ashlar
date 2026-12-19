@@ -1,12 +1,12 @@
 {
   "corpus": "tools/reference/out/prompts.jsonl",
-  "records": 368,
-  "promptRecords": 268,
-  "cloudRecords": 78,
+  "records": 393,
+  "promptRecords": 286,
+  "cloudRecords": 85,
   "authoredSpecs": 5,
   "rejectedDefinitions": 17,
-  "cases": 804,
-  "passed": 804,
+  "cases": 847,
+  "passed": 847,
   "mismatches": 0,
   "firstMismatches": []
 }
