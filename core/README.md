@@ -26,8 +26,9 @@ time (streaming must equal parsing); streaming cases also run their own `chunks.
 
 The differential runner compares **byte for byte** after canonicalization (keys in code point
 order, errors sorted by statement id, code, source, component, path, severity; `unresolved`
-and `orphans` as sorted sets), exactly the form `tools/reference/src/summary.mjs` writes. No
-mismatch is attributed to collation: none of the corpus programs sorts non-ASCII text.
+and `orphans` as sorted sets), exactly the form `tools/reference/src/summary.mjs` writes. With
+no mismatches there is nothing to set aside as a collation difference; the runner would count
+those separately (records calling `@Sort` on non-ASCII text).
 
 Benchmark (`results/bench.json`, Release, chat library, one code point per chunk; each
 chunk's fastest time over 7 streams, since the build machine was shared and loaded):
@@ -39,8 +40,10 @@ chunk's fastest time over 7 streams, since the build machine was shared and load
 | `tickets.oui` | 1,245 | 20 / 36 | 47 / 73 | 23 ms | 51 ms |
 
 "Parse" is `StreamingParser::push`; "render" is `Runtime::render` (parse, evaluate, and the
-keyed node index with change flags), what a renderer pays per chunk. Each push re-parses only
-the pending tail: completed statements are parsed once and cached.
+keyed node index with change flags), what a renderer pays per chunk. Each push tokenizes and
+parses only the pending tail; completed statements are parsed once and cached. Resolving
+references and validating against the schema then runs over the whole program on every push,
+as in lang-core.
 
 ## Build and test
 
