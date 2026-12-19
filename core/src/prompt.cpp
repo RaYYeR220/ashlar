@@ -459,22 +459,22 @@ submitBtn = Button("Create", Action([@Run(createResult), @Run(data), @Reset($tit
 Everything derives from the Query — when data refreshes, the entire dashboard updates automatically.)OUI";
 
 std::string importantRules(const std::string& rootName, const Flags& flags) {
-    std::vector<std::string> verify = {
+    std::vector<std::string> verifyLines = {
         "1. root = " + rootName + "(...) is the FIRST line (for optimal streaming).",
         "2. Every referenced name is defined. Every defined name (other than root) is reachable from root.",
     };
-    if (flags.toolCalls) verify.emplace_back("3. Every Query result is referenced by at least one component.");
+    if (flags.toolCalls) verifyLines.emplace_back("3. Every Query result is referenced by at least one component.");
     if (flags.bindings) {
-        verify.push_back(std::string(flags.toolCalls ? "4" : "3") + ". Every $binding appears in at least one component or expression.");
+        verifyLines.push_back(std::string(flags.toolCalls ? "4" : "3") + ". Every $binding appears in at least one component or expression.");
     }
-    if (flags.toolCalls && flags.bindings) verify.emplace_back("5. Every visible filter $binding appears in at least one Query args object.");
+    if (flags.toolCalls && flags.bindings) verifyLines.emplace_back("5. Every visible filter $binding appears in at least one Query args object.");
     std::string out =
         "## Important Rules\n"
         "- Choose components that best represent the content (tables for comparisons, charts for trends, forms for input, etc.)\n"
         "\n"
         "## Final Verification\n"
-        "Before finishing, walk your output and verify:\n";
-    appendJoined(out, verify, "\n");
+        "Before finishing, walk your output and verifyLines:\n";
+    appendJoined(out, verifyLines, "\n");
     return out;
 }
 
