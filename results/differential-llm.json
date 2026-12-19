@@ -1,0 +1,19 @@
+{
+  "comparison": "byte-for-byte canonical text: keys in code point order, errors sorted by statementId, code, source, component, path, severity; unresolved and orphans as sorted sets (tools/reference/README.md)",
+  "corpus": [
+    {
+      "file": "tools/reference/out/large/programs.jsonl",
+      "records": 1562
+    }
+  ],
+  "programs": 1562,
+  "states": 921812,
+  "statesNote": "per record: every streamed state, plus final (streaming parser after end) and batch",
+  "mismatches": 0,
+  "mismatchedRecords": 0,
+  "collationSuspectMismatches": 0,
+  "collationNote": "mismatched states in records whose program calls @Sort on non-ASCII text, where the ICU approximation may differ; they are counted in `mismatches` too",
+  "badRecords": 0,
+  "seconds": 291.0781028,
+  "firstMismatches": []
+}

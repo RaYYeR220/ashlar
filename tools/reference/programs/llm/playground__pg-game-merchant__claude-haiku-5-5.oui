@@ -1,0 +1,17 @@
+root = Stack([title, subtitle, inventoryCard])
+title = TextContent("Traveling Merchant Inventory", "large-heavy")
+subtitle = TextContent("Wares on offer this week. Select Buy to purchase an item.", "small")
+inventoryCard = Card([cardHeader, inventoryTable])
+cardHeader = CardHeader("Current Stock", "Prices in gold coins")
+inventoryTable = Table([Col("Item", itemNames), Col("Price (gold)", prices, "number"), Col("In Stock", stock, "number"), Col("Status", statusTags), Col("Action", buyButtons, "action")])
+itemNames = ["Healing Potion", "Iron Sword", "Traveler's Cloak", "Silk Rope", "Fire Scroll", "Dried Rations"]
+prices = [25, 120, 60, 15, 80, 5]
+stock = [12, 3, 7, 40, 0, 65]
+statusTags = [Tag("In Stock", null, "sm", "success"), Tag("Low Stock", null, "sm", "warning"), Tag("In Stock", null, "sm", "success"), Tag("In Stock", null, "sm", "success"), Tag("Sold Out", null, "sm", "danger"), Tag("In Stock", null, "sm", "success")]
+buyButtons = [buyPotion, buyStation, buyCloak, buyRope, buyScroll, buyRations]
+buyPotion = Button("Buy", Action([@ToAssistant("Buy 1 Healing Potion for 25 gold", {item: "Healing Potion", price: 25})]), "primary", "normal", "small")
+buyStation = Button("Buy", Action([@ToAssistant("Buy 1 Iron Sword for 120 gold", {item: "Iron Sword", price: 120})]), "primary", "normal", "small")
+buyCloak = Button("Buy", Action([@ToAssistant("Buy 1 Traveler's Cloak for 60 gold", {item: "Traveler's Cloak", price: 60})]), "primary", "normal", "small")
+buyRope = Button("Buy", Action([@ToAssistant("Buy 1 Silk Rope for 15 gold", {item: "Silk Rope", price: 15})]), "primary", "normal", "small")
+buyScroll = Button("Sold Out", Action([@ToAssistant("Fire Scroll is sold out")]), "secondary", "normal", "small")
+buyRations = Button("Buy", Action([@ToAssistant("Buy 1 Dried Rations for 5 gold", {item: "Dried Rations", price: 5})]), "primary", "normal", "small")

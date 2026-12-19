@@ -1,0 +1,15 @@
+root = Card([title, tbl, followUps])
+title = TextContent("Average Monthly Temperatures (°C)", "large-heavy")
+tbl = Table([monthCol, osloCol, madridCol, cairoCol])
+monthCol = Col("Month", months, "string")
+osloCol = Col("Oslo", osloTemps, "number")
+madridCol = Col("Madrid", madridTemps, "number")
+cairoCol = Col("Cairo", cairoTemps, "number")
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+osloTemps = [-3, -3, 2, 7, 13, 17, 19, 18, 13, 7, 2, -1]
+madridTemps = [7, 9, 12, 14, 18, 24, 27, 27, 23, 17, 11, 7]
+cairoTemps = [14, 15, 18, 22, 26, 29, 30, 30, 28, 25, 20, 15]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Plot the data as a line chart")
+fu2 = FollowUpItem("Show precipitation comparison")
+fu3 = FollowUpItem("Compare annual averages")

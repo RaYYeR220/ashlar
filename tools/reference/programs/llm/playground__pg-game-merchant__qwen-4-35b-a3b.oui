@@ -1,0 +1,27 @@
+root = Stack([title, kpiRow, invTable])
+
+title = TextContent("Traveling Merchant — Wares & Wares Only", "large-heavy")
+
+kpiRow = Stack([kpiItems, kpiStock, kpiGold], "row", "m")
+kpiItems = Card([TextContent("Items in Stock", "small"), TextContent("6", "large-heavy")])
+kpiStock = Card([TextContent("Total Units", "small"), TextContent("38", "large-heavy")])
+kpiGold = Card([TextContent("Your Gold", "small"), TextContent("1,250", "large-heavy")])
+
+invTable = Table([itemCol, stockCol, priceCol, buyCol])
+
+itemCol = Col("Item", @Each(rows, "r", Tag(r.name, null, "md", r.rarity == "Legendary" ? "warning" : r.rarity == "Rare" ? "info" : "neutral")))
+stockCol = Col("Stock", @Each(rows, "r", TextContent("" + r.stock, "small")))
+priceCol = Col("Price (Gold)", @Each(rows, "r", TextContent("" + r.price, "small")))
+buyCol = Col("Buy", @Each(rows, "r", Button("Buy", Action([@Set($lastBuy, r.name), @Set($buyCount, 1)]), "primary", "normal", "small")))
+
+rows = [
+  { name: "Elixir of Vitality", stock: 3, price: 120, rarity: "Legendary" },
+  { name: "Iron Shortsword", stock: 8, price: 45, rarity: "Common" },
+  { name: "Moonstone Amulet", stock: 1, price: 300, rarity: "Legendary" },
+  { name: "Healing Salve", stock: 12, price: 15, rarity: "Common" },
+  { name: "Enchanted Scroll", stock: 5, price: 80, rarity: "Rare" },
+  { name: "Thieves' Gloves", stock: 9, price: 55, rarity: "Rare" }
+]
+
+$lastBuy = ""
+$buyCount = 1

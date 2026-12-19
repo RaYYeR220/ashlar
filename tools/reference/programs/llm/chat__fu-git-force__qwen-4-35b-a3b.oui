@@ -1,0 +1,23 @@
+root = Card([title, steps, warning, followUps])
+
+title = TextContent("Undo a Commit That's Already Been Pushed", "large-heavy")
+
+steps = Steps([step1, step2, step3, step4, step5])
+
+step1 = StepsItem("Soft reset the commit", "Run `git reset --soft HEAD~1` to undo the commit locally while keeping your changes staged.")
+
+step2 = StepsItem("Re-commit or make new changes", "Run `git commit -m \"Corrected message\"` to create a new commit, or continue editing files and commit when ready.")
+
+step3 = StepsItem("Force push to the remote", "Run `git push --force-with-lease origin <branch-name>`. This overwrites the remote history with your corrected commit. The `--force-with-lease` flag is safer than `--force` because it won't overwrite someone else's work if they've pushed in the meantime.")
+
+step4 = StepsItem("Verify on the remote", "Run `git log --oneline -3` and check your remote (e.g., on GitHub/GitLab) to confirm the old commit is gone and the new one is there.")
+
+step5 = StepsItem("Notify your team (if shared branch)", "If others are working on the same branch, let them know to run `git pull --rebase` so their local history stays in sync with the rewritten history.")
+
+warning = TextCallout("danger", "Important Warning", "Force-pushing rewrites history. On shared branches like `main` or `develop`, this can cause problems for teammates. If the branch is shared, consider using `git revert` instead, which creates a new commit that undoes the changes without rewriting history.")
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+
+fu1 = FollowUpItem("When should I use git revert instead?")
+fu2 = FollowUpItem("What does --force-with-lease do exactly?")
+fu3 = FollowUpItem("How do I recover if something goes wrong?")

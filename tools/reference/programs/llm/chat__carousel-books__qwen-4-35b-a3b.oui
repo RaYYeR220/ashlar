@@ -1,0 +1,25 @@
+root = Card([header, recs, followUps])
+
+header = TextContent("If You Loved *The Martian*, You'll Love These", "large-heavy")
+
+recs = SectionBlock([projectHailMary, seveneves, artemis, weAreBob, redRising])
+
+projectHailMary = SectionItem("phm", "Project Hail Mary by Andy Weir", [phmDesc])
+phmDesc = TextContent("By the same author as *The Martian*! Ryland Grace wakes up on a spaceship with amnesia, only to discover he's humanity's last hope against an extinction-level event. Full of the same wit, scientific problem-solving, and an unforgettable alien sidekick.")
+
+seveneves = SectionItem("7e", "Seveneves by Neal Stephenson", [sevenevesDesc])
+sevenevesDesc = TextContent("The Moon is shattered, and humanity has just two years to survive before the debris rains down and makes Earth uninhabitable. A hardcore science novel that splits into a multi-generation epic — gripping from page one.")
+
+artemis = SectionItem("art", "Artemis by Andy Weir", [artemisDesc])
+artemisDesc = TextContent("Weir's heist novel set on the Moon's first luxury crime-ridden colony. Jazz Bashara is a porter/smuggler who gets pulled into something big. Less survival, more caper — but the same sharp voice and problem-solving DNA.")
+
+weAreBob = SectionItem("wab", "We Are Bob by Robert J. Sawyer", [weAreBobDesc])
+weAreBobDesc = TextContent("A dying man's consciousness is uploaded into a von Neumann probe sent to explore the galaxy. Hilarity and big ideas ensue as Bob copies himself across star systems. Great for fans of solo-mission tension with a humorous twist.")
+
+redRising = SectionItem("rr", "Red Rising by Pierce Brown", [redRisingDesc])
+redRisingDesc = TextContent("Darrow is a miner on a colonized Mars who discovers the truth about humanity's caste system — and decides to tear it all down from the inside. Think *The Martian*'s Mars setting meets a brutal dystopian chess game.")
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Which of these should I read first?")
+fu2 = FollowUpItem("I prefer hard science — narrow it down")
+fu3 = FollowUpItem("Show me more books with lone-wolf survival themes")

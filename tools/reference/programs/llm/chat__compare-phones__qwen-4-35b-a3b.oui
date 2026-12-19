@@ -1,0 +1,71 @@
+root = Card([header, chartTabs, detailedComparison, followUps])
+header = TextContent("Flagship Smartphone Comparison", "large-heavy")
+chartTabs = Tabs([cameraTab, batteryTab, displayTab, priceTab])
+detailedComparison = SectionBlock([cameraSection, batterySection, displaySection, priceSection], false)
+followUps = FollowUpBlock([fu1, fu2, fu3, fu4])
+fu1 = FollowUpItem("Which phone has the best camera for low light?")
+fu2 = FollowUpItem("Compare their gaming performance")
+fu3 = FollowUpItem("Which one should I buy for photography?")
+fu4 = FollowUpItem("Show me a detailed spec comparison")
+
+// Chart Tab Data
+cameraTab = TabItem("camera", "Camera", [camChart, camNote])
+camChart = HorizontalBarChart(["iPhone 16 Pro", "Pixel 9 Pro", "Galaxy S25 Ultra"], [camSeries], "grouped", "Score", "DXOMARK-style Score")
+camSeries = Series("Camera Score", [157, 154, 158])
+camNote = TextContent("Scores are based on aggregate expert reviews and DXOMARK-style assessments. All three flagship phones deliver exceptional results, with the Galaxy S25 Ultra leading slightly due to its superior zoom capabilities.", "small")
+
+batteryTab = TabItem("battery", "Battery", [batChart, batNote])
+batChart = HorizontalBarChart(["iPhone 16 Pro", "Pixel 9 Pro", "Galaxy S25 Ultra"], [batSeries], "grouped", "Score", "Battery Life Score (out of 100)")
+batSeries = Series("Battery Life", [82, 88, 85])
+batNote = TextContent("Battery scores reflect a combination of capacity, optimization, and real-world usage patterns. The Pixel 9 Pro excels in battery efficiency despite its smaller capacity.", "small")
+
+displayTab = TabItem("display", "Display", [dispChart, dispNote])
+dispChart = HorizontalBarChart(["iPhone 16 Pro", "Pixel 9 Pro", "Galaxy S25 Ultra"], [dispSeries], "grouped", "Score", "Display Score (out of 100)")
+dispSeries = Series("Display Quality", [92, 89, 95])
+dispNote = TextContent("Display scores consider brightness, color accuracy, refresh rate, and outdoor visibility. The Galaxy S25 Ultra's QHD+ display with enhanced brightness gives it a slight edge.", "small")
+
+priceTab = TabItem("price", "Price", [priceChart, priceNote])
+priceChart = HorizontalBarChart(["iPhone 16 Pro", "Pixel 9 Pro", "Galaxy S25 Ultra"], [priceSeries], "grouped", "Price", "Starting Price (USD)")
+priceSeries = Series("Starting Price", [999, 999, 1299])
+priceNote = TextContent("Prices are for base models at launch. Actual street prices may vary based on promotions, carrier deals, and time since release.", "small")
+
+// Detailed Comparison Sections
+cameraSection = SectionItem("camera-detail", "📸 Camera Comparison", [camIntro, camTable, camVerdict])
+camIntro = TextContent("All three phones feature exceptional camera systems, but they approach mobile photography differently.")
+camTable = Table([
+    Col("Feature", camFeatures),
+    Col("iPhone 16 Pro", camIphone),
+    Col("Pixel 9 Pro", camPixel),
+    Col("Galaxy S25 Ultra", camGalaxy)
+])
+camFeatures = ["Main Sensor", "Ultra-wide", "Telephoto", "Zoom", "Video"]
+camIphone = ["48MP Fusion", "48MP", "12MP 5x", "25x digital", "4K 120fps, ProRes"]
+camPixel = ["50MP wide", "48MP", "48MP 5x", "30x Super Res", "4K 60fps, Best Take"]
+camGalaxy = ["200MP wide", "50MP", "50MP 3x + 10MP 10x", "100x Space Zoom", "8K 30fps, ProVisual"]
+camVerdict = Callout("info", "Camera Winner", "Galaxy S25 Ultra for versatility and zoom capabilities, Pixel 9 Pro for computational photography and ease of use, iPhone 16 Pro for video and consistent color science.")
+
+batterySection = SectionItem("battery-detail", "🔋 Battery Comparison", [batIntro, batTable, batVerdict])
+batIntro = TextContent("Battery performance varies significantly between these devices, with optimization playing as crucial a role as raw capacity.")
+batTable = Table([
+    Col("Specification", batSpecs),
+    Col("iPhone 16 Pro", batIphone),
+    Col("Pixel 9 Pro", batPixel),
+    Col("Galaxy S25 Ultra", batGalaxy)
+])
+batSpecs = ["Capacity", "Charging", "Wireless", "Battery Life", "Gaming"]
+batIphone = ["3274mAh", "27W wired", "15W MagSafe", "~7 hours screen time", "6.5 hours"]
+batPixel = ["4700mAh", "27W wired", "21W", "~9 hours screen time", "7.5 hours"]
+batGalaxy = ["5000mAh", "45W wired", "15W", "~8 hours screen time", "7 hours"]
+batVerdict = Callout("success", "Battery Winner", "Pixel 9 Pro offers the best battery life despite smaller capacity, thanks to superior software optimization and efficient Tensor G4 chip.")
+
+displaySection = SectionItem("display-detail", "📱 Display Comparison", [dispIntro, dispTable, dispVerdict])
+dispIntro = TextContent("Each manufacturer prioritizes different aspects of display technology, resulting in unique viewing experiences.")
+dispTable = Table([
+    Col("Display Feature", dispSpecs),
+    Col("iPhone 16 Pro", dispIphone),
+    Col("Pixel 9 Pro", dispPixel),
+    Col("Galaxy S25 Ultra", dispGalaxy)
+])
+dispSpecs = ["Size", "Resolution", "Refresh Rate", "Peak Brightness", "Protection"]
+dispIphone = ["6.3\"", "2622x1206", "120Hz ProMotion", "2000 nits", "Ceramic Shield"]
+dispPixel = ["6.7\"", "2992x1344", "120Hz LTPO", "3000 n

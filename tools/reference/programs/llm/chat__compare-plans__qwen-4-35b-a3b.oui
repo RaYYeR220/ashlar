@@ -1,0 +1,11 @@
+root = Card([header, tbl, followUps])
+header = TextContent("Pricing Plans", "large-heavy")
+tbl = Table([Col("Feature", features), Col("Starter ($9/mo)", starter), Col("Pro ($29/mo)", pro), Col("Team ($79/mo)", team)])
+features = ["Projects", "Team Members", "Storage", "API Access", "Priority Support", "Custom Integrations", "Advanced Analytics", "Dedicated Account Manager"]
+starter = ["3", "1", "5 GB", "—", "—", "—", "—", "—"]
+pro = ["20", "5", "50 GB", "✓", "✓", "—", "✓", "—"]
+team = ["Unlimited", "25", "500 GB", "✓", "✓", "✓", "✓", "✓"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Compare Pro vs Team in detail")
+fu2 = FollowUpItem("Do you offer annual discounts?")
+fu3 = FollowUpItem("Can I switch plans later?")

@@ -66,6 +66,14 @@ inside a `Col`, one with an unbalanced string in a code sample), `excess-args` 2
 the 1500-token cap; one answered in plain Markdown (renders nothing, no error). Median: 174
 deltas a call, 8 characters a delta.
 
+### Differential
+
+`npm run corpus -- --only=programs` in `tools/reference` turns the 144 captures into 432 programs
+(each answer plus 2 mutants) and 1,562 records (per-character, 5 random chunkings, and the
+`/recorded` chunking with the model's own deltas). `ashlar-diff` on that source
+(`results/differential-llm.json`): 1,562 records, 921,812 states, **0 mismatches**. The 144
+`/recorded` records alone: 31,258 states, 0 mismatches.
+
 ## Files
 
 - `src/capture.mjs`: streaming client and recorder; `src/validate.mjs`: oracle check and

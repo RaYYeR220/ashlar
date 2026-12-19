@@ -1,0 +1,11 @@
+root = Card([title, chart, followUps])
+title = TextContent("Average Monthly Temperatures (°C)", "large-heavy")
+chart = LineChart(months, [oslo, madrid, cairo], "natural", "Month", "Temperature (°C)")
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+oslo = Series("Oslo", [-3, -3, 2, 7, 13, 17, 19, 18, 13, 7, 2, -1])
+madrid = Series("Madrid", [7, 9, 12, 14, 18, 24, 27, 27, 23, 17, 11, 7])
+cairo = Series("Cairo", [14, 15, 18, 22, 26, 29, 30, 30, 28, 25, 20, 15])
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show precipitation comparison")
+fu2 = FollowUpItem("Compare annual averages")
+fu3 = FollowUpItem("Show sunny hours per month")

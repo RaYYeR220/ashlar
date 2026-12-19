@@ -1,0 +1,12 @@
+root = Card([title, rosterTable, followUps])
+title = TextContent("Engineering Team Roster", "large-heavy")
+rosterTable = Table([Col("Name", names), Col("Role", roles), Col("Location", locations), Col("Start Date", startDates), Col("Current Project", projects)])
+names = ["Alice Chen", "Marcus Johnson", "Priya Patel", "David Kim", "Sarah Okonkwo", "James Liu", "Elena Vasquez", "Ryan O'Brien"]
+roles = ["Tech Lead", "Senior Backend", "Senior Frontend", "DevOps Engineer", "ML Engineer", "Full Stack Dev", "QA Engineer", "Junior Backend"]
+locations = ["San Francisco", "Remote (NYC)", "London", "San Francisco", "Remote (Berlin)", "Austin", "London", "Austin"]
+startDates = ["Jan 2019", "Mar 2020", "Jul 2021", "Nov 2018", "Feb 2022", "Sep 2023", "Apr 2021", "Jun 2024"]
+projects = ["Platform v3", "API Gateway", "Design System", "Infra Migration", "RecSys Model", "Mobile App", "Test Automation", "Payments Service"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show team distribution by location")
+fu2 = FollowUpItem("Who joined most recently?")
+fu3 = FollowUpItem("Group team members by project")

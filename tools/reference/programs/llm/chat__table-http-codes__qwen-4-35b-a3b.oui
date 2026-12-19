@@ -1,0 +1,10 @@
+root = Card([header, tbl, followUps])
+header = TextContent("Common HTTP Status Codes", "large-heavy")
+tbl = Table([Col("Code", codes), Col("Meaning", meanings), Col("Description", descriptions)])
+codes = ["200", "201", "204", "301", "302", "304", "400", "401", "403", "404", "405", "409", "422", "429", "500", "502", "503", "504"]
+meanings = ["OK", "Created", "No Content", "Moved Permanently", "Found", "Not Modified", "Bad Request", "Unauthorized", "Forbidden", "Not Found", "Method Not Allowed", "Conflict", "Unprocessable Entity", "Too Many Requests", "Internal Server Error", "Bad Gateway", "Service Unavailable", "Gateway Timeout"]
+descriptions = ["Request succeeded", "Resource successfully created", "Success but no response body", "Resource permanently moved to a new URL", "Temporary redirect", "Cached version is still valid", "Server cannot understand the request", "Authentication is required", "Server refuses to authorize", "Resource not found", "HTTP method is not supported for this resource", "Conflict with current state of the resource", "Request well-formed but semantic errors", "Rate limit exceeded", "Generic server-side error", "Invalid response from upstream server", "Server is temporarily overloaded or under maintenance", "Upstream server did not respond in time"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Explain the difference between 401 and 403")
+fu2 = FollowUpItem("What are the most useful 3xx codes?")
+fu3 = FollowUpItem("Show me HTTP error handling best practices")

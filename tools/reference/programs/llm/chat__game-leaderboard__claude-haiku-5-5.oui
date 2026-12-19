@@ -1,0 +1,15 @@
+root = Card([title, sub, tbl, chart, followUps])
+title = TextContent("Arena Season Leaderboard: This Week", "large-heavy")
+sub = TextContent("Top 8 players ranked by rating for the current week.", "small")
+tbl = Table([Col("Rank", ranks), Col("Player", names), Col("Rating", ratings), Col("Wins", wins), Col("Losses", losses)])
+ranks = [1, 2, 3, 4, 5, 6, 7, 8]
+names = ["NovaStrike", "Kestrel_99", "IronVeil", "PixelRogue", "Drakonis", "SilentMoth", "ZeroHour", "Ashvane"]
+ratings = [2481, 2437, 2395, 2350, 2312, 2276, 2243, 2208]
+wins = [34, 31, 29, 27, 26, 24, 22, 21]
+losses = [8, 11, 13, 15, 16, 18, 20, 21]
+chart = BarChart(names, [seriesWins, seriesLosses], "grouped", "Player", "Matches")
+seriesWins = Series("Wins", wins)
+seriesLosses = Series("Losses", losses)
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("Show last season's leaderboard for comparison")
+fu2 = FollowUpItem("Break down NovaStrike's match history this week")

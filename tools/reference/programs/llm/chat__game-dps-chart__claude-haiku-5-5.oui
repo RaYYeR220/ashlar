@@ -1,0 +1,11 @@
+root = Card([title, chart, summary, followUps])
+title = TextContent("Boss Fight: Damage Per Second (60s)", "large-heavy")
+chart = LineChart(timeLabels, [warrior, mage, rogue], "natural", "Time (s)", "Damage per second")
+timeLabels = ["0s", "10s", "20s", "30s", "40s", "50s", "60s"]
+warrior = Series("Warrior", [420, 780, 910, 860, 940, 980, 1010])
+mage = Series("Mage", [510, 690, 880, 1150, 1240, 1190, 1260])
+rogue = Series("Rogue", [600, 720, 760, 740, 690, 655, 640])
+summary = TextContent("The **Mage** scales hardest, overtaking the Rogue around 20s and peaking near 1,260 DPS. The **Warrior** climbs steadily as buffs stack, while the **Rogue** front-loads damage and fades slightly as the fight goes on.", "default")
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("Show total damage dealt by each party member")
+fu2 = FollowUpItem("Compare DPS against a 90-second boss fight")

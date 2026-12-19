@@ -1,0 +1,7 @@
+root = Stack([title, tbl])
+title = TextContent("First 12 Elements of the Periodic Table", "large-heavy")
+tbl = Table([Col("Element", names), Col("Symbol", symbols), Col("Atomic Mass", masses, "number"), Col("Group", groups)])
+names = ["Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon", "Sodium", "Magnesium"]
+symbols = ["H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg"]
+masses = [1.008, 4.003, 6.941, 9.012, 10.81, 12.01, 14.01, 16.00, 19.00, 20.18, 22.99, 24.31]
+groups = ["1", "18", "1", "2", "13", "14", "15", "16", "17", "18", "1", "2"]

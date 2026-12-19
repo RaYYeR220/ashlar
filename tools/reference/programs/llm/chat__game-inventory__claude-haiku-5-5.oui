@@ -1,0 +1,13 @@
+root = Card([title, tbl])
+title = CardHeader("Character Inventory")
+tbl = Table([colItem, colType, colRarity, colWeight, colValue])
+colItem = Col("Item", items)
+colType = Col("Type", types)
+colRarity = Col("Rarity", rarities)
+colWeight = Col("Weight (lb)", weights)
+colValue = Col("Value (gp)", values)
+items = ["Longsword", "Healing Potion", "Leather Armor", "Rope (50 ft)", "Ruby Amulet"]
+types = ["Weapon", "Consumable", "Armor", "Gear", "Wondrous Item"]
+rarities = ["Common", "Common", "Common", "Common", "Rare"]
+weights = [3, 0.5, 10, 10, 0.1]
+values = [15, 50, 10, 1, 500]

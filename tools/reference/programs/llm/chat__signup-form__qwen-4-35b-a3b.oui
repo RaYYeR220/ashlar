@@ -1,0 +1,17 @@
+root = Card([title, desc, form])
+title = TextContent("Newsletter Sign-Up", "large-heavy")
+desc = TextContent("Join our community and stay updated with the latest in tech, science, and more!")
+form = Form("newsletter-signup", formButtons, [nameField, emailField, topicsField, frequencyField])
+formButtons = Buttons([submitBtn, clearBtn])
+submitBtn = Button("Subscribe", "primary")
+clearBtn = Button("Reset", "secondary")
+nameField = FormControl("Full Name", nameInput, "Enter your full name")
+emailField = FormControl("Email Address", emailInput, "We'll never share your email")
+topicsField = FormControl("Topics of Interest", topicsCheckboxes)
+frequencyField = FormControl("Email Frequency", frequencyRadio)
+nameInput = Input("name", "John Doe", "text", {required: true})
+emailInput = Input("email", "john@example.com", "email", {required: true, email: true})
+topicsCheckboxes = CheckBoxGroup("topics", topicItems)
+frequencyRadio = RadioGroup("frequency", frequencyItems, "weekly")
+topicItems = [CheckBoxItem("Technology", "Latest trends and innovations", "tech"), CheckBoxItem("Science", "Discoveries and research", "science"), CheckBoxItem("Business", "Market insights and analysis", "business"), CheckBoxItem("Health", "Wellness and medical news", "health")]
+frequencyItems = [RadioItem("Weekly", "A summary of the week's content", "weekly"), RadioItem("Bi-weekly", "Content every two weeks", "biweekly"), RadioItem("Monthly", "A roundup of the month's highlights", "monthly")]

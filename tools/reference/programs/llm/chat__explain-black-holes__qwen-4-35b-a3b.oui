@@ -1,0 +1,97 @@
+root = Card([header, overview, types, anatomy, formation, funFacts, followUps])
+
+header = CardHeader("Black Holes", "Gravitational monsters of the cosmos")
+
+overview = TextContent("A **black hole** is a region of spacetime where gravity is so strong that nothing — not even light — can escape. They are the result of massive stars collapsing under their own gravity, or possibly formed in the early universe.")
+
+types = SectionBlock([secStellar, secSupermassive, secIntermediate, secMicro])
+
+secStellar = SectionItem("stellar", "Stellar Black Holes", [
+    stellarText,
+    stellarChart
+])
+stellarText = TextContent("Formed when a massive star (20+ solar masses) collapses at the end of its life. They typically have masses between **5 and 100 times** that of our Sun.")
+stellarChart = HorizontalBarChart(["Typical Stellar BH", "Neutron Star", "White Dwarf", "Earth", "Sun"], [Series("Mass (solar masses)", [30, 1.4, 0.6, 0.000003, 1])], "grouped", "", "Mass (solar masses)")
+
+secSupermassive = SectionItem("supermassive", "Supermassive Black Holes", [
+    smmText,
+    smmChart
+])
+smmText = TextContent("Found at the centers of most galaxies, including our own Milky Way (Sagittarius A*). They can weigh **millions to billions** of solar masses.")
+smmChart = HorizontalBarChart(["Sagittarius A*", "M87*", "TON 618", "Stellar BH", "Sun"], [Series("Mass (millions of solar masses)", [0.004, 6500, 66000, 0.00003, 0.000001])], "grouped", "", "Mass (millions of solar masses)")
+
+secIntermediate = SectionItem("intermediate", "Intermediate-Mass Black Holes", [
+    imText
+])
+imText = TextContent("A rare class with masses between **100 and 100,000** solar masses. They are the most elusive type — only a handful of candidates have been identified so far.")
+
+secMicro = SectionItem("micro", "Micro Black Holes", [
+    microText
+])
+microText = TextContent("Theoretical tiny black holes possibly formed in the early universe. None have been observed. If they exist, they would be subatomic in size.")
+
+anatomy = SectionBlock([secEventHorizon, secSingularity, secAccretion, secErgosphere])
+
+secEventHorizon = SectionItem("eh", "Event Horizon", [
+    ehText
+])
+ehText = TextContent("The **event horizon** is the boundary beyond which nothing can escape. It's not a physical surface — it's the \"point of no return\" where escape velocity exceeds the speed of light.")
+
+secSingularity = SectionItem("sing", "Singularity", [
+    singText
+])
+singText = TextContent("At the very center lies the **singularity** — a point of infinite density and zero volume where our current laws of physics break down. General relativity predicts it, but a theory of quantum gravity is needed to truly describe it.")
+
+secAccretion = SectionItem("acc", "Accretion Disk", [
+    accText
+])
+accText = TextContent("Infalling matter forms a flat, rotating disk around the black hole. Friction heats this material to millions of degrees, causing it to emit **X-rays** — this is how many black holes are detected.")
+
+secErgosphere = SectionItem("ergo", "Ergosphere (Rotating BHs)", [
+    ergoText
+])
+ergoText = TextContent("Rotating black holes drag spacetime around with them in a process called **frame dragging**. The region outside the event horizon where this effect is significant is called the ergosphere.")
+
+formation = SectionBlock([secCollapse, secMerge])
+
+secCollapse = SectionItem("collapse", "Stellar Collapse", [
+    collapseSteps
+])
+collapseSteps = Steps([
+    step1,
+    step2,
+    step3,
+    step4
+])
+step1 = StepsItem("Massive Star", "A star with at least 20 times the mass of our Sun exhausts its nuclear fuel.")
+step2 = StepsItem("Core Collapse", "Without outward radiation pressure, the core catastrophically collapses inward in a fraction of a second.")
+step3 = StepsItem("Supernova", "The outer layers are blasted outward in a giant explosion visible across galaxies.")
+step4 = StepsItem("Black Hole", "If the remaining core exceeds ~3 solar masses, no force can stop the collapse — a black hole is born.")
+
+secMerge = SectionItem("merge", "Black Hole Mergers", [
+    mergeText
+])
+mergeText = TextContent("When two black holes orbit each other and spiral inward, they merge — releasing enormous energy as **gravitational waves**. LIGO first detected these ripples in spacetime in 2015.")
+
+funFacts = SectionBlock([secTimeDilation, secSpaghetti, secSound])
+
+secTimeDilation = SectionItem("time", "Time Slows Down", [
+    timeText
+])
+timeText = TextContent("Near a black hole, time runs **slower** relative to distant observers. If you orbited close to one for what felt like a year and returned, decades or centuries could have passed on Earth — much like in the movie *Interstellar*.")
+
+secSpaghetti = SectionItem("spag", "Spaghettification", [
+    spagText
+])
+spagText = TextContent("If you fell into a stellar-mass black hole, tidal forces would stretch your body into a long thin strand — a process physicists jokingly call **\"spaghettification\"**. For supermassive black holes, you might cross the event horizon without noticing.")
+
+secSound = SectionItem("sound", "Black Holes Can \"Sing\"", [
+    soundText
+])
+soundText = TextContent("NASA has detected pressure waves around the supermassive black hole in the Perseus galaxy cluster. These waves correspond to a note **B♭ 57 octaves below middle C** — the lowest pitch ever observed in the universe.")
+
+followUps = FollowUpBlock([fu1, fu2, fu3, fu4])
+fu1 = FollowUpItem("How was the first black hole image taken?")
+fu2 = FollowUpItem("What would happen if you fell into a black hole?")
+fu3 = FollowUpItem("What is Hawking Radiation?")
+fu4 = FollowUpItem("Tell me about Sagittarius A*, the

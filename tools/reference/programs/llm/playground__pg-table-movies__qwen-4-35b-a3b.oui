@@ -1,0 +1,7 @@
+root = Stack([title, tbl])
+title = TextContent("Highest-Grossing Movies of All Time", "large-heavy")
+tbl = Table([Col("Rank", ranks, "number"), Col("Movie", movies), Col("Year", years, "number"), Col("Box Office ($M)", boxOffice, "number")])
+ranks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+movies = ["Avatar", "Avengers: Endgame", "Avatar: The Way of Water", "Titanic", "Star Wars: The Force Awakens", "Avengers: Infinity War", "Spider-Man: No Way Home", "Jurassic World", "The Lion King (2019)", "The Avengers"]
+years = [2009, 2019, 2022, 1997, 2015, 2018, 2021, 2015, 2019, 2012]
+boxOffice = [2923, 2799, 2320, 2207, 2071, 2048, 1916, 1671, 1656, 1520]

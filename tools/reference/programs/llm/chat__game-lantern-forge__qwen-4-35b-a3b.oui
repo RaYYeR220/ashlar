@@ -1,0 +1,14 @@
+root = Card([header, form])
+header = CardHeader("Lantern Crafting Panel", "Customize your lantern before forging")
+form = Form("craft-lantern", buttons, [matField, sizeField, glowField])
+buttons = Buttons([forgeBtn, resetBtn])
+forgeBtn = Button("Forge", @ToAssistant("Forge a custom lantern with the selected options"), "primary")
+resetBtn = Button("Reset to Default", null, "secondary")
+matField = FormControl("Material", matSelect, "Choose the base material for your lantern")
+matSelect = Select("material", materials, "Select a material", {required: true})
+materials = [SelectItem("iron", "Iron"), SelectItem("brass", "Brass"), SelectItem("crystal", "Crystal"), SelectItem("wood", "Carved Wood"), SelectItem("obsidian", "Obsidian Glass")]
+sizeField = FormControl("Size", sizeSlider, "Adjust the lantern dimensions")
+sizeSlider = Slider("size", "discrete", 1, 5, 1, [3], "Size (1 = tiny, 5 = grand)")
+glowField = FormControl("Glow Color", glowSelect, "Pick the light the lantern emits")
+glowSelect = Select("glow", glows, "Select a glow", {required: true})
+glows = [SelectItem("warm", "Warm Amber"), SelectItem("cold", "Cold Blue"), SelectItem("emerald", "Emerald Green"), SelectItem("violet", "Arcane Violet"), SelectItem("white", "Pure White"), SelectItem("flicker", "Flickering Torch")]

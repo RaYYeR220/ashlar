@@ -1,0 +1,70 @@
+root = Stack([title, comparisonTable, detailedSpecs, recommendation])
+
+title = TextContent("Laptop Comparison for Developers: MacBook Air M4 vs Dell XPS 14 vs ThinkPad X1 Carbon", "large-heavy")
+
+comparisonTable = Card([
+  CardHeader("Quick Comparison", "Key specs at a glance"),
+  Table([
+    Col("Feature", categories),
+    Col("MacBook Air M4", macSpecs),
+    Col("Dell XPS 14", dellSpecs),
+    Col("ThinkPad X1 Carbon", thinkpadSpecs)
+  ])
+])
+
+categories = ["Processor", "RAM", "Storage", "Display", "Weight", "Battery Life", "Ports", "OS", "Price Range", "Best For"]
+macSpecs = ["Apple M4 (10-core)", "16GB / 24GB Unified", "256GB - 2TB SSD", "13.6\" / 15.3\" Liquid Retina", "1.24 kg / 2.7 lbs", "Up to 18 hours", "2x Thunderbolt / USB-C, MagSafe", "macOS Sonoma", "$1,099 - $1,699", "Mobile dev, iOS/macOS development"]
+dellSpecs = ["Intel Core Ultra 7 155H", "16GB / 32GB LPDDR5", "512GB - 1TB SSD", "14.5\" 3.2K OLED touch", "1.68 kg / 3.7 lbs", "Up to 10 hours", "Thunderbolt 4, microSD, headphone", "Windows 11 Pro", "$1,299 - $1,899", "Windows dev, .NET, general purpose"]
+thinkpadSpecs = ["Intel Core Ultra 7 155H", "16GB / 32GB / 64GB LPDDR5x", "512GB - 2TB SSD", "14\" 2.8K OLED", "1.09 kg / 2.4 lbs", "Up to 15 hours", "2x Thunderbolt 4, 2x USB-A, HDMI", "Windows 11 Pro / Linux", "$1,499 - $2,399", "Linux dev, enterprise, portability"]
+
+detailedSpecs = Tabs([
+  macTab,
+  dellTab,
+  thinkpadTab,
+  devWorkflowTab
+])
+
+macTab = TabItem("mac", "MacBook Air M4", [
+  CardHeader("MacBook Air M4"),
+  TextContent("**Pros for Developers:**"),
+  TextContent("- Exceptional performance per watt with Apple M4 chip\n- Best battery life in class (up to 18 hours)\n- Native Unix-based macOS — great for web/server dev\n- Only platform for iOS/macOS app development\n- Silent fanless operation\n- Excellent trackpad and build quality\n- Seamless ecosystem integration (iPhone, iPad)"),
+  TextContent("**Cons for Developers:**"),
+  TextContent("- No native Docker support (uses VMs with performance overhead)\n- Limited RAM options (16GB/24GB)\n- No Windows/Linux dual-boot\n- Limited port selection (2x USB-C only)\n- Cannot run x86 binaries natively (Rosetta 2 has limitations)\n- RAM not upgradeable"),
+  Callout("warning", "Docker Performance", "Docker runs inside a Linux VM on macOS, which adds overhead. For heavy container workloads, consider alternatives like OrbStack for better performance.")
+])
+
+dellTab = TabItem("dell", "Dell XPS 14", [
+  CardHeader("Dell XPS 14"),
+  TextContent("**Pros for Developers:**"),
+  TextContent("- Stunning 3.2K OLED display with excellent color accuracy\n- Powerful Intel Core Ultra 7 processor\n- Full Windows ecosystem support\n- Good port selection including Thunderbolt 4\n- Dedicated GPU option for ML/AI workloads\n- WSL2 support for Linux development\n- Touch display"),
+  TextContent("**Cons for Developers:**"),
+  TextContent("- Heavier than competitors (1.68 kg)\n- Battery life significantly shorter than MacBook\n- Can get warm under sustained load\n- Keyboard has shallow key travel\n- Pricey for the specs compared to ThinkPad\n- RAM soldered (not upgradeable)"),
+  Callout("info", "Best Display", "The OLED panel is outstanding for developers who work with design, frontend, or need color-accurate rendering.")
+])
+
+thinkpadTab = TabItem("thinkpad", "ThinkPad X1 Carbon", [
+  CardHeader("ThinkPad X1 Carbon"),
+  TextContent("**Pros for Developers:**"),
+  TextContent("- Lightest option (1.09 kg) — best for travel\n- Legendary keyboard — best typing experience\n- Best Linux support of any major laptop\n- Enterprise-grade durability (MIL-STD tested)\n- Best port selection (Thunderbolt 4, USB-A, HDMI)\n- RAM upgradeable up to 64GB\n- Excellent docking options\n- TrackPoint + trackpad"),
+  TextContent("**Cons for Developers:**"),
+  TextContent("- Most expensive option\n- Display not as vibrant as XPS OLED\n- Speakers are mediocre\n- Integrated graphics only (no dedicated GPU)\n- Can get warm under heavy compilation loads"),
+  Callout("success", "Linux Champion", "The X1 Carbon has the best Linux hardware support of any laptop. Ubuntu, Fedora, and other distros work flawlessly out of the box.")
+])
+
+devWorkflowTab = TabItem("workflow", "Dev Workflow Fit", [
+  CardHeader("Best Fit by Development Type"),
+  Table([
+    Col("Dev Type", devTypes),
+    Col("Best Choice", bestChoices),
+    Col("Reason", reasons)
+  ]),
+  Separator(),
+  TextContent("**Web Development:** Any of the three works great. MacBook Air has the best battery; ThinkPad has the best keyboard for long coding sessions."),
+  TextContent("**Mobile/iOS Development:** MacBook Air M4 is the only option — you need Xcode on macOS."),
+  TextContent("**Linux/Backend Development:** ThinkPad X1 Carbon has native Linux support and enterprise-grade reliability."),
+  TextContent("**Data Science / ML:** Dell XPS 14 with dedicated GPU option is best for CUDA workloads."),
+  TextContent("**Enterprise / Corporate:** ThinkPad X1 Carbon — standard in most enterprises with best IT management support.")
+])
+
+devTypes = ["Web Dev", "iOS/macOS Dev", "Linux/Backend", "Data Science/ML", "Enterprise", "Student"]
+bestChoices = ["MacBook Air / ThinkPad", "MacBook Air (only

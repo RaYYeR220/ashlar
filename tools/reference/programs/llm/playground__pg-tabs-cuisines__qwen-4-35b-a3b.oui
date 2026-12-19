@@ -1,0 +1,21 @@
+root = Stack([title, tabs])
+title = TextContent("World Cuisines", "large-heavy")
+tabs = Tabs([italianTab, thaiTab, mexicanTab])
+italianTab = TabItem("italian", "🇮🇹 Italian", italianContent)
+thaiTab = TabItem("thai", "🇹🇭 Thai", thaiContent)
+mexicanTab = TabItem("mexican", "🇲🇽 Mexican", mexicanContent)
+
+italianContent = [TextContent("Known for its simplicity, freshness, and bold flavors, Italian cuisine varies greatly by region."), Card([TextContent("Signature Dishes", "large-heavy"), TagBlock(italianDishes), Separator(), TextContent("Key Ingredients", "large-heavy"), TagBlock(italianIngredients)])]
+
+thaiContent = [TextContent("Thai cuisine is famous for its delicate balance of sweet, sour, salty, and spicy flavors in every meal."), Card([TextContent("Signature Dishes", "large-heavy"), TagBlock(thaiDishes), Separator(), TextContent("Key Ingredients", "large-heavy"), TagBlock(thaiIngredients)])]
+
+mexicanContent = [TextContent("Mexican cuisine is deeply rooted in tradition, offering complex flavors from ancient Mesoamerican cultures and indigenous ingredients."), Card([TextContent("Signature Dishes", "large-heavy"), TagBlock(mexicanDishes), Separator(), TextContent("Key Ingredients", "large-heavy"), TagBlock(mexicanIngredients)])]
+
+italianDishes = ["Margherita Pizza", "Ravioli", "Risotto alla Milanese", "Lasagna", "Tiramisu", "Osso Buco"]
+italianIngredients = ["Durum Wheat", "Olive Oil", "Tomatoes", "Basil", "Parmigiano-Reggiano", "Mozzarella di Bufala"]
+
+thaiDishes = ["Pad Thai", "Som Tam (Papaya Salad)", "Tom Yum Goong", "Green Curry", "Massaman Curry", "Mango Sticky Rice"]
+thaiIngredients = ["Fish Sauce", "Lemongrass", "Galangal", "Thai Basil", "Coconut Milk", "Bird's Eye Chilli"]
+
+mexicanDishes = ["Tacos al Pastor", "Mole Poblano", "Chiles en Nogada", "Tamales", "Guacamole", "Pozole"]
+mexicanIngredients = ["Corn (Maize)", "Avocado", "Limes", "Cilantro", "Heirloom Beans", "Epazote"]

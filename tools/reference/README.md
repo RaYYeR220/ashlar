@@ -13,7 +13,7 @@ made deterministic. The self-check proves the port: every Level 1 conformance fi
 ```sh
 npm install
 npm run selfcheck        # 59/59 fixture cases, batch + streamed, must pass first
-npm run corpus           # out/large/*.jsonl, out/sample.jsonl, out/manifest.json (~4 min, ~1.1 GB)
+npm run corpus           # out/large/*.jsonl, out/sample.jsonl, out/manifest.json (~11 min, ~2.5 GB)
 npm run summarize -- prog.oui --library=chat --chunking=chars --pretty
 npm run verify           # every record well-formed and canonical; 1 in 50 re-streamed and compared
 npm run harvest -- <path-to-openui-checkout>   # refresh data/harvested.json
@@ -135,7 +135,7 @@ Generation is deterministic: the same inputs give byte-identical files.
 | `harvest` | 767 programs harvested from thesysdev/openui (docs, examples, tests in every language, benchmarks, prompts), each on the chat or playground library, whichever knows more of its components | `chars` (up to 6,000 characters), 5 random |
 | `mutations` | 2 mutants of every harvested program whose components are at least half known, and 12 of every fixture program: 1–3 stacked edits from 24 kinds (below) | `chars` (up to 4,000), 1 random |
 | `schema` | 220 programs per standard library, generated from its JSON Schema: every component, positional arguments in key order, children inline or as statements, bindings, actions, state, Query/Mutation, `@Each`/`@Sort`, ternaries, a few wrong enums/types/arities | `chars` (up to 4,000), 1 random |
-| `programs` | Every `*.oui` in [`programs/`](programs/README.md) (for model outputs), plus 2 mutants each | `chars` (up to 8,000), 5 random, `recorded` |
+| `programs` | Every `*.oui` in [`programs/`](programs/README.md): 144 real model answers in `programs/llm/` with their recorded deltas, plus 2 mutants each | `chars` (up to 8,000), 5 random, `recorded` |
 
 Mutation kinds: `truncate`, `drop-line`, `dup-line`, `reorder` (forward references),
 `unterminated-string` (mid-program, at the end, mid-escape), `fence` (prose around, unclosed,
@@ -159,11 +159,11 @@ plucks, `@Run`, `$name = Query`, query cycles, inline `Query`), `builtins` (`@Ea
 | fixtures | 63 | 1,327 | 17,285 | 5.0 MB | 0 |
 | harvest | 767 | 4,596 | 357,986 | 265.3 MB | 18 |
 | mutations | 1,892 | 3,770 | 907,924 | 575.6 MB | 22 |
-| programs | 0 | 0 | 0 | 0.0 MB | 0 |
+| programs | 432 | 1,562 | 918,688 | 1388.7 MB | 2 |
 | schema | 440 | 880 | 340,832 | 235.6 MB | 0 |
-| **total** | 3,162 | 10,573 | **1,624,027** | 1.08 GB | 40 |
+| **total** | 3,594 | 12,135 | **2,542,715** | 2.47 GB | 42 |
 
-Sample: 173 records, 1.21 MB. "Programs" counts distinct program texts (each mutant is one). No summary in the corpus is an exception.
+Sample: 180 records, 1.40 MB. "Programs" counts distinct program texts (each mutant is one). No summary in the corpus is an exception.
 
 ## Prompt corpus
 

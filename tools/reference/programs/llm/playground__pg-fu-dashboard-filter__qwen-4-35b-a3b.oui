@@ -1,0 +1,40 @@
+root = Stack([header, planFilter, kpiRow, trendSection, signupSection, churnSection, planChurnSection])
+
+header = TextContent("SaaS Metrics Dashboard", "large-heavy")
+
+planFilter = Card([TextContent("Filter by Plan Tier", "small"), Select("plan", planOptions, "All Plans", { required: false }, $selectedPlan)])
+
+planOptions = [SelectItem("all", "All Plans"), SelectItem("starter", "Starter"), SelectItem("pro", "Pro"), SelectItem("enterprise", "Enterprise")]
+
+kpiRow = Stack([mrrCard, activeUsersCard, signupsCard, churnCard], "row", "m")
+
+mrrCard = Card([TextContent("Monthly Recurring Revenue", "small"), TextContent("$127,400", "large-heavy"), TextContent("+12.3% vs last month", "small")])
+
+activeUsersCard = Card([TextContent("Active Users", "small"), TextContent("8,432", "large-heavy"), TextContent("+5.7% vs last month", "small")])
+
+signupsCard = Card([TextContent("New Signups", "small"), TextContent("1,247", "large-heavy"), TextContent("+18.2% vs last month", "small")])
+
+churnCard = Card([TextContent("Churn Rate", "small"), TextContent("2.4%", "large-heavy"), TextContent("-0.3% vs last month", "small")])
+
+trendSection = Card([trendHeader, revenueChart])
+trendHeader = CardHeader("Revenue Trend", "MRR growth over the past 12 months")
+revenueChart = LineChart(months, [mrrSeries, targetSeries])
+mrrSeries = Series("Actual MRR ($k)", [89, 92, 95, 97, 101, 104, 108, 112, 115, 119, 123, 127])
+targetSeries = Series("Target ($k)", [90, 93, 96, 99, 102, 105, 108, 111, 114, 117, 120, 123])
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+signupSection = Card([signupHeader, signupChart])
+signupHeader = CardHeader("Monthly Signups", "New user registrations by month")
+signupChart = BarChart(months, [signupSeries], "stacked", "Month", "Signups")
+signupSeries = Series("Signups", [720, 680, 750, 810, 890, 950, 1020, 1080, 1120, 1180, 1200, 1247])
+
+churnSection = Card([churnHeader, churnChart])
+churnHeader = CardHeader("Churn Rate Trend", "Monthly churn percentage")
+churnChart = AreaChart(months, [churnSeries], "natural", "Month", "Churn Rate (%)")
+churnSeries = Series("Churn Rate (%)", [3.8, 3.6, 3.5, 3.3, 3.2, 3.0, 2.9, 2.8, 2.7, 2.6, 2.5, 2.4])
+
+planChurnSection = Card([planChurnHeader, planChurnChart])
+planChurnHeader = CardHeader("Churn by Plan Tier", "Current churn rate breakdown")
+planChurnChart = PieChart(planLabels, planValues, "donut")
+planLabels = ["Starter", "Pro", "Enterprise"]
+planValues = [4.2, 2.1, 0.8]

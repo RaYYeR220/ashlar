@@ -1,0 +1,16 @@
+root = Card([header, chart, table])
+header = CardHeader("Arena Season Leaderboard", "Week 12 - Top 8 Players")
+chart = HorizontalBarChart(labels, [winsSeries, lossesSeries], "stacked", "Player", "Matches")
+winsSeries = Series("Wins", wins)
+lossesSeries = Series("Losses", losses)
+wins = [48, 44, 41, 37, 33, 29, 25, 22]
+losses = [7, 11, 14, 18, 21, 24, 28, 31]
+labels = ["DragonSlayer", "PhantomX", "IronWill", "NightHawk", "StormBlade", "CrimsonFury", "ShadowMage", "FrostBite"]
+table = Table([rank, player, rating, winsCol, lossesCol])
+rank = Col("#", ranks, "number")
+ranks = [1, 2, 3, 4, 5, 6, 7, 8]
+player = Col("Player", labels, "string")
+rating = Col("Rating", ratings, "number")
+ratings = [2847, 2734, 2691, 2580, 2495, 2410, 2355, 2298]
+winsCol = Col("Wins", wins, "number")
+lossesCol = Col("Losses", losses, "number")

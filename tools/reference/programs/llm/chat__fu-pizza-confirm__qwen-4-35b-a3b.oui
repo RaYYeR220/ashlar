@@ -1,0 +1,10 @@
+root = Card([header, orderSummary, confirmBtn])
+header = CardHeader("🍕 Your Pizza Order", "Here's what you've selected")
+orderSummary = Table([Col("Option", options), Col("Your Choice", choices)])
+options = ["Size", "Crust", "Toppings", "Extra Cheese", "Method"]
+choices = ["Large (14\")", "Thin & Crispy", "Mushrooms, Olives", "Yes", "Delivery"]
+confirmBtn = Button("Confirm & Place Order", @ToAssistant("Please confirm my pizza order: Large thin crust pizza with mushrooms, olives, extra cheese, for delivery"), "primary")
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("Add a drink to my order")
+fu2 = FollowUpItem("Add garlic bread")
+root = Card([header, orderSummary, confirmBtn, followUps])

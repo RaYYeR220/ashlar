@@ -1,0 +1,11 @@
+root = Card([title, tbl, followUps])
+title = TextContent("Rust vs Go vs Zig for CLI Tools", "large-heavy")
+tbl = Table([Col("Criteria", criteria), Col("Rust", rust), Col("Go", go), Col("Zig", zig)])
+criteria = ["Learning Curve", "Build Speed", "Binary Size", "Cross-Compilation", "Ecosystem", "Error Handling", "Startup Time", "Maturity"]
+rust = ["Steep", "Slow", "Medium (~3MB)", "Excellent", "Huge (crates.io)", "Result<T> / ?", "Fast", "Very mature"]
+go = ["Gentle", "Fast", "Large (~8MB)", "Good", "Good (stdlib)", "if err != nil", "Fast", "Very mature"]
+zig = ["Moderate", "Fast", "Small (~1MB)", "Good", "Emerging", "Error unions", "Very fast", "Pre-1.0"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show me a hello-world CLI in each language")
+fu2 = FollowUpItem("Compare CLI argument parsing libraries")
+fu3 = FollowUpItem("Which is best for a cross-platform TUI app?")

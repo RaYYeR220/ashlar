@@ -1,0 +1,59 @@
+root = Card([header, sep, s1, s2, s3, s4, s5, s6, followUps])
+header = CardHeader("Schengen Visa — Common Questions")
+sep = Separator("horizontal")
+
+s1 = SectionBlock([si1, si2, si3, si4, si5, si6])
+si1 = SectionItem("docs", "What documents do I need?", [
+  docTable,
+  docNote
+])
+si2 = SectionItem("fees", "How much does it cost?", [
+  feeChart
+])
+si3 = SectionItem("timing", "How long does processing take?", [
+  timingSteps
+])
+si4 = SectionItem("stay", "How long can I stay?", [
+  stayText
+])
+si5 = SectionItem("insurance", "What insurance is required?", [
+  insText
+])
+si6 = SectionItem("where", "Where should I apply?", [
+  whereText
+])
+
+docTable = Table([
+  Col("Document", ["Completed Application Form", "Valid Passport", "Passport Photos (2x)", "Travel Medical Insurance", "Flight Itinerary", "Hotel / Accommodation Proof", "Financial Proof (bank statements)", "Cover Letter", "Employment / Study Proof"]),
+  Col("Details", ["Signed & dated", "Valid 3+ months beyond return, 2 blank pages", "ICAO-compliant, taken within last 6 months", "Minimum coverage €30,000 / entire stay", "Round-trip reservation", "Confirmed bookings for all nights", "Last 3 months, showing sufficient funds", "Explaining purpose of travel", "Employer letter or enrollment certificate"]),
+  Col("Required?", ["Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Recommended", "If applicable"])
+])
+
+docNote = TextCallout("warning", "Tip", "Requirements can vary slightly by country of application. Always check your target country's embassy or consulate website before applying.")
+
+feeChart = BarChart(
+  ["Standard Adult", "Standard Child (6-12)", "Child (under 6)", "Nationals of visa-lib. countries"],
+  [Series("Fee (EUR)", [80, 40, 0, 0])],
+  "grouped",
+  "Category",
+  "Fee (EUR)"
+)
+
+timingSteps = Steps([
+  StepsItem("Gather Documents", "Collect all required paperwork — allow 2–3 weeks."),
+  StepsItem("Book Appointment", "Slots at the consulate or visa centre fill up fast, especially in summer."),
+  StepsItem("Attend Appointment", "Submit documents, provide biometrics (fingerprints & photo)."),
+  StepsItem("Processing", "Standard processing is 15 calendar days; can extend to 45 days in peak times."),
+  StepsItem("Collect Passport / Decision", "You will be notified when your passport is ready for pickup or is returned by courier.")
+])
+
+stayText = MarkDownRenderer("The Schengen visa allows a **maximum stay of 90 days within any 180-day period** across the entire Schengen Area.\n\n- This is a **cumulative** rule — days from multiple trips all count.\n- Exceeding 90 days can result in fines, deportation, or a ban on future entry.\n- Some countries issue **long-stay (national) visas (Type D)** for stays over 90 days — these are separate from the Schengen short-stay visa.")
+
+insText = MarkDownRenderer("Travel medical insurance is **mandatory** for all Schengen visa applicants. Your policy must meet these minimums:\n\n- **Coverage:** at least **€30,000** (≈ $33,000 USD)\n- **Scope:** must cover all Schengen member states\n- **Validity:** must cover the **entire duration** of your stay\n- **Includes:** emergency medical attention, hospital treatment, and **repatriation** (including in case of death)")
+
+whereText = MarkDownRenderer("You should apply at the consulate of:\n\n1. **Your main destination** — the country where you will spend the most days.\n2. **First point of entry** — if you are visiting multiple countries for an equal number of days.\n\nYou **cannot** apply at a consulate of a country you are not visiting. Applications are submitted at the consulate, embassy, or an authorised **visa application centre** (e.g., VFS Global, BLS International).")
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Which countries are in the Schengen Area?")
+fu2 = FollowUpItem("What are common reasons for visa rejection?")
+fu3 = FollowUpItem("How do I check my application status?")

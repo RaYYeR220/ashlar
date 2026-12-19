@@ -1,0 +1,11 @@
+root = Card([header, code, testTable, followUps])
+header = TextContent("Email Validation Regex", "large-heavy")
+code = CodeBlock("javascript", "const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/;\n\nfunction validateEmail(email) {\n  return emailRegex.test(email);\n}")
+testTable = Table([Col("Email", emails), Col("Valid?", results), Col("Notes", notes)])
+emails = ["user@example.com", "john.doe@company.co.uk", "invalid-email", "user@.com", "user@domain", "user@domain.c", "test+tag@gmail.com", "user name@test.com"]
+results = ["✅ true", "✅ true", "❌ false", "❌ false", "❌ false", "❌ false", "✅ true", "❌ false"]
+notes = ["Standard format", "Subdomain with TLD", "No @ symbol", "Empty domain part", "Missing TLD", "TLD too short (1 char)", "Plus addressing allowed", "Spaces not allowed"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show a more permissive regex")
+fu2 = FollowUpItem("Explain each part of the regex")
+fu3 = FollowUpItem("Show an RFC 5322 compliant regex")

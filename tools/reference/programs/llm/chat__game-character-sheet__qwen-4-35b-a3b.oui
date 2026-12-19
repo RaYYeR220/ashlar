@@ -1,0 +1,40 @@
+root = Card([header, attrSection, skillsSection, gearSection, followUps])
+header = CardHeader("Level 12 Ranger — Character Sheet", subtitle="The Forest Stalker")
+
+attrSection = SectionBlock([attrTab, skillsTab, gearTab], false)
+attrTab = TabItem("attributes", "Attributes", [attrTable])
+skillsTab = TabItem("skills", "Skills & Proficiencies", [skillList])
+gearTab = TabItem("gear", "Equipped Gear", [gearTable])
+
+attrTable = Table([
+  Col("Ability", abilities),
+  Col("Score", abilityScores),
+  Col("Modifier", abilityMods)
+])
+abilities = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
+abilityScores = [12, 18, 14, 10, 16, 11]
+abilityMods = ["+1", "+4", "+2", "+0", "+3", "+0"]
+
+skillList = ListBlock([skill1, skill2, skill3, skill4, skill5, skill6, skill7, skill8])
+skill1 = ListItem("Perception", "Proficiency +7 (Expertise)")
+skill2 = ListItem("Stealth", "Proficiency +7 (Expertise)")
+skill3 = ListItem("Survival", "Proficiency +6 (Expertise)")
+skill4 = ListItem("Acrobatics", "Proficiency +4")
+skill5 = ListItem("Athletics", "Proficiency +1")
+skill6 = ListItem("Nature", "Proficiency +3")
+skill7 = ListItem("Animal Handling", "Proficiency +3")
+skill8 = ListItem("Insight", "Proficiency +3")
+
+gearTable = Table([
+  Col("Slot", slots),
+  Col("Item", items),
+  Col("Details", details)
+])
+slots = ["Main Hand", "Off Hand", "Armor", "Boots", "Ring 1", "Ring 2", "Ammunition", "Back Pack"]
+items = ["+2 Longbow of Viper Strikes", "Quiver of Eternal Arrows", "Studded Leather +1", "Boots of Elvenkind", "Ring of Protection", "Amulet of Natural Armor", "17 Silver Arrows (50d6)", "Adventurer's Kit + Herbalism Tools"]
+details = ["1d8+2 piercing, 150/600 ft range", "Never runs out, +1 to attack rolls", "+1 AC, no disadvantage in light armor", "Advantage on Stealth checks", "+1 AC, +1 saving throws", "+1 enhancement bonus to natural armor", "Silvered for overcoming resistance", "Rope, rations, bedroll, traps, etc."]
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("What spells does this ranger have prepared?")
+fu2 = FollowUpItem("Show me a breakdown of combat stats and attack bonuses")
+fu3 = FollowUpItem("Suggest a backstory for this character")

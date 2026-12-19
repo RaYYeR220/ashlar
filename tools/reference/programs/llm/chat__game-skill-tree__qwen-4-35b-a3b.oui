@@ -1,0 +1,59 @@
+root = Card([header, tier1Section, tier2Section, tier3Section, followUps])
+
+header = TextContent("🔥 Fire Mage Skill Tree", "large-heavy")
+
+tier1Section = SectionBlock([tier1Section1, tier1Section2, tier1Section3], false)
+
+tier1Section1 = SectionItem("t1-1", "Tier 1 — Ignite Burst", [
+  TextContent("Ignites the target, dealing 250% fire damage over 5 seconds and spreading to nearby enemies on kill.", "default"),
+  TagBlock(["Starting Skill", "Fire", "AoE"])
+])
+
+tier1Section2 = SectionItem("t1-2", "Tier 1 — Flame Shield", [
+  TextContent("Creates a protective ring of fire that reflects 30% of incoming damage back to attackers for 8 seconds.", "default"),
+  TagBlock(["Starting Skill", "Fire", "Defensive"])
+])
+
+tier1Section3 = SectionItem("t1-3", "Tier 1 — Fire Bolt", [
+  TextContent("Fires a concentrated bolt of fire dealing 180% fire damage in a straight line, pierces through the first enemy hit.", "default"),
+  TagBlock(["Starting Skill", "Fire", "Single Target"])
+])
+
+tier2Section = SectionBlock([tier2Section1, tier2Section2, tier2Section3], false)
+
+tier2Section1 = SectionItem("t2-1", "Tier 2 — Meteor Storm", [
+  TextContent("Calls down 6 meteors over 4 seconds, each dealing 200% fire damage in a 3m radius. Enemies hit by 3+ meteors are stunned for 1.5s.", "default"),
+  TagBlock(["Unlock: Level 20", "Fire", "AoE", "Crowd Control"])
+])
+
+tier2Section2 = SectionItem("t2-2", "Tier 2 — Blazing Speed", [
+  TextContent("Transforms the mage into a ball of flame, increasing move speed by 60% for 4 seconds. Leaves a trail of fire dealing 80% damage per second.", "default"),
+  TagBlock(["Unlock: Level 20", "Fire", "Mobility"])
+])
+
+tier2Section3 = SectionItem("t2-3", "Tier 2 — Heat Ray", [
+  TextContent("Channels a sustained beam of fire for 3 seconds dealing 120% damage per tick. Damage increases by 20% for each consecutive tick on the same target.", "default"),
+  TagBlock(["Unlock: Level 20", "Fire", "Channel", "Scaling"])
+])
+
+tier3Section = SectionBlock([tier3Section1, tier3Section2, tier3Section3], false)
+
+tier3Section1 = SectionItem("t3-1", "Tier 3 — Phoenix Rebirth", [
+  TextContent("Upon death, transforms into a phoenix for 5 seconds with 50% health. Explodes on expiry or re-activation, dealing 400% fire damage in a 6m radius.", "default"),
+  TagBlock(["Ultimate", "Fire", "Revival", "AoE"])
+])
+
+tier3Section2 = SectionItem("t3-2", "Tier 3 — Inferno Apocalypse", [
+  TextContent("Summons a massive inferno for 8 seconds. The entire battlefield burns, dealing 150% fire damage per second to all enemies. Allies inside gain 25% fire resistance.", "default"),
+  TagBlock(["Ultimate", "Fire", "Global AoE", "Team Buff"])
+])
+
+tier3Section3 = SectionItem("t3-3", "Tier 3 — Eternal Flame", [
+  TextContent("Passive: All fire damage critical strikes apply a stacking burn that lasts 10 seconds. At 5 stacks, the target explodes for 300% fire damage and resets the stacks.", "default"),
+  TagBlock(["Ultimate Passive", "Fire", "Scaling", "Detonation"])
+])
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("What's the best skill rotation for PvE?")
+fu2 = FollowUpItem("Compare Fire Mage to Frost Mage")
+fu3 = FollowUpItem("Show gear recommendations for Fire Mage")

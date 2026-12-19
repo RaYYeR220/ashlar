@@ -1,0 +1,15 @@
+root = Card([title, tbl, followUps])
+title = TextContent("Planets of the Solar System", "large-heavy")
+tbl = Table([nameCol, diamCol, distCol, moonsCol])
+nameCol = Col("Planet", names)
+diamCol = Col("Diameter (km)", diameters)
+distCol = Col("Distance from Sun (million km)", distances)
+moonsCol = Col("Moons", moons)
+names = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
+diameters = [4879, 12104, 12742, 6779, 139820, 116460, 50724, 49244]
+distances = [57.9, 108.2, 149.6, 227.9, 778.5, 1434, 2871, 4495]
+moons = [0, 0, 1, 2, 95, 146, 28, 16]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show a chart comparing planet diameters")
+fu2 = FollowUpItem("Compare the inner and outer planets")
+fu3 = FollowUpItem("Tell me more about Jupiter's moons")

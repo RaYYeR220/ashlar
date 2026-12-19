@@ -1,0 +1,12 @@
+root = Card([title, tbl, chart, total, followUps])
+title = TextContent("Monthly Spending Summary", "large-heavy")
+tbl = Table([Col("Category", categories), Col("Amount ($)", amounts), Col("% of Total", percentages)])
+chart = PieChart(categories, amounts, "donut")
+categories = ["Rent", "Groceries", "Transport", "Eating Out", "Subscriptions", "Savings"]
+amounts = [1450, 520, 180, 310, 64, 800]
+percentages = ["45.9%", "16.5%", "5.7%", "9.8%", "2.0%", "25.4%"]
+total = TextContent("**Total: $3,154/month** — Rent is your biggest expense at nearly half of spending. Savings at 25% is a solid rate. Eating out and subscriptions together come to $374 (11.9%), which could be a trimming target if you want to boost savings further.", "default")
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Suggest ways to cut expenses")
+fu2 = FollowUpItem("Create a budget plan for next month")
+fu3 = FollowUpItem("Show me a comparison with typical US household spending")

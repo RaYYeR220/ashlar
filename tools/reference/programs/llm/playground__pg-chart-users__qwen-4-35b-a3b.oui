@@ -1,0 +1,12 @@
+root = Stack([title, chartCard, summaryRow])
+title = TextContent("Daily Active Users — Last 14 Days", "large-heavy")
+chartCard = Card([chartHeader, lineChart])
+chartHeader = CardHeader("DAU Trend", "Web vs Mobile")
+lineChart = LineChart(dates, [webSeries, mobileSeries], "natural", "Date", "Active Users")
+dates = ["Jun 1", "Jun 2", "Jun 3", "Jun 4", "Jun 5", "Jun 6", "Jun 7", "Jun 8", "Jun 9", "Jun 10", "Jun 11", "Jun 12", "Jun 13", "Jun 14"]
+webSeries = Series("Web", [12400, 13100, 12800, 13500, 14200, 13800, 11900, 12600, 13200, 14000, 14500, 15100, 14700, 15300])
+mobileSeries = Series("Mobile", [18200, 18900, 19400, 19100, 20300, 19800, 17200, 18500, 19700, 20800, 21500, 22100, 21800, 22600])
+summaryRow = Stack([webKpi, mobileKpi, combinedKpi], "row", "m", "stretch")
+webKpi = Card([TextContent("Avg Web DAU", "small"), TextContent("13,650", "large-heavy")])
+mobileKpi = Card([TextContent("Avg Mobile DAU", "small"), TextContent("19,993", "large-heavy")])
+combinedKpi = Card([TextContent("Avg Combined DAU", "small"), TextContent("33,643", "large-heavy")])

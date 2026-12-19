@@ -1,0 +1,11 @@
+root = Card([title, desc, chart, note, followUps])
+title = TextContent("How Does an Average Adult Spend Their 24 Hours?", "large-heavy")
+desc = TextContent("Based on data from the American Time Use Survey (BLS), here is a breakdown of how a typical adult spends a 24-hour day.")
+chart = PieChart(labels, values, "donut")
+labels = ["Sleep", "Work & Work-Related", "Leisure & Sports", "Eating & Drinking", "Household Activities", "Shopping & Healthcare", "Personal Care", "Other"]
+values = [8.8, 3.5, 5.2, 1.3, 2.5, 1.1, 0.6, 1.0]
+note = TextContent("Source: American Time Use Survey, Bureau of Labor Statistics (2023). Individual days vary widely by age, employment status, and lifestyle.")
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("How does this compare to 50 years ago?")
+fu2 = FollowUpItem("What's the breakdown on a weekend?")
+fu3 = FollowUpItem("Show sleep hours by age group")

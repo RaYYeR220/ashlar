@@ -1,0 +1,17 @@
+root = Card([title, subtitle, tbl, chart, followUps])
+title = TextContent("Sword Comparison: Ember Blade vs Frostbite vs Gloomfang", "large-heavy")
+subtitle = TextContent("Stats compared across damage, speed, durability, and weight. Values are on a 1–10 scale except weight (kg).", "small")
+tbl = Table([Col("Sword", swords), Col("Damage", damage, "number"), Col("Speed", speed, "number"), Col("Durability", durability, "number"), Col("Weight (kg)", weight, "number")])
+swords = ["Ember Blade", "Frostbite", "Gloomfang"]
+damage = [8, 7, 9]
+speed = [6, 8, 5]
+durability = [7, 6, 8]
+weight = [3.2, 2.1, 4.5]
+chart = RadarChart(["Damage", "Speed", "Durability", "Weight Ease"], [s1, s2, s3])
+s1 = Series("Ember Blade", [8, 6, 7, 6])
+s2 = Series("Frostbite", [7, 8, 6, 8])
+s3 = Series("Gloomfang", [9, 5, 8, 3])
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Which sword is best for a fast, agile playstyle?")
+fu2 = FollowUpItem("Which sword is best for heavy, high-damage combat?")
+fu3 = FollowUpItem("Compare these swords by cost or rarity")

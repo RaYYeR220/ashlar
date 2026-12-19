@@ -1,0 +1,7 @@
+root = Stack([title, chartCard])
+title = TextContent("Startup Spending Breakdown", "large-heavy")
+chartCard = Card([chartHeader, pieChart])
+chartHeader = CardHeader("Annual Expenses", "Total: $1.2M")
+pieChart = PieChart(labels, values, "donut")
+labels = ["Salaries", "Cloud", "Marketing", "Office", "Other"]
+values = [600000, 250000, 180000, 120000, 50000]

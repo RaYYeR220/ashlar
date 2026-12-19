@@ -1,0 +1,9 @@
+root = Card([title, chart, followUps])
+title = TextContent("Candidate Comparison", "large-heavy")
+chart = RadarChart(labels, [seriesA, seriesB])
+labels = ["Communication", "Coding", "Design", "Leadership", "Testing"]
+seriesA = Series("Candidate A", [8, 9, 6, 7, 8])
+seriesB = Series("Candidate B", [7, 6, 9, 8, 5])
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("Show detailed scores in a table")
+fu2 = FollowUpItem("Add more criteria to compare")

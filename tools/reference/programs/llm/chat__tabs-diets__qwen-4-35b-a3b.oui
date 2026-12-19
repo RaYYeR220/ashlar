@@ -1,0 +1,21 @@
+root = Card([title, tabs])
+title = CardHeader("Diet Comparison", "Keto vs Mediterranean vs Vegan")
+tabs = Tabs([ketoTab, medTab, veganTab])
+ketoTab = TabItem("keto", "Keto", [ketoMacros, ketoProse, ketoPros, ketoCons])
+medTab = TabItem("med", "Mediterranean", [medMacros, medProse, medPros, medCons])
+veganTab = TabItem("vegan", "Vegan", [veganMacros, veganProse, veganPros, veganCons])
+
+ketoMacros = PieChart(["Fat", "Protein", "Carbs"], [75, 20, 5])
+ketoProse = TextContent("High-fat, very low-carb diet. Forces the body into ketosis, burning fat for fuel instead of glucose.", "default")
+ketoPros = TagBlock(["Rapid weight loss", "Reduced appetite", "Stable energy"])
+ketoCons = TagBlock(["Restrictive", "Nutrient gaps", "Hard to sustain"])
+
+medMacros = PieChart(["Fat", "Protein", "Carbs"], [40, 25, 35])
+medProse = TextContent("Plant-focused diet rich in olive oil, fish, whole grains, and vegetables. Inspired by countries bordering the Mediterranean Sea.", "default")
+medPros = TagBlock(["Heart healthy", "Sustainable", "Anti-inflammatory"])
+medCons = TagBlock(["Less structured", "Moderate carb", "Requires planning"])
+
+veganMacros = PieChart(["Fat", "Protein", "Carbs"], [30, 25, 45])
+veganProse = TextContent("Entirely plant-based, excluding all animal products including meat, dairy, eggs, and honey.", "default")
+veganPros = TagBlock(["High fiber", "Environmental benefit", "Rich in antioxidants"])
+veganCons = TagBlock(["B12 risk", "Limited protein sources", "Social challenges"])

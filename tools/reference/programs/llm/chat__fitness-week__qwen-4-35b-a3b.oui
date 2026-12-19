@@ -1,0 +1,12 @@
+root = Card([header, totalChart, paceChart, detailTable, followUps])
+header = TextContent("Your Running Week", "large-heavy")
+totalChart = BarChart(["Mon", "Wed", "Thu", "Sat", "Sun"], [Series("Distance (km)", [5, 8, 3, 12, 6])], "grouped", "Day", "Distance (km)")
+paceChart = LineChart(["Mon", "Wed", "Thu", "Sat", "Sun"], [Series("Pace (min/km)", [5.5, 5.2, 6.0, 5.0, 5.4])], "natural", "Day", "Pace (min/km)")
+detailTable = Table([Col("Day", days), Col("Distance (km)", distances), Col("Pace (min/km)", paces)])
+days = ["Mon", "Wed", "Thu", "Sat", "Sun"]
+distances = [5, 8, 3, 12, 6]
+paces = [5.5, 5.2, 6.0, 5.0, 5.4]
+totalCallout = TextCallout("success", "Weekly Total", "34 km across 5 runs — nice work!")
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("How does this compare to last week?")
+fu2 = FollowUpItem("Suggest a training plan for next week")

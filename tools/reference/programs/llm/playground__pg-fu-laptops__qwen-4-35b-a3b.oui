@@ -1,0 +1,53 @@
+root = Stack([title, winnerCard, whyCard, configCard, alternativesCard])
+
+title = TextContent("🏆 For Linux: ThinkPad X1 Carbon — Clear Winner", "large-heavy")
+
+winnerCard = Card([
+  CardHeader("ThinkPad X1 Carbon", "The best Linux laptop you can buy"),
+  PieChart(
+    ["Linux Compatibility", "Keyboard & Typing", "Portability", "Ports & Docking", "Durability", "Performance"],
+    [10, 10, 9, 9, 9, 7],
+    "radar"
+  )
+])
+
+whyCard = Card([
+  CardHeader("Why ThinkPad X1 Carbon for Linux"),
+  Table([
+    Col("Factor", factors),
+    Col("Why It Matters", details)
+  ])
+])
+
+factors = ["First-class Linux support", "Best keyboard", "Lightest weight", "Best port selection", "Enterprise durability", "RAM up to 64GB", "Firmware updates via fwupd", "TrackPoint + trackpad"]
+details = ["Ubuntu, Fedora, Arch, NixOS — everything works out of the box (Wi-Fi, suspend, fingerprint, webcam)", "Best typing experience of any laptop — critical for long coding sessions", "1.09 kg — carry it all day without fatigue", "2x Thunderbolt 4, 2x USB-A, HDMI — no dongles needed", "MIL-STD-810H tested — survives drops, spills, extremes", "64GB LPDDR5x — run heavy VMs, containers, and IDEs simultaneously", "Lenovo pushes Linux firmware updates through LVFS/fwupd natively", "Dual pointing devices — best-in-class input flexibility"]
+
+configCard = Card([
+  CardHeader("Recommended Config"),
+  Table([
+    Col("Component", components),
+    Col("Recommendation", recommendationValues)
+  ]),
+  Callout("info", "Pro Tip", "Buy from Lenovo's Linux-certified store or consider the Ubuntu/Fedora pre-installed variants to save ~$50-100 and skip the Windows tax.")
+])
+
+components = ["CPU", "RAM", "Storage", "Display", "Weight"]
+recommendationValues = ["Intel Core Ultra 7 155H (or Ultra 5 for battery life)", "32GB LPDDR5x — sweet spot for dev work", "1TB SSD — enough for projects + containers", "14\" 2.8K OLED (or WUXGA IPS for max battery)", "1.09 kg"]
+
+alternativesCard = Card([
+  CardHeader("Runner-ups Worth Considering"),
+  Accordion([
+    AccordionItem("mac", "MacBook Air M4 (with Asahi Linux)", [
+      TextContent("Asahi Linux now supports M1/M2 well, M4 support is **in progress**. Not ready for daily driving yet. If you want macOS + Linux via Docker/VM, the MacBook Air is excellent — but you lose native Linux performance."),
+      Callout("warning", "Not Ready Yet", "Asahi Linux does not yet fully support M4. Stick with the ThinkPad for native Linux.")
+    ]),
+    AccordionItem("dell", "Dell XPS 14 (with WSL2)", [
+      TextContent("The XPS 14 runs Windows beautifully with WSL2 for Linux dev. But if you want **native Linux**, Dell's Developer Edition (Ubuntu pre-installed) is limited to specific models and has driver quirks. The X1 Carbon is simply better for native Linux."),
+      Callout("neutral", "Alternative Path", "If you're open to WSL2 instead of native Linux, the XPS 14's OLED screen and GPU make it a strong contender.")
+    ]),
+    AccordionItem("framework", "Framework Laptop 16 (Wildcard)", [
+      TextContent("Not in the original comparison, but worth mentioning: the Framework 16 is the **repairability king** with full Linux support. Heavier (2.4 kg) but fully modular — swap ports, GPU, RAM, storage. Great if you value open hardware."),
+      Callout("info", "Consider This Too", "Framework 16 starts at ~$1,099 and is the most Linux-friendly x86 laptop for tinkerers.")
+    ])
+  ])
+])

@@ -1,0 +1,13 @@
+root = Card([header, itemsTable, followUps])
+header = TextContent("⚔️ The Gilded Anvil — Blacksmith Shop", "large-heavy")
+itemsTable = Table([colItem, colPrice, colQuality])
+colItem = Col("Item", itemNames, "string")
+colPrice = Col("Price (gold)", prices, "number")
+colQuality = Col("Quality", qualities, "string")
+itemNames = ["Healing Potion", "Iron Arrows (x20)", "Steel Shield", "Thieves' Lockpick Set"]
+prices = [15, 8, 120, 45]
+qualities = ["Common", "Standard", "Fine", "Masterwork"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("What else does the blacksmith offer?")
+fu2 = FollowUpItem("Haggle for a better price")
+fu3 = FollowUpItem("Buy a Healing Potion")

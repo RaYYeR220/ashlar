@@ -1,0 +1,9 @@
+root = Card([header, table, followUps])
+header = CardHeader("Blacksmith Shop", "Wares priced in gold")
+table = Table([Col("Item", items), Col("Price (gold)", prices), Col("Category", categories)])
+items = ["Healing Potion", "Mana Potion", "Arrows (x20)", "Steel Shield", "Lockpick Set"]
+prices = [25, 30, 5, 120, 15]
+categories = ["Potion", "Potion", "Ammunition", "Armor", "Tool"]
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("Show me the cheapest items I can afford")
+fu2 = FollowUpItem("What armor is available besides the steel shield?")

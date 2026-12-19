@@ -13,3 +13,8 @@ The sidecar may also hold `"chunks": [...]`, the deltas exactly as a model strea
 corpus then has one more record for the file with id suffix `/recorded`.
 
 `.oui` files keep their exact bytes (see `../.gitattributes`), so CRLF and a BOM survive.
+
+`llm/` holds real model answers recorded by [`tools/llm-capture`](../../llm-capture/README.md):
+one file per call, named `<library>__<prompt>__<model>.oui`, with a sidecar carrying the
+library, the model, the user message and the deltas exactly as the endpoint streamed them.
+Regenerate with `node src/export.mjs --programs` there.

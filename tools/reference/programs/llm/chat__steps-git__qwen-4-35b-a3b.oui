@@ -1,0 +1,21 @@
+root = Card([title, steps, warning, followUps])
+
+title = TextContent("How to Undo the Last Git Commit (Keeping Changes)", "large-heavy")
+
+steps = Steps([step1, step2, step3, step4])
+
+step1 = StepsItem("Check the commit log", "Run `git log --oneline -3` to confirm which commit you want to undo and make sure you're targeting the right one.")
+
+step2 = StepsItem("Run the soft reset", "Use `git reset --soft HEAD~1`. This removes the last commit but keeps all your staged changes intact. Your files are untouched — they just go back to a staged state, ready to be re-committed.")
+
+step3 = StepsItem("Verify the result", "Run `git status` to confirm your changes are still there (shown as staged) and `git log --oneline -3` to confirm the commit is gone.")
+
+step4 = StepsItem("Re-commit with your desired message", "Run `git commit -m \"Your new message\"` to create a fresh commit with the same changes but a corrected message, or continue working and commit later.")
+
+warning = TextCallout("warning", "Heads up", "If you've already pushed the commit to a remote repository, you'll need to force-push afterward with `git push --force`. Be cautious with force-pushing on shared branches.")
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+
+fu1 = FollowUpItem("What is the difference between --soft, --mixed, and --hard?")
+fu2 = FollowUpItem("How do I undo a commit that was already pushed?")
+fu3 = FollowUpItem("How do I amend just the commit message?")

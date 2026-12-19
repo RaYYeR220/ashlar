@@ -1,0 +1,11 @@
+root = Card([title, chart, callout, followUps])
+title = TextContent("Household Electricity Usage (Last 12 Months)", "large-heavy")
+chart = BarChart(months, [series], "grouped", "Month", "kWh")
+series = Series("Usage", values)
+months = ["Jan 2024", "Feb 2024", "Mar 2024", "Apr 2024", "May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024"]
+values = [820, 780, 690, 580, 510, 620, 750, 810, 600, 530, 650, 900]
+callout = Callout("warning", "Peak Month: December", "December had the highest usage at 900 kWh, likely due to holiday lighting, heating, and appliance use. This is 10% above the next highest month (January at 820 kWh).")
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Break down usage by category (heating, cooling, appliances)")
+fu2 = FollowUpItem("Compare my usage to the national average")
+fu3 = FollowUpItem("Suggest ways to reduce peak-month consumption")

@@ -1,0 +1,12 @@
+root = Card([title, table, followUps])
+title = TextContent("Top 8 Cryptocurrencies by Market Cap", "large-heavy")
+table = Table([colRank, colName, colSymbol, colPrice, colChange])
+colRank = Col("Rank", [1, 2, 3, 4, 5, 6, 7, 8])
+colName = ["Bitcoin", "Ethereum", "Tether", "BNB", "Solana", "USDC", "XRP", "Cardano"]
+colSymbol = ["BTC", "ETH", "USDT", "BNB", "SOL", "USDC", "XRP", "ADA"]
+colPrice = Col("Price (USD)", [97420, 3412, 1.00, 612, 189.50, 1.00, 0.62, 0.78])
+colChange = Col("24h Change (%)", [2.34, -1.12, 0.01, 3.78, 5.61, -0.02, -2.45, 1.89])
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show me the price history of Bitcoin")
+fu2 = FollowUpItem("Compare market cap distribution")
+fu3 = FollowUpItem("What are the top gainers in the last 7 days?")

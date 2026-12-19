@@ -1,0 +1,11 @@
+root = Card([title, tbl, fu])
+title = TextContent("10 Most Populous Countries", "large-heavy")
+tbl = Table([Col("Country", countries), Col("Population (millions)", populations), Col("Area (km²)", areas), Col("Capital", capitals)])
+countries = ["China", "India", "United States", "Indonesia", "Pakistan", "Brazil", "Nigeria", "Bangladesh", "Russia", "Mexico"]
+populations = [1425, 1428, 339, 277, 240, 216, 223, 172, 144, 128]
+areas = [9596961, 3287263, 9833520, 1904569, 881913, 8515767, 923768, 147570, 17098242, 1964375]
+capitals = ["Beijing", "New Delhi", "Washington D.C.", "Jakarta", "Islamabad", "Brasília", "Abuja", "Dhaka", "Moscow", "Mexico City"]
+fu = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show population growth trends for these countries")
+fu2 = FollowUpItem("Compare population density of these countries")
+fu3 = FollowUpItem("What are the fastest growing countries?")

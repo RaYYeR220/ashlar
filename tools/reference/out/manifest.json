@@ -9,15 +9,15 @@
     "harvestedFrom": "thesysdev/openui@1934a26750bebf49c7e9d72c7bcad6979ab8ee10"
   },
   "totals": {
-    "programs": 3162,
-    "records": 10573,
-    "states": 1624027,
-    "bytes": 1081631500
+    "programs": 3594,
+    "records": 12135,
+    "states": 2542715,
+    "bytes": 2470305906
   },
   "sample": {
     "file": "out/sample.jsonl",
-    "records": 173,
-    "bytes": 1208580
+    "records": 180,
+    "bytes": 1403847
   },
   "sources": {
     "fixtures": {
@@ -112,14 +112,24 @@
     },
     "programs": {
       "file": "out/large/programs.jsonl",
-      "programs": 0,
-      "records": 0,
-      "states": 0,
-      "chunks": 0,
-      "bytes": 0,
-      "finalDiffersFromBatch": 0,
+      "programs": 432,
+      "records": 1562,
+      "states": 918688,
+      "chunks": 918688,
+      "bytes": 1388674406,
+      "finalDiffersFromBatch": 2,
       "exceptions": 0,
-      "finalErrorCodes": {},
+      "finalErrorCodes": {
+        "excess-args": 76,
+        "inline-reserved": 4,
+        "missing-required": 40,
+        "no-root": 22,
+        "null-required": 84,
+        "query-cycle": 12,
+        "type-mismatch": 476,
+        "unknown-component": 21,
+        "unknown-function": 30
+      },
       "langCoreWarnings": 0
     },
     "schema": {
@@ -322,6 +332,14 @@
       "schema/playground/0183/random-0",
       "schema/playground/0208/random-0"
     ],
-    "programs": []
+    "programs": [
+      "programs/llm/chat__chart-hbar-languages__qwen-4-35b-a3b/random-2",
+      "programs/llm/chat__chart-pie-browser__qwen-4-35b-a3b/random-4",
+      "programs/llm/chat__chart-pie-time__qwen-4-35b-a3b/random-3",
+      "programs/llm/chat__chart-radar-skills__qwen-4-35b-a3b/random-4",
+      "programs/llm/chat__chart-stacked-budget__qwen-4-35b-a3b/random-0",
+      "programs/llm/chat__code-regex-email__qwen-4-35b-a3b/random-4",
+      "programs/llm/chat__energy-usage__qwen-4-35b-a3b/random-4"
+    ]
   }
 }

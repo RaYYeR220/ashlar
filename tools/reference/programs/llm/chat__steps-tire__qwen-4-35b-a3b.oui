@@ -1,0 +1,28 @@
+root = Card([title, intro, steps, tips])
+
+title = TextContent("How to Change a Flat Tire Safely", "large-heavy")
+
+intro = TextCallout("warning", "Safety First", "Always park on a flat, level surface, engage the parking brake, and turn on hazard lights. Place wheel chocks behind the wheels if available.")
+
+steps = Steps([
+    step1,
+    step2,
+    step3,
+    step4,
+    step5,
+    step6
+])
+
+step1 = StepsItem("Prepare Your Vehicle", "Turn on hazard lights, engage the parking brake, and place wheel chocks behind the wheels that are NOT being changed. If you have a spare tire, gather all necessary tools from your trunk (jack, lug wrench, spare tire).")
+
+step2 = StepsItem("Loosen the Lug Nuts", "Before jacking up the car, use the lug wrench to loosen the lug nuts on the flat tire by turning them counterclockwise. Loosen them about 3/4 of a turn, but do NOT remove them yet. This is easier when the tire is still on the ground.")
+
+step3 = StepsItem("Jack Up the Vehicle", "Place the jack under the vehicle's frame near the flat tire, following your car's owner manual for the correct jack point. Raise the vehicle until the flat tire is about 6 inches off the ground. Never put any part of your body under the vehicle while it is supported only by the jack.")
+
+step4 = StepsItem("Remove the Flat Tire", "Fully remove the loosened lug nuts and set them aside where they won't roll away. Carefully pull the flat tire off the hub and set it flat behind the vehicle's tire for stability (in case the car shifts off the jack).")
+
+step5 = StepsItem("Mount the Spare Tire", "Lift the spare tire and align the bolt holes with the lug bolts. Push it gently onto the hub until it sits flush. Then, hand-tighten the lug nuts in a star pattern (opposite sides first) to ensure even seating. Do NOT fully tighten yet.")
+
+step6 = StepsItem("Lower the Vehicle and Tighten", "Lower the jack until the spare tire touches the ground but doesn't fully bear the car's weight. Then fully tighten the lug nuts in a star pattern with the wrench. Lower the jack completely and remove it. Once on the ground, do a final tightening of the lug nuts.")
+
+tips = TextCallout("info", "Important Reminders", "Check your spare tire pressure regularly — many people forget about it until they need it. After changing a tire, drive to a service station as soon as possible to have the lug nuts re-torqued to the proper specification. Spare tires (especially \"donut\" spares) are not meant for speeds over 50 mph or long distances.")

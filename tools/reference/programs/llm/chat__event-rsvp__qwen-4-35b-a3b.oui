@@ -1,0 +1,15 @@
+root = Card([header, form])
+header = CardHeader("Team Offsite RSVP", "March 14, 2025")
+form = Form("rsvp", buttons, [attendanceField, dietaryField, tshirtField])
+buttons = Buttons([submitBtn, skipBtn])
+submitBtn = Button("Submit RSVP", "primary")
+skipBtn = Button("Can't Decide Yet", "secondary")
+attendanceField = FormControl("Will you be attending?", attendanceInput)
+attendanceInput = RadioGroup("attendance", attendanceItems)
+attendanceItems = [RadioItem("Yes", "Count me in!", "yes"), RadioItem("No", "Unable to attend", "no")]
+dietaryField = FormControl("Dietary needs", dietaryInput, "Check all that apply")
+dietaryInput = CheckBoxGroup("dietary", dietaryItems)
+dietaryItems = [CheckBoxItem("None", "No special requirements", "none"), CheckBoxItem("Vegetarian", "Meat-free meals", "vegetarian"), CheckBoxItem("Vegan", "Plant-based meals", "vegan"), CheckBoxItem("Gluten-free", "No gluten", "gluten_free"), CheckBoxItem("Nut allergy", "Severe nut allergy", "nut_allergy")]
+tshirtField = FormControl("T-shirt size", tshirtInput, "For your offsite team shirt")
+tshirtInput = Select("tshirt_size", tshirtItems, "Choose a size")
+tshirtItems = [SelectItem("xs", "XS"), SelectItem("s", "S"), SelectItem("m", "M"), SelectItem("l", "L"), SelectItem("xl", "XL"), SelectItem("xxl", "XXL"), SelectItem("xxxl", "3XL")]

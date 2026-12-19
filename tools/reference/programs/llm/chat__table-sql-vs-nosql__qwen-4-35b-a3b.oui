@@ -1,0 +1,10 @@
+root = Card([title, tbl, followUps])
+title = TextContent("SQL vs NoSQL Databases", "large-heavy")
+tbl = Table([Col("Feature", features), Col("SQL (Relational)", sqlCol), Col("NoSQL (Non-Relational)", nosqlCol)])
+features = ["Data Structure", "Schema", "Scalability", "Query Language", "ACID Compliance", "Best For", "Examples", "Horizontal Scaling", "Data Relationships"]
+sqlCol = ["Tables (rows & columns)", "Fixed / Predefined", "Vertical (scale up)", "SQL (Structured Query Language)", "Full ACID", "Complex queries, transactions, ERP", "PostgreSQL, MySQL, Oracle", "Difficult", "Strong (joins, foreign keys)"]
+nosqlCol = ["Documents, Key-Value, Graph, Column-family", "Dynamic / Schema-less", "Horizontal (scale out)", "Varies (often API-based)", "Eventual consistency (BASE)", "Big data, real-time apps, prototyping", "MongoDB, Redis, Cassandra", "Easy (sharding)", "Weak or application-managed"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("When should I choose SQL over NoSQL?")
+fu2 = FollowUpItem("What is the CAP theorem?")
+fu3 = FollowUpItem("Show me a comparison of popular NoSQL databases")

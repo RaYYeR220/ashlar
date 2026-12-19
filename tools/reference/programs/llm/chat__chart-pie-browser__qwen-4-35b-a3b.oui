@@ -1,0 +1,8 @@
+root = Card([title, pieChart, source, followUps])
+title = TextContent("Browser Market Share", "large-heavy")
+pieChart = PieChart(["Chrome", "Safari", "Edge", "Firefox", "Samsung Internet", "Opera", "Other"], [65.12, 18.17, 5.34, 2.78, 2.62, 2.41, 3.56], "donut")
+source = TextContent("Data based on StatCounter Global Stats, 2025", "small")
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show browser market share trends over the past year")
+fu2 = FollowUpItem("Compare Chrome vs Safari features")
+fu3 = FollowUpItem("Show mobile browser market share separately")

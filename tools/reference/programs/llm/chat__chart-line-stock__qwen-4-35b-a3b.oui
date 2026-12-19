@@ -1,0 +1,12 @@
+root = Card([title, chart, table, followUps])
+title = CardHeader("S&P 500 Annual Returns (2015–2024)")
+chart = BarChart(labels, [series], "single", "Year", "Return (%)")
+labels = ["2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024"]
+series = Series("S&P 500 Return", [1.38, 11.96, 19.42, -4.38, 28.88, 16.26, 26.89, -18.11, 24.23, 23.31])
+table = Table([yearCol, returnCol])
+yearCol = Col("Year", labels)
+returnCol = Col("Return (%)", [1.38, 11.96, 19.42, -4.38, 28.88, 16.26, 26.89, -18.11, 24.23, 23.31])
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("What caused the 2022 market drop?")
+fu2 = FollowUpItem("Show me the S&P 500 cumulative growth since 2015")
+fu3 = FollowUpItem("Compare S&P 500 returns to other indices")

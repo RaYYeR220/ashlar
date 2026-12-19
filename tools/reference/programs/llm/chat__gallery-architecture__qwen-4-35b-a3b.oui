@@ -1,0 +1,8 @@
+root = Card([header, gallery])
+header = TextContent("Famous Modern Architecture Buildings", "large-heavy")
+gallery = ImageGallery([sydneyOperaHouse, seagramBuilding, guggenheimBilbao, salkInstitute, centrePompidou])
+sydneyOperaHouse = {src: "https://picsum.photos/seed/sydney-opera-house/800/500", alt: "Sydney Opera House", details: "Sydney Opera House - Jørn Utzon, Sydney, Australia (1973)"}
+seagramBuilding = {src: "https://picsum.photos/seed/seagram-building/800/500", alt: "SEGRAM Building", details: "SEGRAM Building - Ludwig Mies van der Rohe, New York, USA (1958)"}
+guggenheimBilbao = {src: "https://picsum.photos/seed/guggenheim-bilbao/800/500", alt: "Guggenheim Museum Bilbao", details: "Guggenheim Museum Bilbao - Frank Gehry, Bilbao, Spain (1997)"}
+salkInstitute = {src: "https://picsum.photos/seed/salk-institute/800/500", alt: "Salk Institute", details: "Salk Institute - Louis Kahn, La Jolla, USA (1965)"}
+centrePompidou = {src: "https://picsum.photos/seed/centre-pompidou/800/500", alt: "Centre Pompidou", details: "Centre Pompidou - Renzo Piano & Richard Rogers, Paris, France (1977)"}

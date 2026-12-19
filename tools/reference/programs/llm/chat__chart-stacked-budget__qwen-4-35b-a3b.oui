@@ -1,0 +1,7 @@
+root = Card([title, chart, breakdown])
+title = TextContent("Monthly Household Budget Breakdown", "large-heavy")
+chart = SingleStackedBarChart(["Housing", "Food", "Transportation", "Utilities", "Savings", "Other"], [1600, 800, 600, 300, 1000, 700])
+breakdown = Table([Col("Category", categories), Col("Amount ($)", amounts), Col("Percentage (%)", percentages)])
+categories = ["Housing", "Food", "Transportation", "Utilities", "Savings", "Other"]
+amounts = [1600, 800, 600, 300, 1000, 700]
+percentages = [32, 16, 12, 6, 20, 14]

@@ -1,0 +1,8 @@
+root = Card([title, chart, followUps])
+title = TextContent("Most Spoken Languages in the World", "large-heavy")
+chart = HorizontalBarChart(labels, [series], "grouped", "Total Speakers (millions)", "Languages")
+labels = ["English", "Mandarin Chinese", "Hindi", "Spanish", "French", "Arabic", "Bengali", "Russian", "Japanese", "Portuguese"]
+series = Series("Total Speakers", [1452, 1138, 602, 548, 274, 274, 261, 258, 125, 257])
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("Show me a breakdown of native vs. second-language speakers")
+fu2 = FollowUpItem("Compare the most spoken languages by country")

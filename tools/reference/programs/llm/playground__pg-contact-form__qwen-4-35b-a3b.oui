@@ -1,0 +1,13 @@
+root = Stack([title, subtitle, form])
+title = TextContent("Get in Touch", "large-heavy")
+subtitle = TextContent("Tell us about your project and we'll get back to you within 24 hours.", "default")
+form = Form("contact", formButtons, [nameField, emailField, companyField, budgetField, projectTypeField, messageField])
+nameField = FormControl("Full Name", Input("name", "Jane Smith", "text", { required: true, minLength: 2 }))
+emailField = FormControl("Email Address", Input("email", "jane@company.com", "email", { required: true, email: true }))
+companyField = FormControl("Company", Input("company", "Acme Inc.", "text"))
+budgetField = FormControl("Budget Range", Select("budget", budgetOptions, "Select a budget range...", { required: true }))
+projectTypeField = FormControl("Project Type", Select("projectType", projectTypeOptions, "What do you need?", { required: true }))
+messageField = FormControl("Project Details", TextArea("message", "Tell us about your project goals, timeline, and any specific requirements...", 5, { required: true, minLength: 20 }))
+budgetOptions = [SelectItem("under-10k", "Under $10,000"), SelectItem("10k-25k", "$10,000 – $25,000"), SelectItem("25k-50k", "$25,000 – $50,000"), SelectItem("50k-100k", "$50,000 – $100,000"), SelectItem("100k-plus", "$100,000+")]
+projectTypeOptions = [SelectItem("branding", "Brand Identity"), SelectItem("web-design", "Web Design"), SelectItem("mobile-app", "Mobile App Design"), SelectItem("product-design", "Product / UX Design"), SelectItem("packaging", "Packaging Design"), SelectItem("print", "Print & Collateral"), SelectItem("other", "Other")]
+formButtons = Buttons([Button("Send Inquiry", @ToAssistant("Submit contact form"), "primary"), Button("Reset", @ToAssistant("Reset form"), "secondary")])

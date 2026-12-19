@@ -1,0 +1,42 @@
+root = Card([header, recommendation, comparison, followUps])
+header = TextContent("Best Phone for Battery Life Under $900", "large-heavy")
+recommendation = Callout("success", "Recommended: Pixel 9 Pro", "The Pixel 9 Pro offers the best battery life among these flagships and is available for $999 MSRP — often found for under $900 through carrier deals, trade-ins, or refurbished units. It delivers ~9 hours of screen-on time, the longest of the three.")
+comparison = SectionBlock([batterySection, priceSection, alternatives], false)
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Where can I find the Pixel 9 Pro under $900?")
+fu2 = FollowUpItem("Show me budget-friendly alternatives under $900")
+fu3 = FollowUpItem("How does Pixel 9 Pro battery compare to mid-range phones?")
+
+// Battery Section
+batterySection = SectionItem("battery", "🔋 Battery Life Ranking", [batChart, batDetail])
+batChart = BarChart(["iPhone 16 Pro", "Pixel 9 Pro", "Galaxy S25 Ultra"], [batSeries], "grouped", "Phone", "Screen-On Time (hours)")
+batSeries = Series("Screen-On Time", [7, 9, 8])
+batDetail = TextContent("**Pixel 9 Pro** leads with ~9 hours thanks to its efficient Tensor G4 chip and aggressive software optimization. Its 4700mAh battery punches well above its weight class. The Galaxy S25 Ultra follows at ~8 hours with its larger 5000mAh cell, while the iPhone 16 Pro trails at ~7 hours despite iOS efficiency — its smaller 3274mAh battery is the limiting factor.")
+
+// Price Section
+priceSection = SectionItem("price", "💰 Price & Availability", [priceTable, priceNote])
+priceTable = Table([
+    Col("Phone", phones),
+    Col("MSRP", msrp),
+    Col("Likely Street Price", street),
+    Col("Under $900?", under900)
+])
+phones = ["Pixel 9 Pro", "iPhone 16 Pro", "Galaxy S25 Ultra"]
+msrp = ["$999", "$999", "$1,299"]
+street = ["$750–$850", "$850–$950", "$1,050–$1,200"]
+under900 = ["✅ Likely", "⚠️ Possible", "❌ Unlikely"]
+priceNote = TextContent("The Pixel 9 Pro frequently drops below $900 within 3–4 months of launch via carrier promotions, Google Store deals, or certified refurbished. The iPhone 16 Pro may hit this price through carrier trade-in deals. The Galaxy S25 Ultra is unlikely to drop below $900 soon given its premium positioning.")
+
+// Alternatives
+alternatives = SectionItem("alts", "🔄 Alternatives Under $900", [altText, altList])
+altText = TextContent("If you want guaranteed sub-$900 pricing with excellent battery life, consider these strong contenders:")
+altList = ListBlock([alt1, alt2, alt3])
+alt1 = ListItem("Google Pixel 9 (non-Pro)", "$799 — 4600mAh battery, ~8.5 hrs screen-on, excellent camera", "", "Tell me more about Pixel 9")
+alt2 = ListItem("OnePlus 13", "$799 — 6000mAh battery, ~10 hrs screen-on, 100W charging", "", "Tell me more about OnePlus 13")
+alt3 = ListItem("Samsung Galaxy S24 FE", "$699 — 4700mAh battery, ~8 hrs screen-on, flagship features", "", "Tell me more about Galaxy S24 FE")
+
+// Referenced components
+batDetail2 = TextContent("")
+alt1 = ListItem("Google Pixel 9 (non-Pro)", "$799 — 4600mAh battery, ~8.5 hrs screen-on, excellent camera")
+alt2 = ListItem("OnePlus 13", "$799 — 6000mAh battery, ~10 hrs screen-on, 100W charging")
+alt3 = ListItem("Samsung Galaxy S24 FE", "$699 — 4700mAh battery, ~8 hrs screen-on, flagship features")

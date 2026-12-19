@@ -1,0 +1,83 @@
+```tsx
+import { useState, useEffect, useCallback } from "react";
+
+interface FetchState<T> {
+  data: T | null;
+  loading: boolean;
+  error: string | null;
+}
+
+function useFetch<T>(url: string): FetchState<T> & { refetch: () => void } {
+  const [state, setState] = useState<FetchState<T>>({
+    data: null,
+    loading: true,
+    error: null,
+  });
+
+  const [fetchTrigger, setFetchTrigger] = useState(0);
+
+  const refetch = useCallback(() => {
+    setFetchTrigger((prev) => prev + 1);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchData = async () => {
+      setState({ data: null, loading: true, error: null });
+
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const json = (await response.json()) as T;
+        setState({ data: json, loading: false, error: null });
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return; // Component unmounted or re-fetched; ignore
+        }
+
+        setState({
+          data: null,
+          loading: false,
+          error: err instanceof Error ? err.message : "An unknown error occurred",
+        });
+      }
+    };
+
+    fetchData();
+
+    return () => controller.abort();
+  }, [url, fetchTrigger]);
+
+  return { ...state, refetch };
+}
+```
+
+## Usage
+
+```tsx
+function UserProfile({ userId }: { userId: string }) {
+  const { data, loading, error, refetch } = useFetch<User>(
+    `https://api.example.com/users/${userId}`
+  );
+
+  if (loading) return <Spinner />;
+  if (error) return <Error message={error} onRetry={refetch} />;
+
+  return <ProfileCard user={data} />;
+}
+```
+
+## Key design decisions
+
+| Feature | Why |
+|---|---|
+| **`AbortController`** | Cancels in-flight requests on unmount or URL change, preventing memory leaks and race conditions. |
+| **`fetchTrigger` counter** | Gives callers a simple `refetch()` function without needing external libraries like React Query. |
+| **Generic `<T>`** | Type-safe — the caller provides the expected response shape. |
+| **Single state object** | Avoids inconsistent intermediate states (e.g. `loading: true` while `data` is still stale). |
+| **`AbortError` guard** | Silently swallows the abort error that fires when the effect cleans up, so it doesn't surface as a user-facing error. |

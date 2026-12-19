@@ -1,0 +1,12 @@
+root = Stack([title, form])
+title = TextContent("Hotel Booking", "large-heavy")
+form = Form("booking", btns, [checkinField, checkoutField, guestsField, roomField, breakfastField])
+checkinField = FormControl("Check-in Date", DatePicker("checkin", "single", { required: true }))
+checkoutField = FormControl("Check-out Date", DatePicker("checkout", "single", { required: true }))
+guestsField = FormControl("Number of Guests", Select("guests", guestOpts, "Select guests", { required: true }))
+roomField = FormControl("Room Type", Select("roomType", roomOpts, "Select room type", { required: true }))
+breakfastField = FormControl("Breakfast Option", RadioGroup("breakfast", breakfastOpts, "no"))
+guestOpts = [SelectItem("1", "1 Guest"), SelectItem("2", "2 Guests"), SelectItem("3", "3 Guests"), SelectItem("4", "4 Guests")]
+roomOpts = [SelectItem("standard", "Standard Room"), SelectItem("deluxe", "Deluxe Room"), SelectItem("suite", "Suite"), SelectItem("penthouse", "Penthouse")]
+breakfastOpts = [RadioItem("No Breakfast", "Room only", "no"), RadioItem("Continental Breakfast", "Light breakfast with pastries and coffee", "continental"), RadioItem("Full Breakfast", "Buffet breakfast included", "full")]
+btns = Buttons([Button("Book Now", @ToAssistant("Book a hotel room"), "primary"), Button("Reset", @ToAssistant("Reset form"), "secondary")])

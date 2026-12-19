@@ -1,0 +1,45 @@
+root = Card([header, chartSection, detailTabs, followUps])
+
+header = CardHeader("Tesla Model 3 vs Hyundai Ioniq 6 vs Polestar 2", "Comparing range, charging speed, price and comfort")
+
+chartSection = Tabs([tabRange, tabCharging, tabPrice, tabComfort])
+
+tabRange = TabItem("range", "Range", [rangeChart, rangeNote])
+rangeChart = HorizontalBarChart(["Tesla Model 3 Long Range", "Hyundai Ioniq 6 Long Range", "Polestar 2 Long Range"], [rangeSeries], "grouped", "Vehicle", "EPA Range (miles)")
+rangeSeries = Series("EPA Range (miles)", [358, 361, 270])
+rangeNote = TextContent("**Hyundai Ioniq 6 leads in range** with 361 miles EPA combined, narrowly beating the Tesla Model 3 Long Range at 358 miles. The Polestar 2 trails at 270 miles — its heavier platform and less aerodynamic shape cost it efficiency.")
+
+tabCharging = TabItem("charging", "Charging", [chargingChart, chargingNote])
+chargingChart = HorizontalBarChart(["Tesla Model 3 Long Range", "Hyundai Ioniq 6 Long Range", "Polestar 2 Long Range"], [chargeSeries], "grouped", "Vehicle", "Peak Charge Speed (kW)")
+chargeSeries = Series("Peak DC Fast Charge (kW)", [250, 233, 205])
+chargingNote = TextContent("**Tesla Model 3 offers the fastest peak charging at 250 kW**, but the real-world experience matters too. The Ioniq 6's 800V architecture lets it charge 10–80% in just 18 minutes — the fastest of the three. The Polestar 2 charges at 205 kW peak and takes about 35 minutes for 10–80%.")
+
+tabPrice = TabItem("price", "Price", [priceTable, priceNote])
+priceTable = Table([priceColModel, priceColMSRP, priceColEff, priceColBattery])
+priceColModel = Col("Model", models)
+priceColMSRP = Col("Starting MSRP ($)", prices)
+priceColEff = Col("Efficiency (mi/kWh)", efficiency)
+priceColBattery = Col("Battery (kWh)", batteries)
+models = ["Tesla Model 3 Long Range AWD", "Hyundai Ioniq 6 Long Range RWD", "Polestar 2 Long Range Dual Motor"]
+prices = [46990, 45895, 56300]
+efficiency = [3.9, 4.2, 3.1]
+batteries = [75, 77, 82]
+priceNote = TextContent("The **Hyundai Ioniq 6 is the best value** — lowest price, highest efficiency, and near-top range. The Polestar 2 costs significantly more despite having the shortest range, though it includes premium materials and a Bowers & Wilkins sound system as standard.")
+
+tabComfort = TabItem("comfort", "Comfort", [comfortTable, comfortNote])
+comfortTable = Table([comfortColFeature, comfortColTesla, comfortColHyundai, comfortColPolestar])
+comfortColFeature = Col("Feature", features)
+comfortColTesla = Col("Tesla Model 3", teslaComfort)
+comfortColHyundai = Col("Hyundai Ioniq 6", hyundaiComfort)
+comfortColPolestar = Col("Polestar 2", polestarComfort)
+features = ["Seating Material", "Ride Quality", "Cabin Noise", "Rear Legroom", "Cargo (trunk + frunk)", "Infotainment", "Driver Assist"]
+teslaComfort = ["Synthetic leather", "Firm / sporty", "Excellent", "Good", "15 + 3 cu ft", "Minimalist — 15\" screen", "Standard (no LiDAR)"]
+hyundaiComfort = ["Softex / synthetic leather", "Comfort-oriented", "Excellent", "Excellent", "13.3 cu ft", "12\" touchscreen + HUD", "Highway Driving Assist 2"]
+polestarComfort = ["Recycled fabric / leather opt.", "Comfort-tuned GT", "Very good", "Adequate", "12.8 cu ft", "Google built-in + 11\" screen", "Pilot Assist + optional Plus pack"]
+comfortNote = TextContent("**Hyundai Ioniq 6 wins on rear-seat comfort** with best-in-class legroom and a quiet cabin. The **Tesla Model 3 excels in cargo flexibility** with both trunk and frunk. The **Polestar 2 offers the most premium interior materials** but sacrifices rear space and range efficiency for its sporty character.")
+
+followUps = FollowUpBlock([fu1, fu2, fu3, fu4])
+fu1 = FollowUpItem("Compare their safety ratings in detail")
+fu2 = FollowUpItem("Show me the total cost of ownership over 5 years")
+fu3 = FollowUpItem("Which one is best for road trips?")
+fu4 = FollowUpItem("Add BMW i4 to this comparison")

@@ -1,0 +1,14 @@
+root = Card([header, questSteps, sideQuestsHeader, sideQuests, followUps])
+header = CardHeader("The Drowned Bell", "Main Quest")
+questSteps = Steps([s1, s2, s3, s4])
+s1 = StepsItem("Descend the Sunken Chapel", "Find the entrance beneath the flooded nave and light the three braziers.")
+s2 = StepsItem("Recover the Bell Clapper", "Defeat the drowned sentinel guarding the clapper in the belfry depths.")
+s3 = StepsItem("Ring the Bell", "Return to the tower summit and strike the bell to calm the rising tide.")
+s4 = StepsItem("Report to Abbess Marrow", "Deliver news of the bell's restoration at the monastery gates.")
+sideQuestsHeader = TextContent("Side Quests", "large-heavy")
+sideQuests = Table([Col("Quest", questNames), Col("Reward", rewards)])
+questNames = ["The Lost Lantern Keeper", "Eels of the Undercroft"]
+rewards = ["Lantern of Tidewatch (rare trinket) + 250 gold", "Eelskin Cloak (armor) + 120 gold"]
+followUps = FollowUpBlock([fu1, fu2])
+fu1 = FollowUpItem("Show details for The Lost Lantern Keeper")
+fu2 = FollowUpItem("Show my progress on The Drowned Bell")

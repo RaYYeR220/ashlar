@@ -1,0 +1,27 @@
+root = Card([title, loreSection, weaknessesSection, dropsSection, radarSection, followUps])
+
+title = TextContent("Marsh Wyrm", "large-heavy")
+
+loreSection = SectionBlock([loreItem], false)
+loreItem = SectionItem("lore", "Lore", [loreText])
+loreText = TextContent("The Marsh Wyrm is a massive amphibious serpent said to dwell in the deepest bogs of the Verdant Mire. Its scales, mottled green and brown, render it nearly invisible among the reeds. Local folklore claims that when a wyrm surfaces to bask, the bog water rises in omen of flood. Alchemists prize its bile glands, while adventurers dread its ambush tactics — striking from beneath the muck before the unwary can react.")
+
+weaknessesSection = SectionBlock([weakItem], false)
+weakItem = SectionItem("weaknesses", "Weaknesses", [weakText])
+weakText = TextContent("Despite its thick hide, the Marsh Wyrm is vulnerable to **fire** and **lightning** damage, which cauterise its regenerative slime coating. Prolonged exposure to high-pitched sonic frequencies disorients its inner ear, breaking its ambush stealth. However, it is completely immune to poison and highly resistant to cold — ice magic merely slows it without causing harm. Strike quickly and burn the bog dry to deny it cover.")
+
+dropsSection = SectionBlock([dropsItem], false)
+dropsItem = SectionItem("drops", "Drops", [dropsTable])
+dropsTable = Table([Col("Item", dropNames), Col("Rarity", dropRarity), Col("Value (gp)", dropValues)])
+dropNames = ["Wyrm Bile Gland", "Mottled Scale", "Ambush Fang", "Bog Pearl", "Wyrm Eye"]
+dropRarity = ["Uncommon", "Common", "Rare", "Legendary", "Uncommon"]
+dropValues = [45, 12, 180, 950, 60]
+
+radarLabels = ["HP", "Attack", "Defense", "Speed", "Magic", "Stealth"]
+radarSeries = Series("Marsh Wyrm", [78, 85, 70, 45, 60, 92])
+radarSection = RadarChart(radarLabels, [radarSeries])
+
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show me strategies to fight the Marsh Wyrm")
+fu2 = FollowUpItem("What other creatures live in the Verdant Mire?")
+fu3 = FollowUpItem("Compare the Marsh Wyrm to the Ash Wyvern")

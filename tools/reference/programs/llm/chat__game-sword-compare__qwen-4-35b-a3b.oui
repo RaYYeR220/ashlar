@@ -1,0 +1,17 @@
+root = Card([title, separator, tbl, chart, followUps])
+title = TextContent("⚔️ Sword Stats Comparison", "large-heavy")
+separator = Separator("horizontal")
+tbl = Table([Col("Sword", names), Col("Damage", dmg), Col("Speed", spd), Col("Durability", dur), Col("Weight (kg)", wt)])
+names = ["Ember Blade", "Frostbite", "Gloomfang"]
+dmg = [78, 65, 92]
+spd = [85, 70, 45]
+dur = [60, 90, 75]
+wt = [3.2, 4.5, 5.8]
+chart = HorizontalBarChart(names, [sDmg, sSpd, sDur], "grouped", "Sword", "Stat Value")
+sDmg = Series("Damage", [78, 65, 92])
+sSpd = Series("Speed", [85, 70, 45])
+sDur = Series("Durability", [60, 90, 75])
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Which sword is best for a fast build?")
+fu2 = FollowUpItem("Show me a radar chart comparison")
+fu3 = FollowUpItem("Add more swords to compare")

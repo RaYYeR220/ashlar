@@ -1,0 +1,8 @@
+root = Card([header, tbl])
+header = CardHeader("Character Inventory")
+tbl = Table([Col("Item", items), Col("Type", types), Col("Rarity", rarities), Col("Weight", weights), Col("Value", values)])
+items = ["Iron Sword", "Leather Armor", "Health Potion", "Gold Ring", "Magic Scroll", "Shield"]
+types = ["Weapon", "Armor", "Consumable", "Jewelry", "Scroll", "Armor"]
+rarities = ["Common", "Uncommon", "Common", "Rare", "Epic", "Uncommon"]
+weights = [3.5, 8.0, 0.5, 0.1, 0.2, 5.0]
+values = [25, 40, 10, 150, 200, 35]

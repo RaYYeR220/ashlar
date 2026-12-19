@@ -1,0 +1,29 @@
+root = Card([header, form])
+header = CardHeader("Junior Frontend Developer Application", "Please fill in your details below")
+submitBtn = Button("Submit Application", variant: "primary")
+resetBtn = Button("Reset", variant: "secondary")
+buttons = Buttons([submitBtn, resetBtn], "row")
+form = Form("jobApplication", buttons, [nameField, emailField, phoneField, portfolioField, experienceField, skillsField, coverLetterField])
+
+nameField = FormControl("Full Name", nameInput, "Enter your full legal name")
+nameInput = Input("fullName", "John Doe", "text", {required: true, minLength: 2, maxLength: 100})
+
+emailField = FormControl("Email Address", emailInput, "We'll use this to contact you")
+emailInput = Input("email", "john@example.com", "email", {required: true, email: true})
+
+phoneField = FormControl("Phone Number", phoneInput, "Optional")
+phoneInput = Input("phone", "+1 (555) 123-4567", "text", {})
+
+portfolioField = FormControl("Portfolio / GitHub URL", portfolioInput, "Link to your work")
+portfolioInput = Input("portfolio", "https://github.com/johndoe", "url", {url: true})
+
+experienceField = FormControl("Years of Experience", experienceSelect, "Select your experience level")
+experienceSelect = Select("experience", experienceOptions, "Choose one", {required: true})
+experienceOptions = [SelectItem("0-1", "0-1 years"), SelectItem("1-2", "1-2 years"), SelectItem("2-3", "2-3 years"), SelectItem("3+", "3+ years")]
+
+skillsField = FormControl("Technical Skills", skillsCheckbox, "Select all that apply")
+skillsCheckbox = CheckBoxGroup("skills", skillItems, {required: true})
+skillItems = [CheckBoxItem("HTML/CSS", "Markup and styling", "htmlcss"), CheckBoxItem("JavaScript", "Core JS", "javascript"), CheckBoxItem("React", "React library", "react"), CheckBoxItem("Vue", "Vue framework", "vue"), CheckBoxItem("TypeScript", "Typed JavaScript", "typescript"), CheckBoxItem("CSS Frameworks", "Tailwind, Bootstrap, etc.", "cssframeworks")]
+
+coverLetterField = FormControl("Why are you a good fit?", coverLetterArea, "Tell us about yourself (optional)")
+coverLetterArea = TextArea("coverLetter", "I am passionate about...", 6, {})

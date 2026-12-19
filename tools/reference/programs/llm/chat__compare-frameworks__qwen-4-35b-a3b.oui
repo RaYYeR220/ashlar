@@ -1,0 +1,11 @@
+root = Card([title, tbl, followUps])
+title = TextContent("Frontend Framework Comparison", "large-heavy")
+tbl = Table([Col("Framework", frameworks), Col("Bundle Size (min+gzip)", sizes), Col("Learning Curve", curves), Col("Ecosystem", ecosystems)])
+frameworks = ["React", "Vue", "Svelte", "Solid"]
+sizes = ["~44 KB", "~33 KB", "~2 KB", "~7 KB"]
+curves = ["Moderate", "Easy", "Easy", "Moderate-Hard"]
+ecosystems = ["Largest", "Large", "Growing", "Smaller"]
+followUps = FollowUpBlock([fu1, fu2, fu3])
+fu1 = FollowUpItem("Show a performance benchmark comparison")
+fu2 = FollowUpItem("Which framework should I learn in 2024?")
+fu3 = FollowUpItem("Compare rendering mechanisms in detail")

@@ -1,0 +1,8 @@
+root = Stack([title, form])
+title = TextContent("Healing Potion Crafting Station", "large-heavy")
+form = Form("brew", btns, [herbField, potencyField, batchField])
+herbField = FormControl("Herbs", CheckBoxGroup("herbs", herbItems, { required: true }), "Choose at least one herb")
+herbItems = [CheckBoxItem("Moonpetal", "Calms and soothes wounds", "moonpetal", false), CheckBoxItem("Emberroot", "Strong restorative, slightly bitter", "emberroot", false), CheckBoxItem("Silverleaf", "Gentle, fast-acting base", "silverleaf", false), CheckBoxItem("Thornmoss", "Adds resilience, hard to gather", "thornmoss", false)]
+potencyField = FormControl("Potency", Slider("potency", "continuous", 1, 10, 1, [5], "Potency level"), "Higher potency means stronger healing and longer brewing time")
+batchField = FormControl("Batch size", Input("batch", "Number of vials", "number", { required: true, min: 1, max: 50 }), "Between 1 and 50 vials")
+btns = Buttons([Button("Brew", @ToAssistant("Brew a healing potion with the selected herbs, potency and batch size"), "primary"), Button("Reset", @Reset(), "secondary")])

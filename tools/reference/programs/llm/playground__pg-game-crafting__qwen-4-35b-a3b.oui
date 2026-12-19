@@ -1,0 +1,25 @@
+root = Stack([title, desc, form])
+title = TextContent("🧪 Healing Potion — Crafting Station", "large-heavy")
+desc = TextContent("Select herbs, set potency, and choose your batch size below. Gather your ingredients carefully!", "small")
+form = Form("potion", btns, [herbsField, potencyField, batchField])
+herbsField = FormControl("Herbs", herbsInput, "Choose at least 2 herbs for a stable brew")
+potencyField = FormControl("Potency", potencySlider, "Higher potency requires rarer ingredients")
+batchField = FormControl("Batch Size", batchSelect, "How many potions to brew")
+herbsInput = CheckBoxGroup("herbs", herbItems, { required: true })
+potencySlider = Slider("potency", "continuous", 1, 10, 1, 5, "Potency Level")
+batchSelect = Select("batch", batchOpts, "Select batch size", { required: true })
+herbItems = [
+  CheckBoxItem("🌿 Healing Herb", "Restorative properties, restores 20 HP", "healing_herb", true),
+  CheckBoxItem("🍀 Lucky Clover", "Boosts regeneration over time", "lucky_clover", false),
+  CheckBoxItem("🌺 Sunbloom Petal", "Adds warmth and soothes wounds", "sunbloom", false),
+  CheckBoxItem("🌙 Moonshade Leaf", "Enhances potency at night", "moonshade", false),
+  CheckBoxItem("🌻 Golden Root", "Base ingredient, stabilizes mixture", "golden_root", true),
+  CheckBoxItem("🫐 Silverberry", "Purifies the brew, removes side effects", "silverberry", false)
+]
+batchOpts = [
+  SelectItem("1", "1 Potion (Solo Brew)"),
+  SelectItem("3", "3 Potions (Apprentice Batch)"),
+  SelectItem("5", "5 Potions (Journeyman Batch)"),
+  SelectItem("10", "10 Potions (Master's Reserve)")
+]
+btns = Buttons([Button("🧪 Brew Potion", @ToAssistant("Brew a healing potion"), "primary"), Button("🔄 Reset Station", @ToAssistant("Reset crafting station"), "secondary")])
