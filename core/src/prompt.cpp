@@ -473,7 +473,7 @@ std::string importantRules(const std::string& rootName, const Flags& flags) {
         "- Choose components that best represent the content (tables for comparisons, charts for trends, forms for input, etc.)\n"
         "\n"
         "## Final Verification\n"
-        "Before finishing, walk your output and verifyLines:\n";
+        "Before finishing, walk your output and verify:\n";
     appendJoined(out, verifyLines, "\n");
     return out;
 }
