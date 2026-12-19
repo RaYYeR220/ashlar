@@ -622,7 +622,7 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeReceiptRow(const FAshlarMonidReceipt& 
 			.VAlign(VAlign_Center)
 			.Padding(0.f, 0.f, AshlarTokens::SpaceS, 0.f)
 			[
-				Ashlar::Text(bReplay ? LOCTEXT("MonidReplay", "monid \u00B7 replay") : LOCTEXT("Monid", "monid"), EAshlarText::LabelXsHeavy, &FAshlarPalette::TextAccentPrimary)
+				Ashlar::Text(bReplay ? LOCTEXT("MonidReplay", "monid \u00B7 replay") : LOCTEXT("Monid", "monid"), EAshlarText::LabelXsHeavy, &FAshlarPalette::TextNeutralPrimary)
 			]
 			+ SHorizontalBox::Slot()
 			.FillWidth(1.f)
