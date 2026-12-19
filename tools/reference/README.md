@@ -13,11 +13,11 @@ made deterministic. The self-check proves the port: every Level 1 conformance fi
 ```sh
 npm install
 npm run selfcheck        # 59/59 fixture cases, batch + streamed, must pass first
-npm run corpus           # out/large/*.jsonl, out/sample.jsonl, out/manifest.json (~11 min, ~2.5 GB)
+npm run corpus           # out/large/*.jsonl, out/sample.jsonl, out/manifest.json (~9 min, ~2.8 GB)
 npm run summarize -- prog.oui --library=chat --chunking=chars --pretty
 npm run verify           # every record well-formed and canonical; 1 in 50 re-streamed and compared
 npm run harvest -- <path-to-openui-checkout>   # refresh data/harvested.json
-npm run prompts          # out/prompts.jsonl: system prompts, cloud config blocks, authored specs (~1 s, 3.7 MB)
+npm run prompts          # out/prompts.jsonl: system prompts, cloud config blocks, authored specs (~1 s, 6.7 MB)
 ```
 
 Node 20+ (generated with Node 24.13, ICU 77.1).
@@ -132,7 +132,7 @@ Generation is deterministic: the same inputs give byte-identical files.
 | Source | What | Chunkings |
 | --- | --- | --- |
 | `fixtures` | Every Level 1 fixture program (`input.oui`, `chunks.json`, and the merged program of editing cases), fixture library | `chars`, 20 random, plus `fixture` |
-| `harvest` | 767 programs harvested from thesysdev/openui (docs, examples, tests in every language, benchmarks, prompts), each on the chat or playground library, whichever knows more of its components | `chars` (up to 6,000 characters), 5 random |
+| `harvest` | 791 programs harvested from thesysdev/openui (docs, examples, tests in every language, benchmarks, prompts), each on the chat or playground library, whichever knows more of its components | `chars` (up to 6,000 characters), 5 random |
 | `mutations` | 2 mutants of every harvested program whose components are at least half known, and 12 of every fixture program: 1–3 stacked edits from 24 kinds (below) | `chars` (up to 4,000), 1 random |
 | `schema` | 220 programs per standard library, generated from its JSON Schema: every component, positional arguments in key order, children inline or as statements, bindings, actions, state, Query/Mutation, `@Each`/`@Sort`, ternaries, a few wrong enums/types/arities | `chars` (up to 4,000), 1 random |
 | `programs` | Every `*.oui` in [`programs/`](programs/README.md): 144 real model answers in `programs/llm/` with their recorded deltas, plus 2 mutants each | `chars` (up to 8,000), 5 random, `recorded` |
@@ -157,13 +157,14 @@ plucks, `@Run`, `$name = Query`, query cycles, inline `Query`), `builtins` (`@Ea
 | Source | Programs | Records | States | Size | `batch` records |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | fixtures | 63 | 1,327 | 17,285 | 5.0 MB | 0 |
-| harvest | 767 | 4,596 | 357,986 | 265.3 MB | 18 |
-| mutations | 1,892 | 3,770 | 907,924 | 575.6 MB | 22 |
-| programs | 432 | 1,562 | 918,688 | 1388.7 MB | 2 |
-| schema | 440 | 880 | 340,832 | 235.6 MB | 0 |
-| **total** | 3,594 | 12,135 | **2,542,715** | 2.47 GB | 42 |
+| harvest | 791 | 4,740 | 359,609 | 289.0 MB | 18 |
+| mutations | 2,084 | 4,148 | 1,040,249 | 714.1 MB | 22 |
+| programs | 432 | 1,562 | 918,688 | 1389.5 MB | 2 |
+| schema | 440 | 877 | 443,962 | 373.8 MB | 0 |
+| **total** | 3,810 | 12,654 | **2,779,793** | 2.77 GB | 42 |
 
-Sample: 180 records, 1.40 MB. "Programs" counts distinct program texts (each mutant is one). No summary in the corpus is an exception.
+Libraries: the standard LibrarySpecs from `@openuidev/react-ui` 0.20.7 (84 chat, 82 playground
+components; [`spec/README.md`](../../spec/README.md)). Sample: 187 records, 1.49 MB. "Programs" counts distinct program texts (each mutant is one). No summary in the corpus is an exception.
 
 ## Prompt corpus
 
@@ -193,6 +194,13 @@ prints, integer-like property keys, no description, no output schema) and mixed,
 custom and empty `preamble`, `examples`, `toolExamples`, `additionalRules`, non-ASCII text, and
 combinations (`toolCalls` without `bindings` and the reverse, everything on, everything off). A
 LibrarySpec that carries its own `tools` (as the Swift and Kotlin fixtures pass it) is covered too.
+The two standard libraries also get their official prompt options
+([`spec/libraries/prompt-options.json`](../../spec/libraries/prompt-options.json):
+`openuiChatPromptOptions`, `openuiPromptOptions`), the way the chat templates call
+`generateSystemPrompt({ library, promptOptions })`: alone, examples or rules only, with tools,
+edit mode, a preamble, `@openuidev/assistant-ui`'s instructions, the other library's options, and
+as cloud blocks. Current: 393 records (286 prompts, 85 cloud blocks incl. 24 rejections, 5 specs,
+17 rejected definitions).
 Generation from a spec JSON needs nothing beyond lang-core: `generateSystemPrompt` takes the
 LibrarySpec object as `library`, exactly as the CLI's `--spec` output and the Gateway use it.
 

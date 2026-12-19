@@ -69,7 +69,7 @@
   {
    "id": "docs/app/(home)/_saved/lang-showcase-live/examples/f1.tsx.txt#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "docs/app/(home)/_saved/lang-showcase-live/examples/f1.tsx.txt"
    ],
@@ -78,7 +78,7 @@
   {
    "id": "docs/app/(home)/_saved/lang-showcase-live/examples/f1.tsx.txt#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "docs/app/(home)/_saved/lang-showcase-live/examples/f1.tsx.txt"
    ],
@@ -96,7 +96,7 @@
   {
    "id": "docs/app/(home)/_saved/lang-showcase-live/examples/tokyo.tsx.txt#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "docs/app/(home)/_saved/lang-showcase-live/examples/tokyo.tsx.txt"
    ],
@@ -105,7 +105,7 @@
   {
    "id": "docs/app/(home)/_saved/lang-showcase-live/examples/tokyo.tsx.txt#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "docs/app/(home)/_saved/lang-showcase-live/examples/tokyo.tsx.txt"
    ],
@@ -114,7 +114,7 @@
   {
    "id": "docs/app/(home)/_saved/lang-showcase-live/examples/tokyo.tsx.txt#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.143,
+   "coverage": 0.286,
    "sources": [
     "docs/app/(home)/_saved/lang-showcase-live/examples/tokyo.tsx.txt"
    ],
@@ -145,11 +145,20 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\ncta = Button(\n"
+   "text": ")\nchips = Chips([\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#3",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "docs/app/(home)/appless/demo-programs.ts"
+   ],
+   "text": ")\ncta = Button(\n"
+  },
+  {
+   "id": "docs/app/(home)/appless/demo-programs.ts#4",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -157,8 +166,8 @@
    "text": ")\ndelivery = ListBlock([home, time, note],\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#4",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "id": "docs/app/(home)/appless/demo-programs.ts#5",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -166,22 +175,13 @@
    "text": ")\nhome = ListItem(\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#5",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "id": "docs/app/(home)/appless/demo-programs.ts#6",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
    "text": ")\nitems = ListBlock([pizza],\n"
-  },
-  {
-   "id": "docs/app/(home)/appless/demo-programs.ts#6",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 1,
-   "sources": [
-    "docs/app/(home)/appless/demo-programs.ts"
-   ],
-   "text": ")\nmenu = ListBlock([extra, garlic],\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#7",
@@ -190,11 +190,20 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\nmore = Button(\n"
+   "text": ")\nmenu = ListBlock([extra, garlic],\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#8",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "docs/app/(home)/appless/demo-programs.ts"
+   ],
+   "text": ")\nmore = Button(\n"
+  },
+  {
+   "id": "docs/app/(home)/appless/demo-programs.ts#9",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -202,8 +211,8 @@
    "text": ")\nnearby = ListBlock([sakura, luigi, thai2])\nsakura = ListItem(\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#9",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "id": "docs/app/(home)/appless/demo-programs.ts#10",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -211,8 +220,8 @@
    "text": ")\nnote = ListItem(\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#10",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "id": "docs/app/(home)/appless/demo-programs.ts#11",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -220,22 +229,13 @@
    "text": ")\npay = ListItem(\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#11",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "id": "docs/app/(home)/appless/demo-programs.ts#12",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
    "text": ")\npayment = ListBlock([visa, pay],\n"
-  },
-  {
-   "id": "docs/app/(home)/appless/demo-programs.ts#12",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 1,
-   "sources": [
-    "docs/app/(home)/appless/demo-programs.ts"
-   ],
-   "text": ")\nroot = Card([header, chips, categories, title, nearby, cta])\nheader = CardHeader(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#13",
@@ -244,7 +244,7 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\nroot = Card([header, items, summary, actions])\nheader = CardHeader(\n"
+   "text": ")\nroot = Card([header, chips, categories, title, nearby, cta])\nheader = CardHeader(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#14",
@@ -253,7 +253,7 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\nroot = Card([header, map, delivery, payment, summary, place])\nheader = CardHeader(\n"
+   "text": ")\nroot = Card([header, items, summary, actions])\nheader = CardHeader(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#15",
@@ -262,7 +262,7 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\nroot = Card([hero, details, menu, cta])\nhero = ImageBlock(\n"
+   "text": ")\nroot = Card([header, map, delivery, payment, summary, place])\nheader = CardHeader(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#16",
@@ -271,7 +271,7 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\ntime = ListItem(\n"
+   "text": ")\nroot = Card([hero, details, menu, cta])\nhero = ImageBlock(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#17",
@@ -280,16 +280,16 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\ntitle = TextContent(\n"
+   "text": ")\ntime = ListItem(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#18",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")\nvisa = ListItem(\n"
+   "text": ")\ntitle = TextContent(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#19",
@@ -298,11 +298,20 @@
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
-   "text": ")]))\ncta = Button(\n"
+   "text": ")\nvisa = ListItem(\n"
   },
   {
    "id": "docs/app/(home)/appless/demo-programs.ts#20",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "docs/app/(home)/appless/demo-programs.ts"
+   ],
+   "text": ")]))\ncta = Button(\n"
+  },
+  {
+   "id": "docs/app/(home)/appless/demo-programs.ts#21",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -310,8 +319,8 @@
    "text": ")]))\nluigi = ListItem(\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#21",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "id": "docs/app/(home)/appless/demo-programs.ts#22",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -319,16 +328,16 @@
    "text": ")]))\nthai2 = ListItem(\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#22",
+   "id": "docs/app/(home)/appless/demo-programs.ts#23",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.667,
+   "coverage": 0.778,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
    ],
    "text": "@AppIcon(\"🍕\", \"#ff6b22\")\nroot = Card([header, chips, categories, title, nearby, cta])\nheader = CardHeader(\"Dinner Delivery\")\nchips = Chips([\"All\", \"Top Rated\", \"Fastest\", \"Under $25\"])\ncategories = ListBlock([sushi, italian, thai], \"CATEGORIES\")\nsushi = FoodCategory(\"Sushi\", \"/appless/demo-sushi.jpg\")\nitalian = FoodCategory(\"Italian\", \"/appless/demo-pizza.jpg\")\nthai = FoodCategory(\"Thai\", \"/appless/demo-thai.jpg\")\ntitle = TextContent(\"Popular nearby\", \"large-heavy\")\nnearby = ListBlock([sakura, luigi, thai2])\nsakura = ListItem(\"Sakura Zen\", \"4.8 ★ · 22 min · $$\", \"/appless/demo-sushi.jpg\", \"Free Delivery\", Action([@ToAssistant(\"Open Sakura Zen menu\")]))\nluigi = ListItem(\"Luigi’s Hearth\", \"4.7 ★ · 18 min · $$\", \"/appless/demo-pizza.jpg\", \"$2.99 Delivery\", Action([@ToAssistant(\"Open Luigi’s Hearth menu\")]))\nthai2 = ListItem(\"Lemongrass Thai\", \"4.6 ★ · 30 min · $$\", \"/appless/demo-thai.jpg\", \"Free Delivery\", Action([@ToAssistant(\"Open Lemongrass Thai menu\")]))\ncta = Button(\"Reorder Usual\", Action([@ToAssistant(\"Open my usual dinner order\")]), \"primary\")\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#23",
+   "id": "docs/app/(home)/appless/demo-programs.ts#24",
    "library": "spec/libraries/openui-chat.spec.json",
    "coverage": 0.571,
    "sources": [
@@ -337,7 +346,7 @@
    "text": "@AppIcon(\"🍕\", \"#ff6b22\")\nroot = Card([hero, details, menu, cta])\nhero = ImageBlock(\"/appless/demo-pizza.jpg\", \"Luigi’s Hearth\")\ndetails = ProductDetails(\"Truffle Mushroom\", \"Wood-fired crust, roasted mushrooms, mozzarella and a drizzle of truffle oil.\", \"$25.00\", \"4.7\", \"18–20 min\")\nmenu = ListBlock([extra, garlic], \"CUSTOMIZE\")\nextra = Toggle(\"Extra truffle oil\", true, \"sparkles\", \"+$2.00\")\ngarlic = Toggle(\"Garlic knots\", false, \"circle-plus\", \"+$6.00\")\ncta = Button(\"Add to Cart\", Action([@ToAssistant(\"Add the Truffle Mushroom pizza to cart and show the cart\")]), \"primary\")\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#24",
+   "id": "docs/app/(home)/appless/demo-programs.ts#25",
    "library": "spec/libraries/openui-chat.spec.json",
    "coverage": 0.625,
    "sources": [
@@ -346,7 +355,7 @@
    "text": "@AppIcon(\"💳\", \"#0a84ff\")\nroot = Card([header, map, delivery, payment, summary, place])\nheader = CardHeader(\"Checkout\")\nmap = DeliveryMap(\"422 West 14th St\", \"18–20 min\")\ndelivery = ListBlock([home, time, note], \"DELIVERY DETAILS\")\nhome = ListItem(\"Home\", \"422 West 14th St\", \"home\", \"Selected\")\ntime = ListItem(\"Delivery time\", \"18–20 min · Tonight\", \"clock\")\nnote = ListItem(\"Add Note\", \"No substitutions\", \"message-circle\")\npayment = ListBlock([visa, pay], \"PAYMENT\")\nvisa = ListItem(\"Visa •• 4822\", null, \"credit-card\", \"Selected\")\npay = ListItem(\"Apple Pay\", null, \"wallet\")\nsummary = KVList([{label: \"Order total\", value: \"$30.11\"}])\nplace = Button(\"Place Order\", Action([@ToAssistant(\"Place the order and show confirmation\")]), \"primary\")\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#25",
+   "id": "docs/app/(home)/appless/demo-programs.ts#26",
    "library": "spec/libraries/openui-chat.spec.json",
    "coverage": 0.625,
    "sources": [
@@ -355,8 +364,8 @@
    "text": "@AppIcon(\"🛒\", \"#bf5af2\")\nroot = Card([header, items, summary, actions])\nheader = CardHeader(\"Your Cart\", \"LUIGI’S HEARTH\")\nitems = ListBlock([pizza], \"1 ITEM\")\npizza = ProductItem(\"Truffle Mushroom Pizza\", \"12-inch · Extra Truffle Drizzle\", \"/appless/demo-pizza.jpg\", \"$25.00\")\nsummary = KVList([{label: \"Subtotal\", value: \"$25.00\"}, {label: \"Delivery Fee\", value: \"$2.99\"}, {label: \"Estimated Tax\", value: \"$2.12\"}, {label: \"Total\", value: \"$30.11\"}], \"ORDER SUMMARY\")\ncheckout = Button(\"Checkout\", Action([@ToAssistant(\"Open checkout for Luigi’s Hearth\")]), \"primary\")\nmore = Button(\"Add more items\", Action([@ToAssistant(\"Return to Luigi’s Hearth menu\")]), \"secondary\")\nactions = Buttons([checkout, more])\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#26",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "id": "docs/app/(home)/appless/demo-programs.ts#27",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
     "docs/app/(home)/appless/demo-programs.ts"
@@ -364,7 +373,7 @@
    "text": "])\ncategories = ListBlock([sushi, italian, thai],\n"
   },
   {
-   "id": "docs/app/(home)/appless/demo-programs.ts#27",
+   "id": "docs/app/(home)/appless/demo-programs.ts#28",
    "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
    "sources": [
@@ -1262,6 +1271,15 @@
   },
   {
    "id": "examples/app-frameworks/react-native/backend/src/library.ts#2",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "examples/app-frameworks/react-native/backend/src/library.ts"
+   ],
+   "text": ")\ndetail = Text(\n"
+  },
+  {
+   "id": "examples/app-frameworks/react-native/backend/src/library.ts#3",
    "library": "spec/libraries/openui-chat.spec.json",
    "coverage": 1,
    "sources": [
@@ -1270,18 +1288,18 @@
    "text": "root = Card([chart])\nchart = PieChart([{label:\"Product A\",value:45},{label:\"Product B\",value:30},{label:\"Product C\",value:25}], \"2025 Market Share\")\n"
   },
   {
-   "id": "examples/app-frameworks/react-native/backend/src/library.ts#3",
+   "id": "examples/app-frameworks/react-native/backend/src/library.ts#4",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "examples/app-frameworks/react-native/backend/src/library.ts"
    ],
    "text": "root = Card([heading, chart])\nheading = Text(\"Revenue grew 42% over Q1.\", \"heading\")\nchart = LineChart([{label:\"Jan\",value:80},{label:\"Feb\",value:95},{label:\"Mar\",value:114}], \"Q1 Revenue ($k)\", \"#6366f1\")\n"
   },
   {
-   "id": "examples/app-frameworks/react-native/backend/src/library.ts#4",
+   "id": "examples/app-frameworks/react-native/backend/src/library.ts#5",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/app-frameworks/react-native/backend/src/library.ts"
    ],
@@ -1290,7 +1308,7 @@
   {
    "id": "examples/cookbooks/conversational-analytics/src/lib/prompt.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.667,
    "sources": [
     "examples/cookbooks/conversational-analytics/src/lib/prompt.ts"
    ],
@@ -1299,7 +1317,7 @@
   {
    "id": "examples/cookbooks/document-comparison/src/lib/prompt.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.444,
+   "coverage": 0.556,
    "sources": [
     "examples/cookbooks/document-comparison/src/lib/prompt.ts"
    ],
@@ -1308,7 +1326,7 @@
   {
    "id": "examples/cookbooks/document-comparison/src/lib/prompt.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.444,
+   "coverage": 0.556,
    "sources": [
     "examples/cookbooks/document-comparison/src/lib/prompt.ts"
    ],
@@ -1488,218 +1506,218 @@
   {
    "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
+   "sources": [
+    "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
+   ],
+   "text": ")\ndescription = Text(\n"
+  },
+  {
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#2",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
+   ],
+   "text": ")\nheading = Text(\n"
+  },
+  {
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#3",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "Here is the UI:\n```openui\nroot = Col([answer])\nanswer = Text(\"fenced\")\n```\nHope that helps.\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#2",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "openui\nroot = Col([answer])\nanswer = Text(\"fenced\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#3",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "ot = Col([answer])\nanswer = Text(\"actual final answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#4",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#6",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "ot = Col([answer])\nanswer = Text(\"chunked\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#5",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#7",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "ot = Col([answer])\nanswer = Text(\"newest answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#6",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#8",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "ot = Col([answer])\nanswer = Text(\"recovered\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#7",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#9",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"Final retry-safe answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#8",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#10",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"The\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#9",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#11",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"The root = token stays inside this string\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#10",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#12",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"actual final answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#11",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#13",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"chunked\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#12",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#14",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"correct\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#13",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#15",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"fenced\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#14",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#16",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"final answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#15",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#17",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"final retry-safe answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#16",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#18",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"final\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#17",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#19",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"keep me\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#18",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#20",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"keep the useful answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#19",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#21",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"literal root = Col([fake])\\nfake = Text(\\\"fake\\\")\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#20",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#22",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"newest answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#21",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#23",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text(\"recovered\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#22",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#24",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([answer])\nanswer = Text('literal ) root = Col([])')\n"
-  },
-  {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#23",
-   "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
-   "sources": [
-    "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
-   ],
-   "text": "root = Col([bad])\nbad = MadeUp(\"nope\")\n"
-  },
-  {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#24",
-   "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
-   "sources": [
-    "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
-   ],
-   "text": "root = Col([badge, heading, description])\nbadge = Badge(\"Warning\", \"warning\")\nheading = Text(\"No final response\", \"md\", null, \"semibold\")\ndescription = Text(\"Nothing came back.\")\n"
   },
   {
    "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#25",
@@ -1708,57 +1726,75 @@
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
-   "text": "root = Col([heading, description])\nheading = Text(\"No message\", \"md\", null, \"semibold\")\ndescription = Text(\"Nothing to send.\")\n"
+   "text": "root = Col([bad])\nbad = MadeUp(\"nope\")\n"
   },
   {
    "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#26",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.667,
+   "sources": [
+    "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
+   ],
+   "text": "root = Col([badge, heading, description])\nbadge = Badge(\"Warning\", \"warning\")\nheading = Text(\"No final response\", \"md\", null, \"semibold\")\ndescription = Text(\"Nothing came back.\")\n"
+  },
+  {
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#27",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
+   ],
+   "text": "root = Col([heading, description])\nheading = Text(\"No message\", \"md\", null, \"semibold\")\ndescription = Text(\"Nothing to send.\")\n"
+  },
+  {
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#28",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([layout])\nlayout = Text(\"corrected identifier\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#27",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#29",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([layout])\nsLayout = Text(\"wrong identifier\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#28",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#30",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([old])\nold = Text(\"This attempt was retried\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#29",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#31",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([old])\nold = Text(\"retried answer\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#30",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#32",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
    "text": "root = Col([stale])\nstale = Text(\"overtaken attempt\")\n"
   },
   {
-   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#31",
+   "id": "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts#33",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "examples/harnesses/grok-build/src/lib/grok-build-stream.test.ts"
    ],
@@ -1767,7 +1803,7 @@
   {
    "id": "examples/miscellaneous/handsontable/src/lib/spreadsheet-library.tsx#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.5,
    "sources": [
     "examples/miscellaneous/handsontable/src/lib/spreadsheet-library.tsx"
    ],
@@ -1794,7 +1830,7 @@
   {
    "id": "examples/miscellaneous/handsontable/src/lib/spreadsheet-library.tsx#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.4,
+   "coverage": 0.6,
    "sources": [
     "examples/miscellaneous/handsontable/src/lib/spreadsheet-library.tsx"
    ],
@@ -1848,7 +1884,7 @@
   {
    "id": "packages/angular-lang/src/lib/defaults.spec.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/defaults.spec.ts"
    ],
@@ -1866,7 +1902,7 @@
   {
    "id": "packages/angular-lang/src/lib/errors.spec.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.75,
    "sources": [
     "packages/angular-lang/src/lib/errors.spec.ts"
    ],
@@ -1927,9 +1963,18 @@
    "text": "root = Stack([title1])\ntitle1 = Title(\"Nested content\")\n"
   },
   {
+   "id": "packages/angular-lang/src/lib/runtime-glue.spec.ts#1",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/angular-lang/src/lib/runtime-glue.spec.ts"
+   ],
+   "text": "root = Text(q.v)\nq = Query(\"fetch\", {}, {v: \"none\"})\n"
+  },
+  {
    "id": "packages/angular-lang/src/lib/skip.spec.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/skip.spec.ts"
    ],
@@ -1938,7 +1983,7 @@
   {
    "id": "packages/angular-lang/src/lib/skip.spec.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/skip.spec.ts"
    ],
@@ -1947,7 +1992,7 @@
   {
    "id": "packages/angular-lang/src/lib/slots.spec.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/angular-lang/src/lib/slots.spec.ts"
    ],
@@ -1956,7 +2001,7 @@
   {
    "id": "packages/angular-lang/src/lib/slots.spec.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/slots.spec.ts"
    ],
@@ -1965,7 +2010,7 @@
   {
    "id": "packages/angular-lang/src/lib/slots.spec.ts#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/slots.spec.ts"
    ],
@@ -1974,7 +2019,7 @@
   {
    "id": "packages/angular-lang/src/lib/slots.spec.ts#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/slots.spec.ts"
    ],
@@ -1983,7 +2028,7 @@
   {
    "id": "packages/angular-lang/src/lib/slots.spec.ts#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/slots.spec.ts"
    ],
@@ -1992,7 +2037,7 @@
   {
    "id": "packages/angular-lang/src/lib/slots.spec.ts#6",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/slots.spec.ts"
    ],
@@ -2001,7 +2046,7 @@
   {
    "id": "packages/angular-lang/src/lib/slots.spec.ts#7",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/slots.spec.ts"
    ],
@@ -2010,7 +2055,7 @@
   {
    "id": "packages/angular-lang/src/lib/state-field.spec.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.75,
+   "coverage": 1,
    "sources": [
     "packages/angular-lang/src/lib/state-field.spec.ts"
    ],
@@ -2107,6 +2152,15 @@
    "text": ")\nroot = Root([Actions([${id}]), Actions([${id}, Button(\n"
   },
   {
+   "id": "packages/channels/src/__tests__/discord.test.ts#3",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/channels/src/__tests__/discord.test.ts"
+   ],
+   "text": "extra = Text(\"ignored\")\n"
+  },
+  {
    "id": "packages/channels/src/__tests__/fixtures/samples.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.125,
@@ -2118,7 +2172,7 @@
   {
    "id": "packages/channels/src/__tests__/fixtures/samples.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.5,
    "sources": [
     "packages/channels/src/__tests__/fixtures/samples.ts"
    ],
@@ -2127,7 +2181,7 @@
   {
    "id": "packages/channels/src/__tests__/fixtures/samples.ts#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/channels/src/__tests__/fixtures/samples.ts"
    ],
@@ -2136,7 +2190,7 @@
   {
    "id": "packages/channels/src/__tests__/fixtures/samples.ts#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/channels/src/__tests__/fixtures/samples.ts"
    ],
@@ -2145,7 +2199,7 @@
   {
    "id": "packages/channels/src/__tests__/fixtures/samples.ts#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/channels/src/__tests__/fixtures/samples.ts"
    ],
@@ -2217,7 +2271,7 @@
   {
    "id": "packages/channels/src/__tests__/fixtures/samples.ts#13",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.154,
+   "coverage": 0.192,
    "sources": [
     "packages/channels/src/__tests__/fixtures/samples.ts"
    ],
@@ -2399,7 +2453,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/kotlin/com/openui/compose/OnErrorParityTest.kt#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/kotlin/com/openui/compose/OnErrorParityTest.kt",
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
@@ -2526,7 +2580,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2535,7 +2589,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2553,7 +2607,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs",
     "packages/vue-lang/src/__tests__/slots.test.ts"
@@ -2563,7 +2617,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2590,7 +2644,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#8",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2617,7 +2671,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#11",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2626,7 +2680,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#12",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2635,7 +2689,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#13",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2644,7 +2698,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#14",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2653,7 +2707,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#15",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2662,7 +2716,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#16",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2671,7 +2725,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#17",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2680,7 +2734,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#18",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2689,7 +2743,7 @@
   {
    "id": "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs#19",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-compose/src/test/resources/onerror-parity/reference.mjs"
    ],
@@ -2734,12 +2788,66 @@
   {
    "id": "packages/kotlin-lang/openui-fixture-it/nested-list/src/test/kotlin/com/openui/fixture/nestedlist/NestedListTest.kt#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-fixture-it/nested-list/src/test/kotlin/com/openui/fixture/nestedlist/NestedListTest.kt",
     "packages/swift-lang/Tests/OpenUITests/ParityTests.swift"
    ],
    "text": "root = Col([Text(\"a\"), [\"b\", Tag(\"c\")], null])\n"
+  },
+  {
+   "id": "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/NamedTypesTest.kt#1",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.667,
+   "sources": [
+    "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/NamedTypesTest.kt"
+   ],
+   "text": "root = Box([t, Icon(\"star\")], \"dark-green\", {x: 2, y: 3}, \"here\", [Text([Icon(\"a\"), Icon(\"b\")])])\n"
+  },
+  {
+   "id": "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/NamedTypesTest.kt#2",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.5,
+   "sources": [
+    "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/NamedTypesTest.kt"
+   ],
+   "text": "root = Popover([Icon(\"x\"), t, p, \"note\"])\nt = Text(\"y\")\np = Picker(\"A1\")\n"
+  },
+  {
+   "id": "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/NamedTypesTest.kt#3",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/NamedTypesTest.kt"
+   ],
+   "text": "t = Text(\"hi\", \"red\")\n"
+  },
+  {
+   "id": "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/ReactParityTest.kt#1",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.5,
+   "sources": [
+    "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/ReactParityTest.kt"
+   ],
+   "text": "root = Box([i, i])\ni = Icon(\"x\")\n"
+  },
+  {
+   "id": "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/ReactParityTest.kt#2",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.5,
+   "sources": [
+    "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/ReactParityTest.kt"
+   ],
+   "text": "root = Popover(items)\nitems = [a, a]\na = Icon(\"x\")\n"
+  },
+  {
+   "id": "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/ReactParityTest.kt#3",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.5,
+   "sources": [
+    "packages/kotlin-lang/openui-fixture-it/src/test/kotlin/com/openui/fixture/namedtypes/ReactParityTest.kt"
+   ],
+   "text": "root = Show(items)\nitems = [a, a]\na = Icon(\"x\")\n"
   },
   {
    "id": "packages/kotlin-lang/openui-fixture-it/src/test/resources/named-types/expected-prompt.txt#1",
@@ -2755,7 +2863,7 @@
   {
    "id": "packages/kotlin-lang/openui-fixture-it/src/test/resources/named-types/expected-prompt.txt#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.438,
+   "coverage": 0.563,
    "sources": [
     "packages/kotlin-lang/openui-fixture-it/src/test/resources/named-types/expected-prompt.txt"
    ],
@@ -2908,8 +3016,8 @@
   },
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#1",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.9,
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -2945,7 +3053,7 @@
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.8,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -2990,7 +3098,7 @@
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#10",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.882,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -3044,7 +3152,7 @@
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#16",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.571,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -3098,7 +3206,7 @@
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#22",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.538,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -3125,7 +3233,7 @@
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#25",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.182,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -3133,8 +3241,8 @@
   },
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#26",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.75,
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -3152,7 +3260,7 @@
   {
    "id": "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json#28",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.833,
+   "coverage": 1,
    "sources": [
     "packages/kotlin-lang/openui-lang/src/test/resources/lang-core/programs.json"
    ],
@@ -3568,11 +3676,91 @@
   {
    "id": "packages/lang-core/src/runtime/__tests__/store.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.429,
+   "coverage": 0.571,
    "sources": [
     "packages/lang-core/src/runtime/__tests__/store.test.ts"
    ],
    "text": "root = Col([shopping, copyButton, dinnerCards], 4)\n$ingredients = [\"500 g (about 1 lb) ground beef\", \"12 small tortillas or taco shells\", \"1 packet taco seasoning (about 28 g / 1 oz)\", \"1 small head lettuce\", \"2 medium tomatoes\", \"1 small onion\", \"150 g (about 1½ cups) shredded cheddar\", \"2 avocados\", \"200 g (about ¾ cup) salsa\", \"150 g (about ⅔ cup) sour cream\", \"2 limes\"]\n$checked = []\n$dishes = [{name: \"Lemon chicken pasta\", time: \"30 minutes\"}, {name: \"Chickpea and spinach curry\", time: \"35 minutes\"}]\nshopping = Card([Col(@Each($ingredients, \"item\", Pressable([Text(item)], @Set($checked, @Toggle($checked, item)), @Includes($checked, item))))])\ncopyButton = Button(\"Copy whole shopping list\", @CopyToClipboard(@Join($ingredients, \"\n\")))\ndinnerCards = Grid(@Each($dishes, \"dish\", Card([Title(dish.name), Button(\"Get recipe\", @ToAssistant(\"Recipe for \" + dish.name, {dishName: dish.name}))])))\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#1",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "# Ignore ' ]]>openui:end\nroot = Text(\"Hello\")\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#2",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "// Ignore \"]]>openui:scripts\nroot = Text(\"Hello\")\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#3",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "]]>openui:scripts\nroot = Text(\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#4",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "```openui-lang\nroot = Text(\"Hello\")\n```\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#5",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "openui-lang\nroot = Text(\"Hello\")\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#6",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "root = Text(\"Updated\")\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#7",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "root = Text(\"]]>openui:scripts\")\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts#8",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/response.test.ts",
+    "packages/react-lang/src/responseBundle.test.ts"
+   ],
+   "text": "root = Text(']]>openui:end')\n"
   },
   {
    "id": "packages/lang-core/src/runtime/renderer/__tests__/runtime.test.ts#1",
@@ -3586,7 +3774,7 @@
   {
    "id": "packages/lang-core/src/runtime/renderer/__tests__/runtime.test.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/lang-core/src/runtime/renderer/__tests__/runtime.test.ts"
    ],
@@ -3595,7 +3783,16 @@
   {
    "id": "packages/lang-core/src/runtime/renderer/__tests__/runtime.test.ts#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
+   "sources": [
+    "packages/lang-core/src/runtime/renderer/__tests__/runtime.test.ts"
+   ],
+   "text": ", {}, {n: 0})\nt = Text(\n"
+  },
+  {
+   "id": "packages/lang-core/src/runtime/renderer/__tests__/runtime.test.ts#4",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
    "sources": [
     "packages/lang-core/src/runtime/renderer/__tests__/runtime.test.ts"
    ],
@@ -3703,7 +3900,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/InputsATest.kt#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.556,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/InputsATest.kt"
    ],
@@ -3730,7 +3927,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/InputsATest.kt#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/InputsATest.kt"
    ],
@@ -3748,7 +3945,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/InputsATest.kt#7",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.429,
+   "coverage": 0.571,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/InputsATest.kt"
    ],
@@ -3847,7 +4044,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/IntegrationTest.kt#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/IntegrationTest.kt"
    ],
@@ -4089,7 +4286,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/PlaceNamesTest.kt#3",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.75,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/PlaceNamesTest.kt"
@@ -4098,7 +4295,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/PlaceNamesTest.kt#4",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/PlaceNamesTest.kt"
@@ -4126,7 +4323,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.2,
+   "coverage": 0.4,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt"
    ],
@@ -4134,8 +4331,8 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt#2",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.571,
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.714,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt"
    ],
@@ -4144,7 +4341,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.4,
+   "coverage": 0.6,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt"
    ],
@@ -4153,7 +4350,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.4,
+   "coverage": 0.6,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/StreamedNestingTest.kt"
    ],
@@ -4188,7 +4385,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt#3",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt"
@@ -4197,7 +4394,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt#4",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt"
@@ -4207,7 +4404,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt"
    ],
@@ -4216,7 +4413,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt#6",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt"
    ],
@@ -4225,7 +4422,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt#7",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/TextDrawingTest.kt"
    ],
@@ -4243,7 +4440,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/ToolErrorsTest.kt#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.75,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/kotlin/com/openui/intelligentui/ToolErrorsTest.kt"
    ],
@@ -4298,7 +4495,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Box-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Box-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Box-1.oui"
@@ -4308,7 +4505,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Button-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.75,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Button-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Button-1.oui"
@@ -4338,7 +4535,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Card-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.286,
+   "coverage": 0.429,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Card-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Card-1.oui"
@@ -4348,7 +4545,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Carousel-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.375,
+   "coverage": 0.625,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Carousel-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Carousel-1.oui"
@@ -4478,7 +4675,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Col-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.75,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Col-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Col-1.oui"
@@ -4488,7 +4685,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/DatePicker-1.oui#1",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.667,
+   "coverage": 0.833,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/DatePicker-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/DatePicker-1.oui"
@@ -4498,7 +4695,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Divider-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Divider-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Divider-1.oui"
@@ -4508,7 +4705,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Flashcard-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Flashcard-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Flashcard-1.oui"
@@ -4518,7 +4715,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Flashcard-2.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Flashcard-2.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Flashcard-2.oui"
@@ -4548,7 +4745,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Icon-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Icon-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Icon-1.oui"
@@ -4558,7 +4755,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/IconButton-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.2,
+   "coverage": 0.6,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/IconButton-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/IconButton-1.oui"
@@ -4578,7 +4775,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Image-2.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.286,
+   "coverage": 0.429,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Image-2.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Image-2.oui"
@@ -4598,7 +4795,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Input-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Input-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Input-1.oui"
@@ -4608,7 +4805,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Label-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Label-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Label-1.oui"
@@ -4618,7 +4815,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Link-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Link-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Link-1.oui"
@@ -4637,8 +4834,8 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/List-2.oui#1",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.4,
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.6,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/List-2.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/List-2.oui"
@@ -4647,7 +4844,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/ListItem-1.oui#1",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.4,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/ListItem-1.oui",
@@ -4668,7 +4865,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Math-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Math-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Math-1.oui"
@@ -4678,7 +4875,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Popover-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Popover-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Popover-1.oui"
@@ -4688,7 +4885,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Pressable-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Pressable-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Pressable-1.oui"
@@ -4698,7 +4895,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Pressable-2.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Pressable-2.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Pressable-2.oui"
@@ -4718,7 +4915,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/RadioGroup-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/RadioGroup-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/RadioGroup-1.oui"
@@ -4728,7 +4925,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Row-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Row-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Row-1.oui"
@@ -4738,7 +4935,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/SegmentedControl-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/SegmentedControl-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/SegmentedControl-1.oui"
@@ -4748,7 +4945,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Select-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Select-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Select-1.oui"
@@ -4758,7 +4955,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Slider-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Slider-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Slider-1.oui"
@@ -4768,7 +4965,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Spacer-1.oui#1",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.333,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Spacer-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Spacer-1.oui"
@@ -4798,7 +4995,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Table-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.75,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Table-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Table-1.oui"
@@ -4808,7 +5005,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Text-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Text-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Text-1.oui"
@@ -4818,7 +5015,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Text-2.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.75,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Text-2.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Text-2.oui"
@@ -4838,7 +5035,7 @@
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Timer-1.oui#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Examples/Timer-1.oui",
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/Fixtures/Examples/Timer-1.oui"
@@ -4857,8 +5054,8 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Streaming/nested-lists.oui#1",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.462,
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.577,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/Streaming/nested-lists.oui"
    ],
@@ -4866,8 +5063,8 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/expected-prompt.txt#1",
-   "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.278,
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.333,
    "sources": [
     "packages/libraries/intelligent-ui-kotlin/openui-intelligent-ui/src/test/resources/fixtures/expected-prompt.txt"
    ],
@@ -4885,7 +5082,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift"
    ],
@@ -4894,7 +5091,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.4,
+   "coverage": 0.8,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift"
    ],
@@ -4903,7 +5100,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.4,
+   "coverage": 0.8,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift"
    ],
@@ -4921,7 +5118,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift"
    ],
@@ -4930,7 +5127,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift#6",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift"
    ],
@@ -4939,7 +5136,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift#7",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ButtonDrawingTests.swift"
    ],
@@ -4984,7 +5181,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift"
    ],
@@ -4993,7 +5190,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift"
    ],
@@ -5002,7 +5199,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.6,
+   "coverage": 0.8,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift"
    ],
@@ -5011,7 +5208,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift"
    ],
@@ -5020,7 +5217,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift"
    ],
@@ -5038,7 +5235,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift#7",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ChoiceDrawingTests.swift"
    ],
@@ -5074,7 +5271,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/CodeDrawingTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/CodeDrawingTests.swift"
    ],
@@ -5083,7 +5280,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/CodeDrawingTests.swift#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/CodeDrawingTests.swift"
    ],
@@ -5137,7 +5334,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/CollectionDrawingTests.swift#6",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/CollectionDrawingTests.swift"
    ],
@@ -5146,7 +5343,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/FormDrawingTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/FormDrawingTests.swift"
    ],
@@ -5155,7 +5352,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/FormDrawingTests.swift#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/FormDrawingTests.swift"
    ],
@@ -5173,7 +5370,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/FormDrawingTests.swift#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.75,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/FormDrawingTests.swift"
    ],
@@ -5218,11 +5415,20 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/IconDrawingTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/IconDrawingTests.swift"
    ],
    "text": "root = Col([Row([Icon(\"minus\", \"xl\", \"info\"), Icon(\"minus\", \"xl\", \"#ff0000\"), Icon(\"minus\", \"xl\", \"var(--unused)\"), Icon(\"minus\", \"xl\", \"transparent\")], 0), Box([Icon(\"minus\", \"xl\", \"currentColor\")], null, 0, 0, \"#000000\")], 0, \"start\")\n"
+  },
+  {
+   "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/IconDrawingTests.swift#2",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.5,
+   "sources": [
+    "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/IconDrawingTests.swift"
+   ],
+   "text": "root = Row([Icon(\"minus\", \"sm\"), Icon(\"minus\", \"md\"), Icon(\"minus\", \"lg\"), Icon(\"minus\", \"xl\"), Icon(\"minus\")], 0)\n"
   },
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/ImageTests.swift#1",
@@ -5378,6 +5584,15 @@
    "text": "root = Col([panel], 0, \"end\")\npanel = Box([t1, t2, t3], \"col\", 1, 1, \"canvas\", \"md\", true, \"50%\", 50, null, \"center\", \"end\", true)\nt1 = Box([], null, null, null, \"red\", null, null, \"1em\", 18)\nt2 = Box([], null, null, null, \"red\", null, null, \"1em\", 18)\nt3 = Box([], null, null, null, \"red\", null, null, \"1em\", 18)\n"
   },
   {
+   "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/LayoutDrawingTests.swift#14",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 0.333,
+   "sources": [
+    "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/LayoutDrawingTests.swift"
+   ],
+   "text": "root = Row([a, Divider(), b], 2)\na = Text(\"left\")\nb = Text(\"right\")\n"
+  },
+  {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/PerformanceTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 1,
@@ -5389,7 +5604,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/PlayTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/PlayTests.swift"
    ],
@@ -5569,7 +5784,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5578,7 +5793,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.75,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5587,7 +5802,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5604,7 +5819,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#6",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
@@ -5613,7 +5828,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#7",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
@@ -5622,7 +5837,7 @@
   },
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#8",
-   "library": "spec/libraries/openui-chat.spec.json",
+   "library": "spec/libraries/openui-playground.spec.json",
    "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
@@ -5641,7 +5856,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#10",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5650,7 +5865,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#11",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 1,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5659,7 +5874,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#12",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5668,7 +5883,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#13",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5677,7 +5892,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#14",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.4,
+   "coverage": 0.6,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5686,7 +5901,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift#15",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.4,
+   "coverage": 0.6,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TextDrawingTests.swift"
    ],
@@ -5695,7 +5910,7 @@
   {
    "id": "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TimerDrawingTests.swift#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui-swift/Tests/OpenUIIntelligentUITests/TimerDrawingTests.swift"
    ],
@@ -5722,7 +5937,7 @@
   {
    "id": "packages/libraries/intelligent-ui/src/lib/prompt-options/index.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.222,
    "sources": [
     "packages/libraries/intelligent-ui/src/lib/prompt-options/index.ts"
    ],
@@ -5731,7 +5946,7 @@
   {
    "id": "packages/libraries/intelligent-ui/src/lib/prompt-options/index.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/libraries/intelligent-ui/src/lib/prompt-options/index.ts"
    ],
@@ -5740,7 +5955,7 @@
   {
    "id": "packages/libraries/intelligent-ui/src/lib/prompt-options/index.ts#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.7,
    "sources": [
     "packages/libraries/intelligent-ui/src/lib/prompt-options/index.ts"
    ],
@@ -5939,7 +6154,7 @@
   {
    "id": "packages/react-lang/src/hooks/__tests__/truncatedDefaultRoundTrip.test.tsx#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/react-lang/src/hooks/__tests__/truncatedDefaultRoundTrip.test.tsx"
    ],
@@ -5948,7 +6163,7 @@
   {
    "id": "packages/react-lang/src/hooks/__tests__/truncatedDefaultRoundTrip.test.tsx#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/react-lang/src/hooks/__tests__/truncatedDefaultRoundTrip.test.tsx"
    ],
@@ -5957,7 +6172,7 @@
   {
    "id": "packages/react-lang/src/hooks/__tests__/truncatedDefaultRoundTrip.test.tsx#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/react-lang/src/hooks/__tests__/truncatedDefaultRoundTrip.test.tsx"
    ],
@@ -6020,7 +6235,7 @@
   {
    "id": "packages/react-ui/src/genui-lib/prompt-options/index.ts#1",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.522,
+   "coverage": 1,
    "sources": [
     "packages/react-ui/src/genui-lib/prompt-options/index.ts"
    ],
@@ -6047,7 +6262,7 @@
   {
    "id": "packages/react-ui/src/genui-lib/prompt-options/index.ts#4",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.6,
+   "coverage": 1,
    "sources": [
     "packages/react-ui/src/genui-lib/prompt-options/index.ts"
    ],
@@ -6056,7 +6271,7 @@
   {
    "id": "packages/react-ui/src/genui-lib/prompt-options/index.ts#5",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.636,
+   "coverage": 1,
    "sources": [
     "packages/react-ui/src/genui-lib/prompt-options/index.ts"
    ],
@@ -6074,7 +6289,7 @@
   {
    "id": "packages/react-ui/src/genui-lib/prompt-options/index.ts#7",
    "library": "spec/libraries/openui-chat.spec.json",
-   "coverage": 0.4,
+   "coverage": 1,
    "sources": [
     "packages/react-ui/src/genui-lib/prompt-options/index.ts"
    ],
@@ -6092,7 +6307,7 @@
   {
    "id": "packages/react-ui/src/genui-lib/prompt-options/index.ts#9",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.182,
+   "coverage": 1,
    "sources": [
     "packages/react-ui/src/genui-lib/prompt-options/index.ts"
    ],
@@ -6110,7 +6325,7 @@
   {
    "id": "packages/react-ui/src/genui-lib/prompt-options/index.ts#11",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.417,
+   "coverage": 1,
    "sources": [
     "packages/react-ui/src/genui-lib/prompt-options/index.ts"
    ],
@@ -6262,6 +6477,15 @@
    "text": "root = Card([Title(\"x\")])\nq = Query(\"t\", {}, 0, 1)\n"
   },
   {
+   "id": "packages/swift-lang/Tests/OpenUITests/OpenUINameTests.swift#1",
+   "library": "spec/libraries/openui-playground.spec.json",
+   "coverage": 1,
+   "sources": [
+    "packages/swift-lang/Tests/OpenUITests/OpenUINameTests.swift"
+   ],
+   "text": "root = Text([\"Hi \", OIcon], \"red\", {src: \"a.png\"}, [Icon(\"x\"), \"y\"], 3, \"typed\")\nOIcon = Icon(\"star\")\n"
+  },
+  {
    "id": "packages/swift-lang/Tests/OpenUITests/ParityTests.swift#1",
    "library": "spec/libraries/openui-chat.spec.json",
    "coverage": 0.5,
@@ -6372,7 +6596,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/QAFixTests.swift#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/QAFixTests.swift"
    ],
@@ -6435,7 +6659,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6444,7 +6668,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6453,7 +6677,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6462,7 +6686,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#5",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.667,
+   "coverage": 1,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6480,7 +6704,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#7",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6489,7 +6713,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#8",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6498,7 +6722,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#9",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.75,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6507,7 +6731,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#10",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6516,7 +6740,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#11",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6534,7 +6758,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#13",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6543,7 +6767,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#14",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6561,7 +6785,7 @@
   {
    "id": "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift#16",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/swift-lang/Tests/OpenUITests/ReviewFixTests.swift"
    ],
@@ -6606,7 +6830,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/errorBoundary.test.ts#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/vue-lang/src/__tests__/errorBoundary.test.ts"
    ],
@@ -6633,7 +6857,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/runtimeGlue.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/vue-lang/src/__tests__/runtimeGlue.test.ts"
    ],
@@ -6642,7 +6866,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/runtimeGlue.test.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/vue-lang/src/__tests__/runtimeGlue.test.ts"
    ],
@@ -6651,7 +6875,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/sfc.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/vue-lang/src/__tests__/sfc.test.ts"
    ],
@@ -6660,7 +6884,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/sfc.test.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/vue-lang/src/__tests__/sfc.test.ts"
    ],
@@ -6669,7 +6893,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/sfc.test.ts#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/vue-lang/src/__tests__/sfc.test.ts"
    ],
@@ -6678,7 +6902,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/sfc.test.ts#4",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/vue-lang/src/__tests__/sfc.test.ts"
    ],
@@ -6714,7 +6938,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/skip.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/vue-lang/src/__tests__/skip.test.ts"
    ],
@@ -6723,7 +6947,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/slots.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 1,
    "sources": [
     "packages/vue-lang/src/__tests__/slots.test.ts"
    ],
@@ -6732,7 +6956,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/stateField.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/vue-lang/src/__tests__/stateField.test.ts"
    ],
@@ -6769,7 +6993,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/streamingDefaults.test.ts#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/vue-lang/src/__tests__/streamingDefaults.test.ts"
    ],
@@ -6778,7 +7002,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/streamingDefaults.test.ts#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "packages/vue-lang/src/__tests__/streamingDefaults.test.ts"
    ],
@@ -6787,7 +7011,7 @@
   {
    "id": "packages/vue-lang/src/__tests__/streamingRenders.test.ts#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.25,
+   "coverage": 0.5,
    "sources": [
     "packages/vue-lang/src/__tests__/streamingRenders.test.ts"
    ],
@@ -6977,7 +7201,7 @@
   {
    "id": "templates/openui-cloud/src/generated/spec.json#1",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.333,
+   "coverage": 0.667,
    "sources": [
     "templates/openui-cloud/src/generated/spec.json",
     "templates/openui-self-hosted/src/generated/spec.json"
@@ -6987,7 +7211,7 @@
   {
    "id": "templates/openui-cloud/src/generated/spec.json#2",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.5,
+   "coverage": 0.7,
    "sources": [
     "templates/openui-cloud/src/generated/spec.json",
     "templates/openui-self-hosted/src/generated/spec.json"
@@ -6997,7 +7221,7 @@
   {
    "id": "templates/openui-cloud/src/generated/spec.json#3",
    "library": "spec/libraries/openui-playground.spec.json",
-   "coverage": 0.167,
+   "coverage": 0.222,
    "sources": [
     "templates/openui-cloud/src/generated/spec.json",
     "templates/openui-self-hosted/src/generated/spec.json"

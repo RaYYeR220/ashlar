@@ -253,6 +253,51 @@ const OPTION_SETS = [
   ["everything-off", { toolCalls: false, bindings: false, builtinFunctions: false, editMode: false, inlineMode: false, tools: [] }],
 ];
 
+// The official prompt options of the standard libraries, as @openuidev/react-ui exports them
+// (spec/libraries/prompt-options.json): the chat templates call
+// generateSystemPrompt({ library, promptOptions }) with these, alone or with what the host adds.
+const OFFICIAL_OPTIONS = JSON.parse(fs.readFileSync(repoPath("spec/libraries/prompt-options.json"), "utf8"));
+const OFFICIAL = { chat: OFFICIAL_OPTIONS.openuiChatPromptOptions, playground: OFFICIAL_OPTIONS.openuiPromptOptions };
+
+// @openuidev/assistant-ui's createOpenUIInstructions(): the library's options, its own preamble,
+// two more rules after the official ones.
+const assistantUi = (options) => ({
+  ...options,
+  preamble: [
+    "Render requested interfaces by calling present_openui or prompt_openui.",
+    "Use present_openui for complete responses that may include optional follow-up suggestions, and prompt_openui when the current response requires the user to submit a choice or form.",
+    "Set the ui argument to valid OpenUI Lang without markdown fences.",
+    "Make the tool call the entire response and never return OpenUI Lang as assistant text.",
+  ].join(" "),
+  additionalRules: [
+    ...(options.additionalRules ?? []),
+    "When using present_openui, FollowUpBlock clicks start a new user turn automatically, and ListBlock items may use @ToAssistant for optional drill-down actions. Do not use present_openui for a required form or choice submission.",
+    "When using prompt_openui, include exactly one terminal @ToAssistant action that submits the form or choice.",
+  ],
+});
+
+function officialSets(short) {
+  const own = OFFICIAL[short];
+  const other = OFFICIAL[short === "chat" ? "playground" : "chat"];
+  return [
+    ["official", own],
+    ["official-examples", { examples: own.examples }],
+    ["official-rules", { additionalRules: own.additionalRules }],
+    ["official+tools", { ...own, tools: TOOL_SPECS }],
+    ["official+tools-names+editMode", { ...own, tools: ["list_tickets", "create_ticket"], editMode: true, inlineMode: true }],
+    ["official+bindings+builtinFunctions-off", { ...own, bindings: true, builtinFunctions: false }],
+    ["official+preamble", { ...own, preamble: "You build dashboards for a game studio." }],
+    ["official+assistant-ui", assistantUi(own)],
+    [`official-${short === "chat" ? "playground" : "chat"}-options`, other],
+  ];
+}
+
+const OFFICIAL_CLOUD_SETS = (short) => [
+  ["official", { promptOptions: OFFICIAL[short] }],
+  ["official+instructions", { promptOptions: OFFICIAL[short], instructions: "Answer in French." }],
+  ["official+stripped-options", { promptOptions: { ...OFFICIAL[short], tools: ["list_tickets"], editMode: true } }],
+];
+
 // ─── Cloud mode ─────────────────────────────────────────────────────────────
 
 const CLOUD_SETS = [
@@ -328,13 +373,15 @@ function main() {
   for (const { short, library, spec, lib, tools } of specs) {
     const sets = [...OPTION_SETS];
     if (tools) sets.push(["own-tools", { tools }], ["own-tools+editMode", { tools, editMode: true, inlineMode: true }]);
+    if (OFFICIAL[short]) sets.push(...officialSets(short));
     for (const [name, options] of sets) {
       const prompt = generateSystemPrompt({ library: spec, promptOptions: options });
       // library.prompt() builds the same spec without its JSON schema; it must agree
       if (lib && lib.prompt(options) !== prompt) fail(`${short}/${name}: library.prompt() differs from generateSystemPrompt`);
       records.push({ id: `prompt/${short}/${name}`, library, options, prompt });
     }
-    for (const [name, set] of CLOUD_SETS) records.push(cloudRecord(`cloud/${short}/${name}`, library, spec, set));
+    const cloudSets = OFFICIAL[short] ? [...CLOUD_SETS, ...OFFICIAL_CLOUD_SETS(short)] : CLOUD_SETS;
+    for (const [name, set] of cloudSets) records.push(cloudRecord(`cloud/${short}/${name}`, library, spec, set));
   }
 
   // Definitions createLibrary() or extend() rejects: the error message.
@@ -359,7 +406,7 @@ function main() {
   }
 
   // Cloud without a library: OpenUI Cloud's built-in chat library.
-  for (const [name, set] of [...CLOUD_SETS, ["tools-only", { promptOptions: { tools: ["x"] } }]]) {
+  for (const [name, set] of [...CLOUD_SETS, ["tools-only", { promptOptions: { tools: ["x"] } }], ["official-chat-options", { promptOptions: OFFICIAL.chat }]]) {
     records.push(cloudRecord(`cloud/builtin/${name}`, null, undefined, set));
   }
   for (const [name, spec] of Object.entries(INLINE)) {
@@ -379,7 +426,7 @@ function main() {
   const counts = {
     prompts: records.filter((r) => r.options).length,
     cloud: records.filter((r) => r.cloud).length,
-    cloudErrors: records.filter((r) => r.error).length,
+    cloudErrors: records.filter((r) => r.cloud && r.error).length,
     specs: records.filter((r) => r.spec).length,
     failures: records.filter((r) => r.failure).length,
   };
