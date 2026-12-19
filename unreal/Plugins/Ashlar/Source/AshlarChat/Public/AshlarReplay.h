@@ -33,6 +33,8 @@ struct FAshlarReplayExchange
 	int32 Status = 200;
 	FString Body;
 	double DelayMs = 0.0;
+	/** For runs: the `input` that was sent (JSON); runs with the same input are answered by it first. */
+	FString RequestInput;
 };
 
 struct ASHLARCHAT_API FAshlarReplayRecord

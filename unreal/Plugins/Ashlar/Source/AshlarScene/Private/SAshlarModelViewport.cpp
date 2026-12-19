@@ -118,7 +118,7 @@ void SAshlarModelViewport::CreateScene()
 	Backdrop = NewObject<UProceduralMeshComponent>(Transient, NAME_None, RF_Transient);
 	Backdrop->CastShadow = false;
 	BuildDome(Backdrop, 20000.f);
-	UMaterialInstanceDynamic* BackdropMaterial = AshlarModelMesh::MakeColorMaterial(Transient, FLinearColor::Black, FLinearColor(0.022f, 0.024f, 0.03f), 1.f);
+	UMaterialInstanceDynamic* BackdropMaterial = AshlarModelMesh::MakeColorMaterial(Transient, FLinearColor::Black, FLinearColor(0.009f, 0.010f, 0.013f), 1.f);
 	Backdrop->SetMaterial(0, BackdropMaterial);
 	Owned.Add(BackdropMaterial);
 	Scene->AddComponent(Backdrop, FTransform::Identity);
@@ -126,7 +126,7 @@ void SAshlarModelViewport::CreateScene()
 	Floor = NewObject<UProceduralMeshComponent>(Transient, NAME_None, RF_Transient);
 	Floor->CastShadow = false;
 	BuildFloor(Floor, 1.f);
-	UMaterialInstanceDynamic* FloorMaterial = AshlarModelMesh::MakeColorMaterial(Transient, FLinearColor(0.12f, 0.125f, 0.14f), FLinearColor::Black, 0.85f);
+	UMaterialInstanceDynamic* FloorMaterial = AshlarModelMesh::MakeColorMaterial(Transient, FLinearColor(0.05f, 0.052f, 0.06f), FLinearColor::Black, 0.9f);
 	Floor->SetMaterial(0, FloorMaterial);
 	Owned.Add(FloorMaterial);
 	Scene->AddComponent(Floor, FTransform::Identity);
@@ -224,8 +224,11 @@ void SAshlarModelViewport::UpdateCamera()
 	{
 		return;
 	}
-	const float HalfFov = FMath::DegreesToRadians(CaptureComponent->FOVAngle * 0.5f);
-	const float Distance = (ModelRadius / FMath::Sin(HalfFov)) * 1.08f * Zoom;
+	// FOVAngle is horizontal: fit the model inside the narrower (vertical) half-angle.
+	const float Aspect = WantedSize.Y > 0 ? static_cast<float>(WantedSize.X) / WantedSize.Y : 16.f / 9.f;
+	const float HalfHorizontal = FMath::DegreesToRadians(CaptureComponent->FOVAngle * 0.5f);
+	const float HalfVertical = FMath::Atan(FMath::Tan(HalfHorizontal) / FMath::Max(Aspect, 0.1f));
+	const float Distance = (ModelRadius / FMath::Sin(FMath::Min(HalfHorizontal, HalfVertical))) * 1.12f * Zoom;
 	const FVector Direction = FRotator(Pitch, Yaw, 0.f).Vector();
 	const FVector Location = Focus - Direction * Distance;
 	CaptureComponent->SetWorldLocationAndRotation(Location, Direction.Rotation());
@@ -275,7 +278,12 @@ void SAshlarModelViewport::Tick(const FGeometry& Geometry, const double CurrentT
 	WantedSize = FIntPoint(FMath::RoundToInt(Local.X * Scale), FMath::RoundToInt(Local.Y * Scale));
 	if (Local.X > 1.f && Local.Y > 1.f)
 	{
+		const bool bResized = !Target || Target->SizeX != FMath::Clamp(WantedSize.X, 64, 2048) || Target->SizeY != FMath::Clamp(WantedSize.Y, 64, 2048);
 		EnsureTarget(WantedSize);
+		if (bResized)
+		{
+			UpdateCamera();
+		}
 	}
 	if (bAutoRotate && Model.IsValid() && !bDragging && CurrentTime - LastInteraction > 4.0)
 	{

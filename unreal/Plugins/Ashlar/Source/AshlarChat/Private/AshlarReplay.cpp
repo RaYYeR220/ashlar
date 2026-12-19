@@ -140,6 +140,10 @@ TOptional<FAshlarReplayRecord> FAshlarReplayRecord::FromJson(const TSharedPtr<FJ
 			ExchangeJson->TryGetNumberField(TEXT("delayMs"), Exchange.DelayMs);
 			const TSharedPtr<FJsonValue> Body = ExchangeJson->TryGetField(TEXT("body"));
 			Exchange.Body = Body.IsValid() && Body->Type == EJson::String ? Body->AsString() : AshlarJson::Write(Body);
+			if (const TSharedPtr<FJsonValue> Input = ExchangeJson->TryGetField(TEXT("input")); Input.IsValid() && !Input->IsNull())
+			{
+				Exchange.RequestInput = AshlarJson::Write(Input);
+			}
 		}
 	}
 
@@ -230,6 +234,10 @@ TSharedRef<FJsonObject> FAshlarReplayRecord::ToJson() const
 		if (!Exchange.Endpoint.IsEmpty()) ExchangeJson->SetStringField(TEXT("endpoint"), Exchange.Endpoint);
 		ExchangeJson->SetNumberField(TEXT("status"), Exchange.Status);
 		ExchangeJson->SetNumberField(TEXT("delayMs"), FMath::RoundToDouble(Exchange.DelayMs));
+		if (const TSharedPtr<FJsonValue> Input = AshlarJson::ParseValue(Exchange.RequestInput))
+		{
+			ExchangeJson->SetField(TEXT("input"), Input);
+		}
 		const TSharedPtr<FJsonValue> Body = AshlarJson::ParseValue(Exchange.Body);
 		ExchangeJson->SetField(TEXT("body"), Body.IsValid() ? Body : MakeShared<FJsonValueString>(Exchange.Body));
 		Exchanges.Add(MakeShared<FJsonValueObject>(ExchangeJson));
@@ -503,10 +511,12 @@ FAshlarReplayHttpTransport::FAshlarReplayHttpTransport(TArray<FAshlarReplayExcha
 const FAshlarReplayExchange* FAshlarReplayHttpTransport::Next(const FAshlarHttpRequest& Request)
 {
 	FString Provider, Endpoint;
+	TSharedPtr<FJsonValue> Input;
 	if (const TSharedPtr<FJsonObject> Body = AshlarJson::ParseObject(Request.Body))
 	{
 		Body->TryGetStringField(TEXT("provider"), Provider);
 		Body->TryGetStringField(TEXT("endpoint"), Endpoint);
+		Input = Body->TryGetField(TEXT("input"));
 	}
 	const FString Path = PathOf(Request.Url);
 	FString Key = ExchangeKey(Request.Verb, Path, Provider, Endpoint);
@@ -522,6 +532,20 @@ const FAshlarReplayExchange* FAshlarReplayHttpTransport::Next(const FAshlarHttpR
 	if (Candidates.Num() == 0)
 	{
 		return nullptr;
+	}
+	// Runs recorded with this very input answer it first (a subreddit picker, a search box).
+	if (Input.IsValid())
+	{
+		TArray<const FAshlarReplayExchange*> SameInput = Candidates.FilterByPredicate([&Input](const FAshlarReplayExchange* Exchange)
+		{
+			const TSharedPtr<FJsonValue> Recorded = Exchange->RequestInput.IsEmpty() ? nullptr : AshlarJson::ParseValue(Exchange->RequestInput);
+			return Recorded.IsValid() && FJsonValue::CompareEqual(*Recorded, *Input);
+		});
+		if (SameInput.Num() > 0)
+		{
+			Key += TEXT(" ") + AshlarJson::Write(Input);
+			Candidates = MoveTemp(SameInput);
+		}
 	}
 	int32& Cursor = Cursors.FindOrAdd(Key);
 	const FAshlarReplayExchange* Found = Candidates[FMath::Min(Cursor, Candidates.Num() - 1)];
@@ -576,6 +600,10 @@ void FAshlarRecordingHttpTransport::Send(const FAshlarHttpRequest& Request, FAsh
 	{
 		Body->TryGetStringField(TEXT("provider"), Exchange.Provider);
 		Body->TryGetStringField(TEXT("endpoint"), Exchange.Endpoint);
+		if (const TSharedPtr<FJsonValue> Input = Body->TryGetField(TEXT("input")))
+		{
+			Exchange.RequestInput = AshlarJson::Write(Input);
+		}
 	}
 	const double Start = FPlatformTime::Seconds();
 	TWeakPtr<TArray<FAshlarReplayExchange>> WeakLog = Exchanges;

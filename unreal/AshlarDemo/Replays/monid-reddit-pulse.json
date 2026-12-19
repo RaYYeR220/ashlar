@@ -1,0 +1,677 @@
+{
+ "id": "monid-reddit-pulse",
+ "user": "What is r/unrealengine talking about this week? Show the top posts from the free Monid Reddit API in a table with a subreddit picker and a bar chart of their scores",
+ "library": "unreal",
+ "model": "claude-haiku-5-5",
+ "systemPromptHash": "437a438b53333587e079341db54689350b52282068183b8759f6f2616ce2c35e",
+ "capturedAt": "2026-12-19T16:38:50.616Z",
+ "provider": "Live · claude-haiku-5-5",
+ "usage": {
+  "prompt_tokens": 85550,
+  "completion_tokens": 950
+ },
+ "ttftMs": 1108.8357008993626,
+ "totalMs": 5930.056001991034,
+ "toolRounds": [
+  {
+   "atMs": 1956,
+   "calls": [
+    {
+     "id": "toolu_01BzCaCy5RzPQjq2CchFoMVS",
+     "name": "monid_discover",
+     "arguments": "{\"query\": \"subreddit top posts\", \"tags\": [\"free\"], \"limit\": 5}"
+    }
+   ],
+   "results": [
+    "{\"source\":\"public catalog (no key: no ranking or health)\",\"total\":2,\"endpoints\":[{\"provider\":\"sft\",\"endpoint\":\"/free/reddit/search\",\"name\":\"Reddit Search\",\"description\":\"Search Reddit posts for free.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"limits\":\"50/hour, 200/day shared by the instagram, youtube, tiktok, x, reddit and linkedin tools; 300/day shared by every sft endpoint. Per workspace. Public data only:…\"},{\"provider\":\"sft\",\"endpoint\":\"/free/reddit/subreddit-posts\",\"name\":\"Subreddit Posts\",\"description\":\"Get a subreddit's hot, new or top posts for free.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"limits\":\"50/hour, 200/day shared by the instagram, youtube, tiktok, x, reddit and linkedin tools; 300/day shared by every sft endpoint. Per workspace. Public data only:…\"}]}"
+   ],
+   "summaries": [
+    "monid_discover “subreddit top posts” [free] → 2 endpoints, top: sft /free/reddit/search (free)"
+   ]
+  },
+  {
+   "atMs": 2901,
+   "calls": [
+    {
+     "id": "toolu_01GEHk2BSWgSNxNWXUBNVFe6",
+     "name": "monid_inspect",
+     "arguments": "{\"provider\": \"sft\", \"endpoint\": \"/free/reddit/subreddit-posts\"}"
+    }
+   ],
+   "results": [
+    "{\"provider\":\"sft\",\"endpoint\":\"/free/reddit/subreddit-posts\",\"name\":\"Subreddit Posts\",\"description\":\"Get a subreddit's hot, new or top posts for free.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"limits\":\"50/hour, 200/day shared by the instagram, youtube, tiktok, x, reddit and linkedin tools; 300/day shared by every sft endpoint. Per workspace. Public data only:…\",\"inputSchema\":\"not in the public catalog: use the field names the description implies (query, limit, ...); the host runs the endpoint when the UI asks\"}"
+   ],
+   "summaries": [
+    "monid_inspect sft /free/reddit/subreddit-posts → catalog card"
+   ]
+  }
+ ],
+ "chunks": [
+  "The input schema isn't published",
+  ", so I'll use the field",
+  " names the description implies (subre",
+  "ddit, sort, limit",
+  ") and bind the pic",
+  "ker value",
+  " into",
+  " the query.\n\nroot = Card",
+  "([header, pic",
+  "ker, post",
+  "sQ",
+  "uery, t",
+  "ableHeader, post",
+  "sTable, scoreH",
+  "eader, sc",
+  "oreChart, followUps",
+  "])\nheader = CardHe",
+  "ader(\"r/unrealeng",
+  "ine This",
+  " Week\", \"Top posts",
+  " from the",
+  " free Re",
+  "ddit API\")\n$sub",
+  " = \"unrealengine\"",
+  "\npicker = FormControl",
+  "(\"Subreddit\",",
+  " Select(\"sub",
+  "reddit\", [Select",
+  "Item(\"unrealengine",
+  "\", \"r/unrealeng",
+  "ine\"), SelectItem",
+  "(\"gamedev\", \"r",
+  "/gamedev\"), S",
+  "electItem(\"",
+  "indiedev\",",
+  " \"r/indi",
+  "edev\")], \"",
+  "Choose a sub",
+  "reddit\", null",
+  ", $sub),",
+  " \"Changing this",
+  " re-fetches the",
+  " posts\")\nposts",
+  "Query = Query",
+  "(\"monid_run\",",
+  " {provider: \"sft",
+  "\", endpoint: \"",
+  "/free/reddit/",
+  "subreddit-posts",
+  "\", input: {subredd",
+  "it: $sub, sort",
+  ": \"top\", limit: ",
+  "10}}, {rows:",
+  " [], count: 0, mod",
+  "elUrl: \"\", output",
+  ": null, receipt: {",
+  "provider: \"\", endpo",
+  "int: \"\", costU",
+  "sd: 0,",
+  " latencyMs:",
+  " 0, status: ",
+  "\"\"}}, 300",
+  ")\ntableHe",
+  "ader = InlineH",
+  "eader(\"Top",
+  " Posts\", \"Title",
+  ", author, score and com",
+  "ment count\")\nposts",
+  "Table = Table([col",
+  "Title, colAuth",
+  "or, colScore, colCom",
+  "ments])\ncolTitle =",
+  " Col(\"Title\", posts",
+  "Query.rows.title",
+  ", \"string\")\ncolAu",
+  "thor = Col(\"Author",
+  "\", postsQuery.r",
+  "ows.author, \"string\")",
+  "\ncolScore = Col(\"",
+  "Score\", postsQuery.",
+  "rows.score, \"number\")",
+  "\ncolComments = Col",
+  "(\"Comments\", posts",
+  "Query.rows.",
+  "num_comments, \"number",
+  "\")\nscoreHe",
+  "ader = InlineHe",
+  "ader(\"Score by Post",
+  "\", \"Upvotes",
+  " for each top post\")\nsc",
+  "oreChart = Bar",
+  "Chart(postsQu",
+  "ery.rows.title, [",
+  "scoreSeries],",
+  " \"grouped\", \"",
+  "Post\", \"Score\")",
+  "\nscoreSeries =",
+  " Series(\"Score\", post",
+  "sQuery.rows",
+  ".score)\nfollowUps",
+  " = FollowUpB",
+  "lock([fu1,",
+  " fu2])\nfu",
+  "1 = FollowU",
+  "pItem(\"Switch the",
+  " picker to r",
+  "/gamed",
+  "ev\")\nf",
+  "u2 =",
+  " FollowU",
+  "pItem(\"",
+  "Summarize the main",
+  " themes in these top",
+  " posts\")"
+ ],
+ "deltaTimesMs": [
+  3512,
+  3593,
+  3593,
+  3594,
+  3594,
+  3610,
+  3628,
+  3650,
+  3672,
+  3693,
+  3710,
+  3735,
+  3755,
+  3776,
+  3798,
+  3828,
+  3842,
+  3869,
+  3893,
+  4116,
+  4128,
+  4133,
+  4135,
+  4150,
+  4150,
+  4152,
+  4152,
+  4174,
+  4209,
+  4218,
+  4219,
+  4220,
+  4221,
+  4223,
+  4280,
+  4280,
+  4280,
+  4288,
+  4310,
+  4329,
+  4349,
+  4373,
+  4396,
+  4421,
+  4451,
+  4468,
+  4484,
+  4504,
+  4523,
+  4568,
+  4568,
+  4787,
+  4792,
+  4795,
+  4795,
+  4796,
+  4797,
+  4798,
+  4801,
+  4801,
+  4803,
+  4861,
+  4863,
+  4863,
+  4873,
+  4896,
+  4919,
+  4948,
+  4961,
+  5027,
+  5135,
+  5142,
+  5150,
+  5163,
+  5172,
+  5181,
+  5181,
+  5181,
+  5182,
+  5207,
+  5276,
+  5276,
+  5276,
+  5283,
+  5404,
+  5404,
+  5404,
+  5404,
+  5404,
+  5409,
+  5431,
+  5452,
+  5479,
+  5498,
+  5519,
+  5540,
+  5562,
+  5584,
+  5604,
+  5627,
+  5646,
+  5669,
+  5692,
+  5711,
+  5735,
+  5755,
+  5775,
+  5796,
+  5815,
+  5835,
+  5859,
+  5883,
+  5906,
+  5928
+ ],
+ "monid": [
+  {
+   "method": "POST",
+   "path": "/v1/run",
+   "status": 200,
+   "delayMs": 1100,
+   "body": {
+    "runId": "01JFSAMPLEREDDIT0000000000",
+    "provider": "sft",
+    "endpoint": "/free/reddit/subreddit-posts",
+    "tenantId": "tnt_01JFSAMPLE0000000000000000",
+    "status": "COMPLETED",
+    "providerResponse": {
+     "httpStatus": 200
+    },
+    "price": {
+     "type": "PER_CALL",
+     "amount": {
+      "value": 0.0,
+      "currency": "USD"
+     }
+    },
+    "cost": {
+     "value": 0.0,
+     "currency": "USD"
+    },
+    "billing": {
+     "reportedCost": {
+      "currency": "USD",
+      "value": 0,
+      "unit": "MICRO_DOLLAR"
+     }
+    },
+    "billedUnits": 1,
+    "output": {
+     "subreddit": "unrealengine",
+     "sort": "top",
+     "posts": [
+      {
+       "title": "Nanite foliage finally runs well on my mid-range GPU - settings inside",
+       "author": "foliage_wrangler",
+       "score": 2412,
+       "num_comments": 188,
+       "url": "https://www.reddit.com/r/unrealengine/top/",
+       "subreddit": "unrealengine"
+      },
+      {
+       "title": "I rebuilt my whole UI in Slate and it streams in while the AI types",
+       "author": "slate_enjoyer",
+       "score": 1876,
+       "num_comments": 141,
+       "url": "https://www.reddit.com/r/unrealengine/top/",
+       "subreddit": "unrealengine"
+      },
+      {
+       "title": "PCG + World Partition: 16 km2 of forest in one afternoon",
+       "author": "procgen_paul",
+       "score": 1533,
+       "num_comments": 97,
+       "url": "https://www.reddit.com/r/unrealengine/top/",
+       "subreddit": "unrealengine"
+      },
+      {
+       "title": "MetaHuman Animator on a webcam - surprisingly usable",
+       "author": "facecap_frank",
+       "score": 1204,
+       "num_comments": 86,
+       "url": "https://www.reddit.com/r/unrealengine/top/",
+       "subreddit": "unrealengine"
+      },
+      {
+       "title": "Lumen in interiors: what fixed our light leaks",
+       "author": "bounce_light",
+       "score": 987,
+       "num_comments": 64,
+       "url": "https://www.reddit.com/r/unrealengine/top/",
+       "subreddit": "unrealengine"
+      },
+      {
+       "title": "Mover 2.0 vs Character Movement for networked games",
+       "author": "netcode_nora",
+       "score": 742,
+       "num_comments": 112,
+       "url": "https://www.reddit.com/r/unrealengine/top/",
+       "subreddit": "unrealengine"
+      }
+     ]
+    },
+    "resultCount": 6
+   },
+   "provider": "sft",
+   "endpoint": "/free/reddit/subreddit-posts",
+   "input": {
+    "body": {
+     "subreddit": "unrealengine",
+     "sort": "top"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/v1/run",
+   "status": 200,
+   "delayMs": 1250,
+   "body": {
+    "runId": "01JFSAMPLEREDDIT0000000001",
+    "provider": "sft",
+    "endpoint": "/free/reddit/subreddit-posts",
+    "tenantId": "tnt_01JFSAMPLE0000000000000000",
+    "status": "COMPLETED",
+    "providerResponse": {
+     "httpStatus": 200
+    },
+    "price": {
+     "type": "PER_CALL",
+     "amount": {
+      "value": 0.0,
+      "currency": "USD"
+     }
+    },
+    "cost": {
+     "value": 0.0,
+     "currency": "USD"
+    },
+    "billing": {
+     "reportedCost": {
+      "currency": "USD",
+      "value": 0,
+      "unit": "MICRO_DOLLAR"
+     }
+    },
+    "billedUnits": 1,
+    "output": {
+     "subreddit": "gamedev",
+     "sort": "top",
+     "posts": [
+      {
+       "title": "Our wishlist curve after the Steam Next Fest demo",
+       "author": "indie_ivan",
+       "score": 3120,
+       "num_comments": 402,
+       "url": "https://www.reddit.com/r/gamedev/top/",
+       "subreddit": "gamedev"
+      },
+      {
+       "title": "A tiny save system that survived three refactors",
+       "author": "patch_notes",
+       "score": 1450,
+       "num_comments": 133,
+       "url": "https://www.reddit.com/r/gamedev/top/",
+       "subreddit": "gamedev"
+      },
+      {
+       "title": "How we cut our build times in half with a cache server",
+       "author": "ci_cassie",
+       "score": 1288,
+       "num_comments": 91,
+       "url": "https://www.reddit.com/r/gamedev/top/",
+       "subreddit": "gamedev"
+      },
+      {
+       "title": "Playtesters never read tutorials. Here is what worked instead",
+       "author": "ux_ulla",
+       "score": 1104,
+       "num_comments": 154,
+       "url": "https://www.reddit.com/r/gamedev/top/",
+       "subreddit": "gamedev"
+      },
+      {
+       "title": "Shipping on six platforms with a team of four",
+       "author": "port_pete",
+       "score": 965,
+       "num_comments": 77,
+       "url": "https://www.reddit.com/r/gamedev/top/",
+       "subreddit": "gamedev"
+      },
+      {
+       "title": "Free sound effects I keep coming back to",
+       "author": "foley_fin",
+       "score": 811,
+       "num_comments": 59,
+       "url": "https://www.reddit.com/r/gamedev/top/",
+       "subreddit": "gamedev"
+      }
+     ]
+    },
+    "resultCount": 6
+   },
+   "provider": "sft",
+   "endpoint": "/free/reddit/subreddit-posts",
+   "input": {
+    "body": {
+     "subreddit": "gamedev",
+     "sort": "top"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/v1/run",
+   "status": 200,
+   "delayMs": 1400,
+   "body": {
+    "runId": "01JFSAMPLEREDDIT0000000002",
+    "provider": "sft",
+    "endpoint": "/free/reddit/subreddit-posts",
+    "tenantId": "tnt_01JFSAMPLE0000000000000000",
+    "status": "COMPLETED",
+    "providerResponse": {
+     "httpStatus": 200
+    },
+    "price": {
+     "type": "PER_CALL",
+     "amount": {
+      "value": 0.0,
+      "currency": "USD"
+     }
+    },
+    "cost": {
+     "value": 0.0,
+     "currency": "USD"
+    },
+    "billing": {
+     "reportedCost": {
+      "currency": "USD",
+      "value": 0,
+      "unit": "MICRO_DOLLAR"
+     }
+    },
+    "billedUnits": 1,
+    "output": {
+     "subreddit": "Unity3D",
+     "sort": "top",
+     "posts": [
+      {
+       "title": "Entities 1.4 performance notes from our RTS",
+       "author": "ecs_eva",
+       "score": 1321,
+       "num_comments": 102,
+       "url": "https://www.reddit.com/r/Unity3D/top/",
+       "subreddit": "Unity3D"
+      },
+      {
+       "title": "Shader Graph trick for stylised water",
+       "author": "toon_tom",
+       "score": 1102,
+       "num_comments": 58,
+       "url": "https://www.reddit.com/r/Unity3D/top/",
+       "subreddit": "Unity3D"
+      },
+      {
+       "title": "Addressables: the setup that finally made sense to us",
+       "author": "bundle_bea",
+       "score": 876,
+       "num_comments": 71,
+       "url": "https://www.reddit.com/r/Unity3D/top/",
+       "subreddit": "Unity3D"
+      },
+      {
+       "title": "Splines package for roads and rails",
+       "author": "rail_rob",
+       "score": 640,
+       "num_comments": 33,
+       "url": "https://www.reddit.com/r/Unity3D/top/",
+       "subreddit": "Unity3D"
+      },
+      {
+       "title": "UI Toolkit runtime: a year in production",
+       "author": "uitk_ui",
+       "score": 598,
+       "num_comments": 49,
+       "url": "https://www.reddit.com/r/Unity3D/top/",
+       "subreddit": "Unity3D"
+      },
+      {
+       "title": "Netcode for GameObjects lag compensation write-up",
+       "author": "rollback_ray",
+       "score": 512,
+       "num_comments": 44,
+       "url": "https://www.reddit.com/r/Unity3D/top/",
+       "subreddit": "Unity3D"
+      }
+     ]
+    },
+    "resultCount": 6
+   },
+   "provider": "sft",
+   "endpoint": "/free/reddit/subreddit-posts",
+   "input": {
+    "body": {
+     "subreddit": "Unity3D",
+     "sort": "top"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/v1/run",
+   "status": 200,
+   "delayMs": 1550,
+   "body": {
+    "runId": "01JFSAMPLEREDDIT0000000003",
+    "provider": "sft",
+    "endpoint": "/free/reddit/subreddit-posts",
+    "tenantId": "tnt_01JFSAMPLE0000000000000000",
+    "status": "COMPLETED",
+    "providerResponse": {
+     "httpStatus": 200
+    },
+    "price": {
+     "type": "PER_CALL",
+     "amount": {
+      "value": 0.0,
+      "currency": "USD"
+     }
+    },
+    "cost": {
+     "value": 0.0,
+     "currency": "USD"
+    },
+    "billing": {
+     "reportedCost": {
+      "currency": "USD",
+      "value": 0,
+      "unit": "MICRO_DOLLAR"
+     }
+    },
+    "billedUnits": 1,
+    "output": {
+     "subreddit": "godot",
+     "sort": "top",
+     "posts": [
+      {
+       "title": "Godot 4 jam postmortem: 48 hours, 3 people",
+       "author": "jam_jules",
+       "score": 1677,
+       "num_comments": 120,
+       "url": "https://www.reddit.com/r/godot/top/",
+       "subreddit": "godot"
+      },
+      {
+       "title": "GDScript vs C# performance in our bullet hell",
+       "author": "bullet_bo",
+       "score": 1240,
+       "num_comments": 168,
+       "url": "https://www.reddit.com/r/godot/top/",
+       "subreddit": "godot"
+      },
+      {
+       "title": "A clean state machine pattern with signals",
+       "author": "signal_sam",
+       "score": 1012,
+       "num_comments": 66,
+       "url": "https://www.reddit.com/r/godot/top/",
+       "subreddit": "godot"
+      },
+      {
+       "title": "Our 2D lighting setup with normal maps",
+       "author": "pixel_pia",
+       "score": 903,
+       "num_comments": 41,
+       "url": "https://www.reddit.com/r/godot/top/",
+       "subreddit": "godot"
+      },
+      {
+       "title": "Exporting to web: what to watch out for",
+       "author": "wasm_will",
+       "score": 744,
+       "num_comments": 59,
+       "url": "https://www.reddit.com/r/godot/top/",
+       "subreddit": "godot"
+      },
+      {
+       "title": "Tilemap layers for a metroidvania",
+       "author": "metroid_mo",
+       "score": 688,
+       "num_comments": 37,
+       "url": "https://www.reddit.com/r/godot/top/",
+       "subreddit": "godot"
+      }
+     ]
+    },
+    "resultCount": 6
+   },
+   "provider": "sft",
+   "endpoint": "/free/reddit/subreddit-posts",
+   "input": {
+    "body": {
+     "subreddit": "godot",
+     "sort": "top"
+    }
+   }
+  }
+ ],
+ "monidSource": "sample",
+ "order": 1
+}

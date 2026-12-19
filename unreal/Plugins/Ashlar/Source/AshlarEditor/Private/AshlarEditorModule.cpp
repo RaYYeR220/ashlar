@@ -3,7 +3,7 @@
 // and 3D models, and @PlaceInWorld dropping a model into the level (undoable).
 //
 // Command line, for scripted screenshots:
-//   -AshlarEditorShot=<png> [-AshlarEditorPrompt="..."] [-AshlarEditorShotExit]
+//   -AshlarEditorShot=<png> [-AshlarEditorPrompt="..."] [-AshlarEditorCapture=<replay>] [-AshlarEditorShotExit]
 // opens the tab once the editor is up, sends the prompt, waits for the answer and saves the
 // editor window.
 
@@ -231,7 +231,13 @@ private:
 		case 1:
 			if (ShotClock > 2.f)
 			{
-				if (!ShotPrompt.IsEmpty())
+				FString CaptureFile;
+				if (!ShotPrompt.IsEmpty() && FParse::Value(FCommandLine::Get(), TEXT("AshlarEditorCapture="), CaptureFile))
+				{
+					// Record the answer as a replay too (Ashlar.Capture saves it when it is done).
+					GEngine->Exec(nullptr, *FString::Printf(TEXT("Ashlar.Capture %s %s"), *CaptureFile, *ShotPrompt));
+				}
+				else if (!ShotPrompt.IsEmpty())
 				{
 					if (const TSharedPtr<SAshlarChatPanel> Panel = SAshlarChatPanel::GetLastPanel())
 					{

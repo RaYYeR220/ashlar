@@ -53,6 +53,8 @@ namespace AshlarUnrealLibrary
 			return Profile;
 		}
 		Profile.Id = TEXT("ashlar-unreal");
+		// After tool calls, models like to explain what they found; a chat answer here is only the program.
+		Profile.ExtraRules.Add(TEXT("Reply with the openui-lang program only, starting with `root = Card(`: no explanation before or after it, also after tool calls."));
 		Profile.Spec = Spec;
 		Profile.Library = Loaded.library;
 		const TSharedRef<FAshlarComponentRegistry> Registry = FAshlarComponentRegistry::CreateStandard();

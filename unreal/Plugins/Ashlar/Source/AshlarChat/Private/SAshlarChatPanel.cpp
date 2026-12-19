@@ -1,6 +1,8 @@
 #include "SAshlarChatPanel.h"
 
 #include "AshlarChat.h"
+#include "AshlarLang.h"
+#include "AshlarViewContext.h"
 #include "AshlarMonidTools.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -16,6 +18,8 @@
 #include "Widgets/SAshlarPanel.h"
 #include "Widgets/SAshlarTextInput.h"
 #include "Widgets/SBoxPanel.h"
+
+#include <ashlar/runtime.h>
 
 #define LOCTEXT_NAMESPACE "AshlarChatPanel"
 
@@ -151,7 +155,7 @@ void SAshlarChatPanel::Construct(const FArguments& InArgs)
 				SAssignNew(Scroll, SScrollBox)
 				.ScrollBarStyle(&FAshlarStyle::Get().GetWidgetStyle<FScrollBarStyle>("Ashlar.ScrollBar"))
 				+ SScrollBox::Slot()
-				.HAlign(HAlign_Center)
+				.HAlign(MaxContentWidth > 0.f ? HAlign_Center : HAlign_Fill)
 				.Padding(Side, AshlarTokens::SpaceM, Side, AshlarTokens::SpaceXl)
 				[
 					SNew(SBox)
@@ -163,7 +167,7 @@ void SAshlarChatPanel::Construct(const FArguments& InArgs)
 			]
 			+ SVerticalBox::Slot()
 			.AutoHeight()
-			.HAlign(HAlign_Center)
+			.HAlign(MaxContentWidth > 0.f ? HAlign_Center : HAlign_Fill)
 			.Padding(Side, 0.f, Side, bCompact ? AshlarTokens::SpaceM : AshlarTokens::SpaceL)
 			[
 				SNew(SBox)
@@ -241,6 +245,7 @@ void SAshlarChatPanel::Construct(const FArguments& InArgs)
 		{
 			View->Receipts->AddSlot().AutoHeight().Padding(0.f, 2.f)[MakeReceiptRow(Receipt)];
 			View->Receipts->SetVisibility(EVisibility::Visible);
+			ScrollToEndSoon();
 		}
 	});
 	Conversation->OnChanged.AddSPLambda(this, [this]()
@@ -710,14 +715,21 @@ void SAshlarChatPanel::RefreshTurn(int32 TurnIndex)
 void SAshlarChatPanel::RefreshSuggestions()
 {
 	Suggestions->ClearChildren();
-	for (const FString& Prompt : Conversation->GetSuggestions(bCompact ? 4 : 6))
+	// A fresh chat offers every recorded prompt; later, only the follow-ups of the answer on screen.
+	const bool bFresh = Conversation->GetTurns().Num() == 0;
+	TArray<FString> Prompts = Conversation->GetSuggestions(bFresh ? (bCompact ? 4 : 6) : 3);
+	if (!bFresh)
+	{
+		Prompts = Conversation->GetFollowUpSuggestions(3);
+	}
+	for (const FString& Prompt : Prompts)
 	{
 		Suggestions->AddSlot()
 		[
 			SNew(SAshlarButton)
 			.Variant(EAshlarButtonVariant::Secondary)
 			.Size(EAshlarButtonSize::Small)
-			.Text(FText::FromString(Prompt.Len() > 72 ? Prompt.Left(70) + TEXT("\u2026") : Prompt))
+			.Text(FText::FromString(Prompt.Len() > 64 ? Prompt.Left(62).TrimEnd() + TEXT("\u2026") : Prompt))
 			.ToolTipText(FText::FromString(Prompt))
 			.OnClicked(FSimpleDelegate::CreateLambda([this, Prompt]() { Submit(Prompt); }))
 		];
@@ -774,6 +786,41 @@ TOptional<float> SAshlarChatPanel::GetBudgetFraction() const
 		return {};
 	}
 	return static_cast<float>(Monid->GetSpentUsd() / Monid->GetBudgetUsd());
+}
+
+void SAshlarChatPanel::ScrollToBottom()
+{
+	Scroll->ScrollToEnd();
+}
+
+bool SAshlarChatPanel::PressButton(const FString& Label)
+{
+	for (int32 Turn = Conversation->GetTurns().Num() - 1; Turn >= 0; --Turn)
+	{
+		const TSharedPtr<SAshlarSurface> Surface = GetSurface(Turn);
+		ashlar::Runtime* Runtime = Surface.IsValid() ? Surface->GetRuntime() : nullptr;
+		if (!Runtime)
+		{
+			continue;
+		}
+		for (const ashlar::RenderNode& Node : Runtime->tree().nodes)
+		{
+			if (!Node.element || Node.element->typeName != "Button")
+			{
+				continue;
+			}
+			const ashlar::Value* Text = Node.element->props.find("label");
+			const FString Found = Text ? AshlarLang::ToFString(Text->asStringOr()) : FString();
+			if (Found.Contains(Label))
+			{
+				const ashlar::Value* Action = Node.element->props.find("action");
+				Runtime->triggerAction(AshlarLang::ToUtf8(Found), Surface->GetContext()->FormNameOf(Node.key), Action ? *Action : ashlar::Value());
+				return true;
+			}
+		}
+		return false;
+	}
+	return false;
 }
 
 FString SAshlarChatPanel::ExportTranscript() const

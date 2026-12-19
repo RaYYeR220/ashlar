@@ -50,6 +50,14 @@ public:
 	/** Writes the transcript to Saved/Ashlar/Transcripts and returns the path. */
 	FString ExportTranscript() const;
 
+	/**
+	 * Presses the first button of the latest answer whose label contains `Label`, as a click
+	 * would (scripted demos and screenshots). False when there is none.
+	 */
+	bool PressButton(const FString& Label);
+	/** Scrolls the conversation to its end. */
+	void ScrollToBottom();
+
 	/** The panel created last (console commands drive it: Ashlar.Ask, Ashlar.Capture). */
 	static TSharedPtr<SAshlarChatPanel> GetLastPanel() { return LastPanel.Pin(); }
 

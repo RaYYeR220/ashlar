@@ -182,6 +182,8 @@ public:
 	TArray<FAshlarChatMessage> BuildRequestMessages(int32 AssistantTurn) const;
 	/** Prompts that have a recorded answer (follow-ups of the last answer first). */
 	TArray<FString> GetSuggestions(int32 Max) const;
+	/** Recorded follow-ups of the answer on screen only. */
+	TArray<FString> GetFollowUpSuggestions(int32 Max) const;
 
 	/** The whole conversation as JSON: stored messages, model texts, steps, receipts, errors, timing. */
 	FString ExportTranscriptJson() const;

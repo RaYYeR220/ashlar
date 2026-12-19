@@ -243,6 +243,7 @@ TSharedRef<FJsonObject> FAshlarMonidTools::CardJson(const FAshlarMonidEndpoint& 
 	if (Card.P50Ms.IsSet()) Json->SetNumberField(TEXT("p50Ms"), FMath::RoundToDouble(*Card.P50Ms));
 	if (Card.P95Ms.IsSet()) Json->SetNumberField(TEXT("p95Ms"), FMath::RoundToDouble(*Card.P95Ms));
 	if (!Card.OfferLimits.IsEmpty()) Json->SetStringField(TEXT("limits"), AshlarMonidTools::Clip(Card.OfferLimits, 160));
+	if (!Card.OfferRegularEndpoint.IsEmpty()) Json->SetStringField(TEXT("regularEndpoint"), Card.OfferRegularEndpoint);
 	if (Card.Alternatives.Num() > 0)
 	{
 		TArray<TSharedPtr<FJsonValue>> Alternatives;
@@ -331,7 +332,7 @@ void FAshlarMonidTools::Inspect(const TSharedPtr<FJsonObject>& Args, FAshlarTool
 		if (const FAshlarMonidEndpoint* Card = FindCard(Provider, Endpoint))
 		{
 			const TSharedRef<FJsonObject> Out = CardJson(*Card, true);
-			Out->SetStringField(TEXT("inputSchema"), TEXT("unavailable without a Monid key: use the field names the description implies"));
+			Out->SetStringField(TEXT("inputSchema"), TEXT("not in the public catalog: use the field names the description implies (query, limit, ...); the host runs the endpoint when the UI asks"));
 			Done(FAshlarToolOutcome::Ok(Out));
 		}
 		else
@@ -380,6 +381,7 @@ void FAshlarMonidTools::ObserveResult(const FString& Name, const FString& Result
 		CardJson->TryGetNumberField(TEXT("priceUsd"), Card.PriceUsd);
 		CardJson->TryGetStringArrayField(TEXT("tags"), Card.Tags);
 		CardJson->TryGetStringField(TEXT("health"), Card.Health);
+		CardJson->TryGetStringField(TEXT("regularEndpoint"), Card.OfferRegularEndpoint);
 		Card.PriceType = TEXT("PER_CALL");
 		const TArray<TSharedPtr<FJsonValue>>* Alternatives = nullptr;
 		if (CardJson->TryGetArrayField(TEXT("alternatives"), Alternatives))

@@ -1,0 +1,326 @@
+{
+ "id": "monid-lantern-3d",
+ "user": "Generate a 3D lantern prop for my level with Monid text-to-3D: a prompt field and a Generate button then a 3D preview of the model and a Place in level button",
+ "library": "unreal",
+ "model": "claude-haiku-5-5",
+ "systemPromptHash": "437a438b53333587e079341db54689350b52282068183b8759f6f2616ce2c35e",
+ "capturedAt": "2026-12-19T16:39:08.716Z",
+ "provider": "Live · claude-haiku-5-5",
+ "usage": {
+  "prompt_tokens": 113569,
+  "completion_tokens": 808
+ },
+ "ttftMs": 759.6399001777172,
+ "totalMs": 7872.555799782276,
+ "toolRounds": [
+  {
+   "atMs": 1645,
+   "calls": [
+    {
+     "id": "toolu_01LvnjWMgPbtocHXyunq7nJC",
+     "name": "monid_discover",
+     "arguments": "{\"query\": \"text to 3D model generation\", \"limit\": 5}"
+    }
+   ],
+   "results": [
+    "{\"source\":\"public catalog (no key: no ranking or health)\",\"total\":0,\"endpoints\":[]}"
+   ],
+   "summaries": [
+    "monid_discover “text to 3D model generation” → 0 endpoints"
+   ]
+  },
+  {
+   "atMs": 4499,
+   "calls": [
+    {
+     "id": "toolu_01WoRpcVuqqWn8fbskbyqkDk",
+     "name": "monid_discover",
+     "arguments": "{\"query\": \"3D model generation from text prompt\", \"limit\": 6}"
+    },
+    {
+     "id": "toolu_01QtFamothfPJb5gRbz5v6if",
+     "name": "monid_discover",
+     "arguments": "{\"query\": \"generate 3D GLB model\", \"limit\": 6}"
+    }
+   ],
+   "results": [
+    "{\"source\":\"public catalog (no key: no ranking or health)\",\"total\":0,\"endpoints\":[]}",
+    "{\"source\":\"public catalog (no key: no ranking or health)\",\"total\":3,\"endpoints\":[{\"provider\":\"meshy\",\"endpoint\":\"/text-to-3d/preview\",\"name\":\"Generate 3D Mesh from Text\",\"description\":\"Turn a text prompt into an untextured 3D mesh (stage one of two).\",\"price\":\"$0.15 from\",\"priceUsd\":0.14999999999999999,\"tags\":[\"no-markup\"]},{\"provider\":\"meshy\",\"endpoint\":\"/multi-image-to-3d/generate\",\"name\":\"Generate 3D Model from Views\",\"description\":\"Turn 1–4 images of one object from different angles into a 3D model.\",\"price\":\"$0.15 from\",\"priceUsd\":0.14999999999999999,\"tags\":[\"no-markup\"]},{\"provider\":\"meshy\",\"endpoint\":\"/image-to-3d/generate\",\"name\":\"Generate 3D Model from Image\",\"description\":\"Turn one image of an object into a textured 3D model.\",\"price\":\"$0.15 from\",\"priceUsd\":0.14999999999999999,\"tags\":[\"no-markup\"]}]}"
+   ],
+   "summaries": [
+    "monid_discover “3D model generation from text prompt” → 0 endpoints",
+    "monid_discover “generate 3D GLB model” → 3 endpoints, top: meshy /text-to-3d/preview ($0.15 from)"
+   ]
+  },
+  {
+   "atMs": 5486,
+   "calls": [
+    {
+     "id": "toolu_015ffw37tnoTaEDkwWEnxJwh",
+     "name": "monid_inspect",
+     "arguments": "{\"provider\": \"meshy\", \"endpoint\": \"/text-to-3d/preview\"}"
+    }
+   ],
+   "results": [
+    "{\"provider\":\"meshy\",\"endpoint\":\"/text-to-3d/preview\",\"name\":\"Generate 3D Mesh from Text\",\"description\":\"Turn a text prompt into an untextured 3D mesh (stage one of two).\",\"price\":\"$0.15 from\",\"priceUsd\":0.14999999999999999,\"tags\":[\"no-markup\"],\"inputSchema\":\"not in the public catalog: use the field names the description implies (query, limit, ...); the host runs the endpoint when the UI asks\"}"
+   ],
+   "summaries": [
+    "monid_inspect meshy /text-to-3d/preview → catalog card"
+   ]
+  }
+ ],
+ "chunks": [
+  "root",
+  " = Card([header",
+  ", prom",
+  "ptField",
+  ", gen",
+  "Btn, status",
+  ", preview, placeBt",
+  "n])\nheader = CardH",
+  "eader(\"Lantern",
+  " Prop\", \"Generate a",
+  " 3D l",
+  "antern with Monid text-",
+  "to-3D\")\n$",
+  "pr",
+  "ompt = \"a",
+  " we",
+  "athered br",
+  "ass lantern with a gl",
+  "owing am",
+  "ber glass pan",
+  "el,",
+  " f",
+  "antasy game prop\"",
+  "\nprom",
+  "ptField = FormControl(\"",
+  "Prompt\", prom",
+  "ptInput, \"Describe",
+  " the l",
+  "antern you want\")",
+  "\npromptInput = T",
+  "extArea(\"prompt\",",
+  " \"e.g. a r",
+  "usty iron lantern with",
+  " a cand",
+  "le in",
+  "side\", 3, null",
+  ", $prompt)\ng",
+  "en = Mutation(\"mon",
+  "id_run\", {provider:",
+  " \"meshy\", endpo",
+  "int: \"/text-to-",
+  "3d/preview\", input:",
+  " {prompt: $promp",
+  "t}",
+  ", maxCost: 0",
+  ".3})\ngenBtn",
+  " = Button(\"Generate\",",
+  " Action([@Run(g",
+  "en)]), \"primary\")",
+  "\nstatus = gen.status ==",
+  " \"loading\" ? Text",
+  "Content(\"Generating your",
+  " l",
+  "antern model",
+  "...\") : gen.status ==",
+  " \"error\" ?",
+  " Callout(\"error",
+  "\", \"Gener",
+  "ation failed\", gen.error",
+  ") : null\npreview = ",
+  "ModelPreview(gen",
+  ".data.modelUrl",
+  ", \"Lantern\")",
+  "\nplaceBtn =",
+  " Button(\"Place in level\", @",
+  "PlaceInW",
+  "orld(gen.data.",
+  "modelUrl,",
+  " \"Lantern\"), \"",
+  "secondary\")"
+ ],
+ "deltaTimesMs": [
+  6454,
+  6580,
+  6580,
+  6580,
+  6580,
+  6580,
+  6584,
+  6606,
+  6646,
+  6653,
+  6665,
+  6688,
+  6707,
+  6727,
+  6750,
+  6767,
+  6796,
+  6809,
+  6831,
+  6849,
+  6869,
+  6891,
+  6919,
+  6930,
+  6950,
+  6972,
+  6994,
+  7013,
+  7035,
+  7052,
+  7074,
+  7096,
+  7115,
+  7139,
+  7157,
+  7234,
+  7234,
+  7234,
+  7259,
+  7260,
+  7279,
+  7298,
+  7320,
+  7340,
+  7359,
+  7381,
+  7403,
+  7423,
+  7443,
+  7462,
+  7484,
+  7506,
+  7523,
+  7544,
+  7578,
+  7584,
+  7605,
+  7625,
+  7649,
+  7668,
+  7688,
+  7711,
+  7728,
+  7749,
+  7772,
+  7792,
+  7809,
+  7830,
+  7850,
+  7871
+ ],
+ "monid": [
+  {
+   "method": "POST",
+   "path": "/v1/run",
+   "status": 202,
+   "delayMs": 650,
+   "body": {
+    "runId": "01JFSAMPLEMESHY000000000001",
+    "provider": "meshy",
+    "endpoint": "/text-to-3d/preview",
+    "status": "READY",
+    "price": {
+     "type": "PER_CALL",
+     "amount": {
+      "value": 0.15,
+      "currency": "USD"
+     }
+    },
+    "createdAt": "2026-12-19T16:40:00.000Z"
+   },
+   "provider": "meshy",
+   "endpoint": "/text-to-3d/preview"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/runs/01JFSAMPLEMESHY000000000001",
+   "status": 200,
+   "delayMs": 300,
+   "body": {
+    "runId": "01JFSAMPLEMESHY000000000001",
+    "provider": "meshy",
+    "endpoint": "/text-to-3d/preview",
+    "status": "RUNNING"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/v1/runs/01JFSAMPLEMESHY000000000001",
+   "status": 200,
+   "delayMs": 300,
+   "body": {
+    "runId": "01JFSAMPLEMESHY000000000001",
+    "provider": "meshy",
+    "endpoint": "/text-to-3d/preview",
+    "status": "RUNNING"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/v1/runs/01JFSAMPLEMESHY000000000001",
+   "status": 200,
+   "delayMs": 300,
+   "body": {
+    "runId": "01JFSAMPLEMESHY000000000001",
+    "provider": "meshy",
+    "endpoint": "/text-to-3d/preview",
+    "status": "RUNNING"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/v1/runs/01JFSAMPLEMESHY000000000001",
+   "status": 200,
+   "delayMs": 400,
+   "body": {
+    "runId": "01JFSAMPLEMESHY000000000001",
+    "provider": "meshy",
+    "endpoint": "/text-to-3d/preview",
+    "tenantId": "tnt_01JFSAMPLE0000000000000000",
+    "status": "COMPLETED",
+    "providerResponse": {
+     "httpStatus": 200
+    },
+    "price": {
+     "type": "PER_CALL",
+     "amount": {
+      "value": 0.15,
+      "currency": "USD"
+     }
+    },
+    "cost": {
+     "value": 0.15,
+     "currency": "USD"
+    },
+    "billing": {
+     "reportedCost": {
+      "currency": "USD",
+      "value": 150000,
+      "unit": "MICRO_DOLLAR"
+     }
+    },
+    "billedUnits": 1,
+    "output": {
+     "id": "sample-lantern",
+     "status": "SUCCEEDED",
+     "model_urls": {
+      "glb": {
+       "download_link": "ashlar-sample://lantern.glb",
+       "content_type": "model/gltf-binary",
+       "link_expires_at": "2026-12-20T16:40:00.000Z"
+      }
+     },
+     "texture_prompt": "weathered brass, glowing amber glass"
+    },
+    "resultCount": 1
+   }
+  }
+ ],
+ "monidSource": "sample",
+ "order": 2
+}

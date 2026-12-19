@@ -286,6 +286,23 @@ TArray<FString> FAshlarConversation::GetSuggestions(int32 Max) const
 	return Out;
 }
 
+TArray<FString> FAshlarConversation::GetFollowUpSuggestions(int32 Max) const
+{
+	TArray<FString> Out;
+	const FString Previous = LastReplayId();
+	if (Config.Replays.IsValid() && !Previous.IsEmpty())
+	{
+		for (const FAshlarReplayRecord* Record : Config.Replays->Suggestions(Config.ReplayLibraries, Previous, 0))
+		{
+			if (Record->After == Previous && Out.Num() < Max)
+			{
+				Out.AddUnique(Record->User);
+			}
+		}
+	}
+	return Out;
+}
+
 int32 FAshlarConversation::AddUserTurn(const FString& Message, const FString& ContextJson, bool bFromAction)
 {
 	FAshlarTurn& Turn = Turns.AddDefaulted_GetRef();
