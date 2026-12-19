@@ -156,7 +156,7 @@ void SAshlarChatPanel::Construct(const FArguments& InArgs)
 				.ScrollBarStyle(&FAshlarStyle::Get().GetWidgetStyle<FScrollBarStyle>("Ashlar.ScrollBar"))
 				+ SScrollBox::Slot()
 				.HAlign(MaxContentWidth > 0.f ? HAlign_Center : HAlign_Fill)
-				.Padding(Side, AshlarTokens::SpaceM, Side, AshlarTokens::SpaceXl)
+				.Padding(TAttribute<FMargin>::CreateSP(this, &SAshlarChatPanel::GetMessagesPadding))
 				[
 					SNew(SBox)
 					.WidthOverride(MaxContentWidth > 0.f ? MaxContentWidth : FOptionalSize())
@@ -543,7 +543,7 @@ void SAshlarChatPanel::AddTurnView(int32 TurnIndex)
 		[
 			SAssignNew(View.Footer, STextBlock)
 			.Font(FAshlarStyle::Font(EAshlarText::LabelXs))
-			.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralTertiary))
+			.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))
 			.OverflowPolicy(ETextOverflowPolicy::Ellipsis)
 		];
 
@@ -770,6 +770,16 @@ void SAshlarChatPanel::HandleHostEvent(const FAshlarHostEvent& Event, int32 Turn
 		return;
 	}
 	OnHostEvent.ExecuteIfBound(Event);
+}
+
+FMargin SAshlarChatPanel::GetMessagesPadding() const
+{
+	// The scroll bar takes its width beside the messages; the right padding gives it back so
+	// answers line up with the composer and the receipts below them.
+	const float Side = bCompact ? AshlarTokens::SpaceM : AshlarTokens::SpaceXl;
+	const FScrollBarStyle& Bar = FAshlarStyle::Get().GetWidgetStyle<FScrollBarStyle>("Ashlar.ScrollBar");
+	const float Gutter = Scroll.IsValid() && Scroll->GetViewFraction() < 1.f ? Bar.Thickness + 2.f * 2.f : 0.f;
+	return FMargin(Side, AshlarTokens::SpaceM, FMath::Max(0.f, Side - Gutter), AshlarTokens::SpaceXl);
 }
 
 FText SAshlarChatPanel::GetBudgetText() const

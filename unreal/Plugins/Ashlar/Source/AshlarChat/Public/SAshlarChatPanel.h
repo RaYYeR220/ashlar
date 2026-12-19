@@ -78,6 +78,7 @@ private:
 	TSharedRef<SWidget> MakeComposer(const FText& Placeholder);
 	void AddTurnView(int32 TurnIndex);
 	TSharedRef<SWidget> MakeStepRow(const FAshlarToolStep& Step) const;
+	FMargin GetMessagesPadding() const;
 	TSharedRef<SWidget> MakeReceiptRow(const FAshlarMonidReceipt& Receipt) const;
 	void RefreshTurn(int32 TurnIndex);
 	void RefreshSuggestions();
