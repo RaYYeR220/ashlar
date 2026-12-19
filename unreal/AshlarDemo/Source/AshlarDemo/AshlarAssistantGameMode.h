@@ -56,7 +56,8 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
-	virtual void BeginPlay() override;
+	/** Sets up after every actor of the level has begun play (the shots, the stage screen). */
+	virtual void StartPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:

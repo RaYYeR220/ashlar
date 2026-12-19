@@ -29,6 +29,11 @@ maps, volumetric fog, TSR): 9.0 ms a frame (GPU 7.2 ms) on the hero shot with th
 Without a key the chat answers from the recorded conversations in `Replays/` (the chips are the
 prompts that have one). Keys and providers work as described in `../README.md`.
 
+The same level as a standalone Shipping build: `../../tools/package/package-demo.ps1` writes
+`AshlarDemo-Win64.zip` (`AshlarDemo.exe`, the replays, programs, fonts and the lantern staged with it).
+It starts in Replay mode with no setup. `-AshlarShots` with `-AshlarScript` or `-AshlarSteps` works there
+too; the `~` console, `-ExecCmds` and the `exec:` step do not (Shipping compiles console commands out).
+
 | Input | |
 |---|---|
 | Right mouse (hold) over the level | look around; WASD / QE move while held |

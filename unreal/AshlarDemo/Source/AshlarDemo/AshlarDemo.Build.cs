@@ -26,5 +26,10 @@ public class AshlarDemo : ModuleRules
 			"RenderCore",
 			"Json",
 		});
+
+		// Read from disk at runtime (the chat's recorded answers, the gallery's kitchen-sink programs);
+		// staged next to the packaged game as loose files.
+		RuntimeDependencies.Add("$(ProjectDir)/Replays/*.json");
+		RuntimeDependencies.Add("$(ProjectDir)/Programs/*.oui");
 	}
 }

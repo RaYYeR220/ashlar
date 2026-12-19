@@ -121,9 +121,11 @@ AAshlarAssistantGameMode::AAshlarAssistantGameMode()
 	PrimaryActorTick.bCanEverTick = true;
 }
 
-void AAshlarAssistantGameMode::BeginPlay()
+void AAshlarAssistantGameMode::StartPlay()
 {
-	Super::BeginPlay();
+	// BeginPlay order between actors is not fixed (a cooked level differs from the editor's):
+	// after Super::StartPlay every actor of the level, the shots and the stage included, has begun.
+	Super::StartPlay();
 	UWorld* World = GetWorld();
 	UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
 	if (!Viewport)
