@@ -5,8 +5,8 @@ Real streamed answers, recorded from an OpenAI-compatible chat endpoint by
 a generation without a key or a network: push `chunks[i]` into the runtime at `deltaTimesMs[i]`
 and the panel builds exactly as it did live, with the model's own token boundaries and pacing.
 
-Every file here streams to a program with no error and a rendered root in the reference oracle
-(`@openuidev/lang-core` 1.3.1).
+The `game-*` and `pg-*` files stream to a program with no error and a rendered root in the reference
+oracle (`@openuidev/lang-core` 1.3.1).
 
 | File | Library | Model | Shows |
 | --- | --- | --- | --- |
@@ -22,6 +22,16 @@ Every file here streams to a program with no error and a rendered root in the re
 | `pg-game-graphics.json` | playground | claude-haiku-5-5 | graphics settings form: selects, radios, sliders, switches |
 | `game-new-game.json` | chat | qwen-4-35b-a3b | new game setup form with Start |
 | `game-bestiary.json` | chat | claude-haiku-5-5 | bestiary entry: lore, drops table, weakness radar |
+| `monid-reddit-pulse.json` | unreal | claude-haiku-5-5 | Monid discover + inspect, then a Query over the free Reddit API bound to a subreddit picker, a table and a chart |
+| `monid-lantern-3d.json` | unreal | claude-haiku-5-5 | Monid discover (3 searches) + inspect, a text-to-3D Mutation behind Generate, ModelPreview, @PlaceInWorld |
+| `monid-news-search.json` | unreal | claude-haiku-5-5 | TinyFish free web search through Monid; the free tier is rate limited and the run fails over to the regular endpoint |
+| `editor-level-overview.json` | editor | claude-haiku-5-5 | editor_level_stats + editor_list_actors on the template level, a chart and a table with focus buttons (Mutation) |
+
+The `monid-*` and `editor-*` files are whole conversation turns recorded by the plugin
+(`Ashlar.Capture`, `-AshlarEditorCapture`) with the system prompt the plugin builds. Their Monid
+run responses are samples (`"monidSource": "sample"`, written by `tools/replays/monid_samples.py`
+to the shapes of Monid's API reference) because no Monid key was available when they were
+recorded; discovery results in their tool rounds are real public-catalog responses.
 
 ## Format
 
@@ -42,5 +52,10 @@ One JSON object per file:
 | `sseEvents`, `reasoningChunks` | SSE `data:` events received, deltas that carried only reasoning text (0: reasoning was off) |
 | `finishReason`, `usage`, `costUsd` | as the endpoint reported them; cost from its list prices |
 | `capturedAt`, `error` | ISO time of the capture; `null` when the stream ended cleanly |
+| `toolRounds` | plugin captures: `[{atMs, calls: [{id, name, arguments}], results, summaries}]`, the model's tool rounds before the answer (`atMs` from the start of the turn) |
+| `monid` | `[{method, path, provider?, endpoint?, input?, status, delayMs, body}]`: Monid HTTP exchanges replayed for the program's runs (matched by endpoint, then input) |
+| `monidSource` | `live` (recorded) or `sample` |
+| `after` | the replay this one follows (answers only right after that answer) |
+| `order` | suggestion order (lower first; negative hides it) |
 
 Several chunks can share a timestamp: the endpoint sent their events in one network read.

@@ -55,7 +55,7 @@ namespace AshlarAssistant
 		}
 		if (Name == TEXT("news"))
 		{
-			return { TEXT("ask:Use the free TinyFish web search on Monid to find recent Unreal Engine 5.8 news and show the results as a list with a link for each"), TEXT("idle"), TEXT("wait:6"), TEXT("shot:chat-failover") };
+			return { TEXT("ask:Use the free TinyFish web search on Monid to find recent Unreal Engine 5.8 news and show the results as a list with a link for each"), TEXT("idle"), TEXT("wait:6"), TEXT("scroll"), TEXT("wait:0.5"), TEXT("shot:chat-failover") };
 		}
 		return {};
 	}

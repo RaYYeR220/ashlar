@@ -129,6 +129,17 @@ namespace AshlarEditor
 			.OnHostEvent_Static(&PlaceInWorld);
 	}
 
+	/** Opens the tab where the level editor's layout puts it (next to Details). */
+	static void OpenTab()
+	{
+		FLevelEditorModule& LevelEditor = FModuleManager::LoadModuleChecked<FLevelEditorModule>(TEXT("LevelEditor"));
+		const TSharedPtr<FTabManager> Tabs = LevelEditor.GetLevelEditorTabManager();
+		if (!Tabs.IsValid() || !Tabs->TryInvokeTab(TabId).IsValid())
+		{
+			FGlobalTabmanager::Get()->TryInvokeTab(TabId);
+		}
+	}
+
 	static TSharedRef<SDockTab> SpawnTab(const FSpawnTabArgs&)
 	{
 		return SNew(SDockTab)
@@ -186,7 +197,7 @@ public:
 			UToolMenu* Menu = UToolMenus::Get()->ExtendMenu(TEXT("LevelEditor.MainMenu.Window"));
 			FToolMenuSection& Section = Menu->FindOrAddSection(TEXT("Ashlar"), LOCTEXT("Section", "Ashlar"));
 			Section.AddMenuEntry(TEXT("OpenAshlar"), LOCTEXT("Open", "Ashlar"), LOCTEXT("OpenTip", "Open the Ashlar tab"), FSlateIcon(),
-				FUIAction(FExecuteAction::CreateLambda([]() { FGlobalTabmanager::Get()->TryInvokeTab(AshlarEditor::TabId); })));
+				FUIAction(FExecuteAction::CreateStatic(&AshlarEditor::OpenTab)));
 		}));
 
 		FString Shot;
@@ -223,7 +234,8 @@ private:
 		case 0:
 			if (ShotClock > 12.f && GEditor && FGlobalTabmanager::Get()->GetRootWindow().IsValid())
 			{
-				FGlobalTabmanager::Get()->TryInvokeTab(AshlarEditor::TabId);
+				FGlobalTabmanager::Get()->GetRootWindow()->Maximize();
+				AshlarEditor::OpenTab();
 				ShotStage = 1;
 				ShotClock = 0.f;
 			}

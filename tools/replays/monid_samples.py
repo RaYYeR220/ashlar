@@ -47,7 +47,7 @@ def exchange(provider, endpoint, body, status=200, delay=900, method="POST", pat
 SUBREDDITS = {
     "unrealengine": [
         ("Nanite foliage finally runs well on my mid-range GPU - settings inside", "foliage_wrangler", 2412, 188),
-        ("I rebuilt my whole UI in Slate and it streams in while the AI types", "slate_enjoyer", 1876, 141),
+        ("I rebuilt my whole UI in Slate and it streams in while the model types", "slate_enjoyer", 1876, 141),
         ("PCG + World Partition: 16 km2 of forest in one afternoon", "procgen_paul", 1533, 97),
         ("MetaHuman Animator on a webcam - surprisingly usable", "facecap_frank", 1204, 86),
         ("Lumen in interiors: what fixed our light leaks", "bounce_light", 987, 64),

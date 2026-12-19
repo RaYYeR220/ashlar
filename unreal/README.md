@@ -5,9 +5,23 @@ Ashlar turns it into real Slate widgets while it streams. Every component of Ope
 standard libraries (openui-chat and openui-playground from react-ui 0.20.7, 86 components) has
 a native view; a keyed reconciler applies each streamed chunk in place, so a widget is built
 once per node and a half-typed field keeps its text, caret and focus while the rest of the
-answer arrives. This folder holds the plugin (language core bridge, renderer, theme,
-primitives, network clients), a demo project with a gallery and kitchen-sink programs, and the
-build, screenshot and test scripts.
+answer arrives. Around the renderer sits the product: a conversation loop with the model (the
+OpenUI Gateway, any OpenAI-compatible endpoint, or recorded replays with no key at all), Monid
+as the live data and action layer of the generated UI, Unreal-native components (a 3D model
+preview and placing a model in the level), and an Unreal Editor tab where the open level is a
+tool. This folder holds the plugin, a demo project (the in-game assistant, a gallery and
+kitchen-sink programs), and the build, screenshot and test scripts.
+
+| In the game: Monid data bound into a table and a chart, with its receipt | A 3D prop generated through Monid, previewed and placed in the level |
+|---|---|
+| ![Reddit pulse through Monid's free API](../docs/media/product/chat-monid-dark.png) | ![ModelPreview and Place in level](../docs/media/product/model-preview-light.png) |
+| ![Free tier rate limited, failover to the regular endpoint](../docs/media/product/chat-failover-light.png) | ![The same, dark](../docs/media/product/model-preview-dark.png) |
+
+The editor tab, docked next to Details, answering about the open level with its own tools:
+
+![Ashlar tab in the Unreal Editor](../docs/media/product/editor-tab.png)
+
+The renderer on the kitchen-sink programs:
 
 | Finished | Mid-stream |
 |---|---|
@@ -29,12 +43,14 @@ The primitives on their own (`Charts` ... `Layout` pages of the gallery):
 unreal/
   build.ps1  shot.ps1  test.ps1
   AshlarDemo/                    C++ demo project (uses ../Plugins via AdditionalPluginDirectories)
-    Source/AshlarDemo/           gallery game mode, SAshlarGallery, SAshlarStreamPage, console commands
+    Source/AshlarDemo/           assistant game mode (default), gallery game mode, SAshlarGallery, console commands
     Programs/                    kitchen-sink OpenUI Lang programs (every component, every enum value)
-    Replays/                     recorded model streams (real chunks) for key-less replay
+    Replays/                     recorded conversations (real model chunks, tool rounds, Monid exchanges)
   Plugins/Ashlar/
     Resources/Fonts/             Inter, JetBrains Mono (OFL); Lucide icon font + code points (ISC)
-    Resources/Libraries/         openui-chat and openui-playground LibrarySpecs (copies of spec/libraries)
+    Resources/Libraries/         openui-chat and openui-playground LibrarySpecs, official prompt options (copies of spec/libraries)
+    Resources/Models/            lantern.glb, the test and sample model (tools/models/make_lantern.py)
+    Content/Materials/           M_AshlarModel, the runtime model material (built by Ashlar.BuildModelMaterial)
     Source/AshlarLang/           the OpenUI Lang core (../core, compiled in place) + its engine bridge
     Source/AshlarRenderer/
       Public/                    registry, reconciler, view interface, SAshlarSurface, UAshlarWidget, AAshlarPanelActor
@@ -49,7 +65,9 @@ unreal/
       Public/Image/              image cache
       Public/Net/                SSE parser/client, chat client, Monid client, HTTP transport
       Private/Tests/             automation tests
-    Source/AshlarEditor/         editor module: Window > Tools > Ashlar tab
+    Source/AshlarChat/           conversation, replay, prompt building, tool hub, Monid tools, SAshlarChatPanel, UAshlarConversation
+    Source/AshlarScene/          glTF/GLB loader (cgltf, MIT), model viewport, ModelPreview view, AAshlarModelActor, Unreal library
+    Source/AshlarEditor/         editor module: the Ashlar tab, level and asset tools, model material builder
 ```
 
 ## Build, run, test
@@ -62,14 +80,21 @@ Requires UE 5.8 (`D:\Epic\UE_5.8\UE_5.8` by default, or set `UE_ROOT`) and Visua
 ./shot.ps1              # gallery pages in light and dark -> Saved/Shots/*.png
 ./shot.ps1 -Pages charts,forms -Themes dark
 ./shot.ps1 -Renderer    # the kitchen-sink programs, finished and mid-stream (report@38, studio@55)
+./shot.ps1 -Assistant monid,model,news   # the in-game assistant on its recorded conversations
 ./test.ps1              # automation tests -> ../results/unreal-tests.json, coverage.json, streaming.json
 ```
 
-Run the gallery interactively:
+Run the assistant (the project's default game mode) or the gallery:
 
 ```powershell
 & "$env:UE_ROOT\Engine\Binaries\Win64\UnrealEditor.exe" AshlarDemo\AshlarDemo.uproject -game -windowed -ResX=1600 -ResY=900
+& "$env:UE_ROOT\Engine\Binaries\Win64\UnrealEditor.exe" AshlarDemo\AshlarDemo.uproject "/Engine/Maps/Templates/Template_Default?game=/Script/AshlarDemo.AshlarGalleryGameMode" -game -windowed
 ```
+
+With no key set the assistant runs in Replay mode (labelled in its header): the suggestion
+chips are prompts with a recorded answer, and anything else gets a clear "no recorded answer".
+`-AshlarProvider=replay|gateway|compatible|auto` overrides the provider. In the editor, open
+Window > Ashlar.
 
 The `Report`, `Trip`, `Signup` and `Studio` pages stream the kitchen-sink programs into an
 `SAshlarSurface` at about 70 tokens a second (`Replay stream`), with live reconcile counters.
@@ -84,6 +109,177 @@ Tests run headless the same way the scripts do:
 ```powershell
 UnrealEditor-Cmd.exe AshlarDemo\AshlarDemo.uproject -nullrhi -unattended -ExecCmds="Automation RunTests Ashlar;Quit"
 ```
+
+## Conversations
+
+`FAshlarConversation` (plain C++, `AshlarChat`) runs the turns; `SAshlarChatPanel` shows them,
+and `UAshlarConversation` is the same for Blueprints and UMG (bind an `UAshlarWidget`, call
+`Send`).
+
+```cpp
+FAshlarConversationConfig Config = FAshlarConversationConfig::FromSettings(
+    AshlarUnrealLibrary::MakeProfile(),          // openui-chat + ModelPreview + @PlaceInWorld
+    { TEXT("unreal") }, Replays);               // replay libraries this conversation answers from
+TSharedRef<FAshlarToolHub> Tools = MakeShared<FAshlarToolHub>();
+Tools->Add(Monid);                              // FAshlarMonidTools
+TSharedRef<FAshlarConversation> Chat = FAshlarConversation::Create(Config, Tools);
+Chat->AttachMonid(Monid);                       // receipts are attributed to turns
+SNew(SAshlarChatPanel).Conversation(Chat).Monid(Monid).OnHostEvent_Lambda(...);   // custom actions
+```
+
+- **Provider.** `Auto` (default) uses the OpenUI Gateway when `THESYS_API_KEY` is set, else
+  the OpenAI-compatible endpoint when its key is set (Venice by default), else Replay. In
+  Gateway cloud mode the system message is the `]]>openui:config` block from the core's
+  `generateCloudConfig` (the Gateway writes the prompt and Autofix validates); otherwise the
+  system prompt is the core's `generateSystemPrompt` over the profile's LibrarySpec, the
+  library's official prompt options (`Resources/Libraries/prompt-options.json`), the program
+  tools (`PromptOptions.tools`) and the tool sets' rules.
+- **Tool rounds.** Before it writes UI the model may call functions (up to `MaxToolRounds`,
+  3): `tool_calls` are accumulated from the stream, run through the tool hub, and sent back as
+  `tool` messages; prose written before a tool call is dropped. Each call shows as a step line
+  above the answer.
+- **The answer** streams chunk by chunk into its own `SAshlarSurface`; earlier answers stay live.
+- **Actions.** A `continue_conversation` event becomes the next user turn as prompt.md 6.3
+  says: stored as `]]>openui:content` + `]]>openui:context` `["User clicked: <message>",
+  formState, context]`, and sent as `<message>\ncontext and form values = <that JSON>`.
+- **Errors.** The surface's error list (language.md 8.3 objects) is kept with the answer and
+  sent with the next request (prompt.md 6.2).
+- **Storage.** Answers are stored as `]]>openui:content?library=<id>` ... `]]>openui:end`; a
+  regenerated answer appends a new content section (the last one wins); a cancelled one has no
+  `end` line. The model sees the programs only.
+- **Cancel, regenerate, transcript.** The transcript (JSON: stored messages, model texts,
+  steps, receipts, errors, timing, the Monid budget) goes to `Saved/Ashlar/Transcripts`.
+
+### Replay
+
+Replays (`AshlarDemo/Replays/*.json`, format in its README) are whole assistant turns: the
+model's chunks with their arrival times, the tool rounds (calls, results, summaries) and the
+Monid HTTP exchanges its program made. `FAshlarReplayPlayer` plays them on the recorded clock
+(times divided by `ReplaySpeed`), so the surface gets the same chunks at the same pace as the
+live stream. A prompt is matched to a replay exactly (normalized), then by shared words; a
+replay with `after` answers only right after that replay's answer (a follow-up). Replayed Monid
+runs go through the real client against the recorded exchanges (`FAshlarReplayHttpTransport`,
+matched by endpoint and input), so budget, headers, polling, failover and receipts behave as
+live.
+
+`Ashlar.Capture <file> <prompt>` records a live turn into a replay (in game or editor), and
+`-AshlarEditorCapture=<file>` does it from the editor's scripted screenshot. The three Monid
+conversations and the editor conversation were recorded live with `claude-haiku-5-5`
+(Venice); discovery went to Monid's public catalog. Their Monid **run** responses are samples
+written to the API reference's shapes (`tools/replays/monid_samples.py`, `"monidSource":
+"sample"`) because no Monid key was available at capture time; recording with
+`MONID_API_KEY` set replaces them with live exchanges.
+
+## Monid
+
+`FAshlarMonidTools` (`AshlarChat`) is a tool set for both callers:
+
+| Tool | Caller | What it does |
+|---|---|---|
+| `monid_discover(query, tags?, limit?)` | model | ranked cards from `POST /v1/discover/endpoints` (price, tags, health, p50/p95, alternatives, free-tier limits); without a key, Monid's public catalog (`GET /public/v1/endpoints`) |
+| `monid_inspect(provider, endpoint)` | model | input schema, output notes, price, health (`POST /v1/inspect`) |
+| `monid_run(provider, endpoint, input, maxCost?)` | program | `Query("monid_run", ...)` binds live data (re-runs when a `$variable` in `input` changes); `Mutation("monid_run", ...)` behind `@Run` for paid actions |
+
+A run returns `{rows, count, modelUrl?, output, receipt}`: `rows` is the first list of records in
+the provider's output (what tables and charts bind to), `modelUrl` a generated GLB/glTF if any.
+
+- **Cost ceiling.** `maxCost` is the program's value capped by `MonidMaxCostPerCallUsd`
+  (written with at most 6 decimals); an endpoint whose known per-call price is above it is
+  refused before sending.
+- **Budget.** The session budget (`MonidSessionBudgetUsd`) reserves each run's ceiling before
+  the request leaves; a run that could exceed it is refused with the reason, and the refusal
+  gets a receipt too. The header shows spent of budget with a meter.
+- **Idempotency-Key** on every run: the same request in the same turn within 30 s (one user
+  action, a re-render, a double click) reuses its key, so Monid returns the same run and never
+  charges twice; a new request or a later action gets a new key.
+- **X-Monid-Tenant**: one tenant per player (`Saved/Ashlar/player-tenant.txt`) or editor
+  install, unless the settings name one; polls carry it too.
+- **Async runs** (202) are polled on `GET /v1/runs/{id}` until they settle.
+- **Failover.** A run that is rate limited, times out or whose provider fails (429/5xx) is
+  retried once on the card's alternative (free tier and regular price share the input), and
+  the receipt says `failover from <endpoint>: <reason>`. Budget refusals and bad requests never
+  fail over.
+- **Receipts** (provider, endpoint, cost, latency, run id, tenant, health, failover) are in the
+  tool result the program reads and in the cost strip under each answer
+  (`monid · sft /free/reddit/subreddit-posts · $0 · 1.1 s · run 01J...  ok`).
+- **No key**: discovery uses the public catalog; runs are refused with "Monid runs need a key";
+  in Replay mode runs are answered from recordings and labelled `monid · replay`.
+
+## Unreal-native components
+
+`AshlarUnrealLibrary::MakeProfile()` extends openui-chat with pieces authored with the core's
+`LibraryBuilder`, so their signatures, JSON Schema and prompt lines are the core's own:
+
+```
+ModelPreview(src?: string, title?: string)   interactive 3D view of a GLB/glTF (drag to orbit, scroll to zoom)
+@PlaceInWorld(src: string, label?: string)   host event: put the model in the level
+```
+
+`AshlarSpec::Extend` merges them into the LibrarySpec read from disk (components, groups,
+actions, `$defs`) and adds `ModelPreview` to `Card(children: ...)`, in the schema union and in
+the signature (checked against the core's own `extend` in a test). The core can only extend
+libraries authored in code; a `AuthoredLibrary::fromSpec` would let hosts extend a spec read
+from disk without this merge.
+
+- **GLB at runtime.** `AshlarGltf::Parse` reads GLB (or glTF with data URIs) with cgltf
+  (`Private/ThirdParty/cgltf`, MIT, v1.15): every mesh node in world space, positions,
+  normals (computed when missing), UVs, vertex colors, PBR factors, emissive and the base color
+  image decoded with ImageWrapper; converted to Unreal space like the engine's glTF importer
+  (`(x, z, y) * 100`). `FAshlarModelLoader` loads http(s), local files and
+  `ashlar-sample://<name>` (the plugin's `Resources/Models`), parses off the game thread and
+  caches by URL.
+- **Mesh.** `AshlarModelMesh::Build` fills a `UProceduralMeshComponent`, one section per
+  primitive, with `M_AshlarModel` instances (base color texture x factor x vertex color,
+  metallic, roughness, emissive).
+- **Viewport.** `SAshlarModelViewport` renders the model in its own `FPreviewScene` (key light,
+  sky light, a dark studio dome and floor) through a `USceneCaptureComponent2D` into a render
+  target painted with rounded corners; supersampled, captured only when something changed, it
+  turns slowly until touched.
+- **Placing.** `AAshlarModelActor::Spawn(World, Url, Location)` loads the model and stands it on
+  its lowest point. The game puts it in front of the camera; the editor puts it in front of the
+  level viewport inside an undoable transaction and selects it.
+
+## Editor tab
+
+Window > Ashlar opens the tab docked next to Details (a layout extension of the level editor).
+It hosts the same conversation over the Unreal profile, with Monid and the open level as tools
+(`FAshlarEditorTools`):
+
+| Tool | Caller | |
+|---|---|---|
+| `editor_list_actors(class?, nameContains?, limit?)` | model, program | rows of label, name, class, folder, x, y, z, selected, hidden |
+| `editor_level_stats()` | model, program | actors, lights, static meshes, triangles, selection, rows of class counts |
+| `editor_find_assets(type, nameContains?, limit?)` | model, program | asset registry rows (name, path, class) in the project, `/Ashlar` and engine shapes |
+| `editor_select_actor(name)` | program (Mutation) | selects by label |
+| `editor_focus_actor(name)` | program (Mutation) | selects and frames it in the viewport |
+
+`editor-level-overview` is a recorded editor conversation (live, on the template level), so the
+tab works key-less too. Scripted screenshot: `UnrealEditor.exe AshlarDemo.uproject
+-AshlarEditorShot=<png> -AshlarEditorPrompt="..." -AshlarEditorShotExit`.
+
+## Settings
+
+Project Settings > Plugins > Ashlar (`UAshlarSettings`, `DefaultGame.ini` `[/Script/AshlarRuntime.AshlarSettings]`).
+Keys are never stored: only the names of the environment variables that hold them.
+
+| Setting | Default | |
+|---|---|---|
+| `Provider` | `Auto` | `Auto`, `Gateway`, `OpenAICompatible`, `Replay` (`-AshlarProvider=` overrides) |
+| `EndpointBaseUrl`, `ModelId`, `ApiKeyEnvVar` | `https://api.thesys.dev/v1`, `google/gemini-4-hydrogen-free`, `THESYS_API_KEY` | OpenUI Gateway |
+| `bGatewayCloudMode` | true | send the `]]>openui:config` block instead of a written prompt |
+| `CompatibleBaseUrl`, `CompatibleModelId`, `CompatibleApiKeyEnvVar` | `https://api.venice.ai/api/v1`, `claude-haiku-5-5`, `VENICE_API_KEY` | any OpenAI-compatible endpoint |
+| `CompatibleExtraBodyJson` | Venice: no Venice system prompt, no thinking | merged into each request body |
+| `MaxTokens`, `Temperature`, `MaxToolRounds` | 1500, 0.4, 3 | |
+| `StreamIdleTimeoutSeconds` | 60 | |
+| `ReplayDirectory`, `ReplaySpeed` | `Replays`, 1 | relative to the project |
+| `Theme` | Light | |
+| `MonidBaseUrl`, `MonidApiKeyEnvVar` | `https://api.monid.ai`, `MONID_API_KEY` | |
+| `MonidTenant` | empty (one per player / editor install) | `X-Monid-Tenant` |
+| `MonidSessionBudgetUsd`, `MonidMaxCostPerCallUsd` | 1.00, 0.30 | |
+| `bMonidPreferFree` | true | steer discovery to Monid's free endpoints |
+
+Console commands (chat): `Ashlar.Ask <prompt>`, `Ashlar.Capture <file> <prompt>`
+(`-AshlarCaptureExit` quits after saving), `Ashlar.Transcript`; editor: `Ashlar.BuildModelMaterial`.
 
 ## The language core in Unreal
 
@@ -277,19 +473,18 @@ Stream->Cancel();
   server's message, `[DONE]`, cancel; the terminal callback fires exactly once.
 - `FAshlarChatClient`: messages, tools and accumulated `tool_calls`, per-delta callback, usage
   (`stream_options.include_usage`), finish reason, time to first token.
-- `FAshlarMonidClient`: `Discover`, `Inspect`, `Run` with `maxCost`, `Idempotency-Key`,
-  `X-Monid-Tenant`, async (202) polling, typed `FAshlarMonidReceipt` (provider, endpoint, run id,
-  status, cost, latency) and a session budget that refuses a call before sending it when its
-  ceiling could exceed what is left. It runs on `IAshlarHttpTransport`, so tests use recorded
-  responses.
+- `FAshlarMonidClient`: `Discover` (`POST /v1/discover/endpoints`: tags, alternatives, offers,
+  health), `BrowsePublic` (the key-less public catalog), `Inspect`, `Run` with `maxCost`,
+  `Idempotency-Key`, `X-Monid-Tenant` (per client or per run), async (202) polling, typed
+  `FAshlarMonidReceipt` (provider, endpoint, run id, status, cost, latency, tenant, health,
+  failover) and a session budget that refuses a call before sending it when its ceiling could
+  exceed what is left. It runs on `IAshlarHttpTransport`, so tests use recorded responses.
 
-Settings live in Project Settings > Plugins > Ashlar (`UAshlarSettings`): endpoint, model, the
-names of the environment variables holding keys (`THESYS_API_KEY`, `MONID_API_KEY`), theme, Monid
-session budget and per-call ceiling. Keys are never stored in config.
+Settings: see [Settings](#settings).
 
 ## Tests
 
-`./test.ps1` runs the `Ashlar.*` automation tests headless (29 tests, all passing) and writes
+`./test.ps1` runs the `Ashlar.*` automation tests headless (47 tests, all passing) and writes
 `results/unreal-tests.json`; the renderer tests also write `results/coverage.json` and
 `results/streaming.json`.
 
@@ -333,6 +528,32 @@ rows on other pages).
 - `Ashlar.Net.Chat.*`: delta accumulation, fragmented tool calls, usage, error chunks, request body.
 - `Ashlar.Net.Monid.*`: sync run and receipt, async polling, budget refusal, rejections not
   charged, discover parsing, money units, BLOCKED runs.
+- `Ashlar.Chat.Protocol`: the 6.3 user turn (context array, `context and form values =`), stored
+  messages with `library=` and `end`, last content wins after a regenerate, 6.2 error feedback,
+  the prompt hash.
+- `Ashlar.Chat.Conversation.TurnsAndErrorFeedback`: replayed turns, the rendered answer's errors
+  sent with the next turn, an action turn playing its follow-up replay, regenerate, a prompt
+  with no recording failing visibly, the transcript.
+- `Ashlar.Chat.Conversation.ToolLoop`: a model that calls two `monid_discover`s in one round
+  (fragmented `tool_calls`), then writes UI: request messages, tool ids, steps, replay export.
+- `Ashlar.Chat.Replay.*`: timing fidelity (every chunk and tool round within one frame of its
+  recorded time, at speed 1 and 2, byte-identical text), matching and follow-ups, every
+  committed replay file.
+- `Ashlar.Chat.Monid.*`: headers (`Idempotency-Key` reused for the same action, new for new
+  input; `X-Monid-Tenant`), body (`input.body`, `maxCost` ceiling), rows and receipt in the
+  result; budget refusal before sending, the per-run ceiling, no-key refusal and public catalog
+  discovery; 202 + polling to a GLB `modelUrl`; failover from a rate-limited free tier to the
+  regular endpoint (two receipts, the failover noted, a new key); replayed runs through the
+  recorded-exchange transport.
+- `Ashlar.Chat.Live.Venice`: one real answer streamed from Venice into a surface with 0 errors
+  (skipped without `VENICE_API_KEY`).
+- `Ashlar.Scene.*`: the lantern GLB (sections, counts, image, materials, Unreal-space bounds,
+  normals; broken and truncated files rejected), the procedural mesh and material, the library
+  extension (signature patch equal to the core's `extend`, prompt lines, a program with
+  `ModelPreview` and `@PlaceInWorld` rendering with 0 errors and firing the host event), and a
+  `ModelPreview` loading its model.
+- `Ashlar.Editor.*`: listing, filtering, stats, asset search and selection against a level built
+  for the test and the editor's own level.
 - `Ashlar.Markdown.*`: blocks, inline markup, streaming tolerance, in-place widget updates.
 - `Ashlar.Charts.*`: normalisation, axis scales, formatting, palette, curves, in-place updates.
 - `Ashlar.Widgets.*`: text input and text area keep text and caret across prop updates; select keeps

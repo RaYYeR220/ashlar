@@ -1,11 +1,11 @@
 ﻿{
     "engine":  "5.8",
     "filter":  "Ashlar",
-    "succeeded":  29,
+    "succeeded":  47,
     "succeededWithWarnings":  0,
     "failed":  0,
     "notRun":  0,
-    "total":  29,
+    "total":  47,
     "tests":  [
                   {
                       "name":  "Ashlar.Charts.Normalize",
@@ -23,6 +23,104 @@
                   },
                   {
                       "name":  "Ashlar.Charts.WidgetUpdate",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Conversation.ToolLoop",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Conversation.TurnsAndErrorFeedback",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Live.Venice",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.AsyncModel",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.BudgetAndKey",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.Failover",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.ReplayTransport",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.RunHeadersAndReceipt",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Replay.Files",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Replay.Matching",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Replay.TimingFidelity",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Protocol",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Editor.SelectInEditorWorld",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Editor.Tools",
                       "state":  "Success",
                       "errors":  [
 
@@ -191,6 +289,34 @@
                   },
                   {
                       "name":  "Ashlar.Renderer.Streaming",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Scene.Gltf.Lantern",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Scene.Gltf.ProceduralMesh",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Scene.Library.Extension",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Scene.ModelPreview.Loads",
                       "state":  "Success",
                       "errors":  [
 

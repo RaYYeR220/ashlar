@@ -328,6 +328,7 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeHeader(const FText& Title)
 		.Variant(EAshlarButtonVariant::Tertiary)
 		.Size(EAshlarButtonSize::Small)
 		.Icon(EAshlarIcon::Copy)
+		.IconOnly(bCompact)
 		.Text(LOCTEXT("Export", "Transcript"))
 		.ToolTipText(LOCTEXT("ExportTip", "Save the conversation (stored messages, steps, receipts, errors) as JSON under Saved/Ashlar/Transcripts"))
 		.OnClicked(FSimpleDelegate::CreateLambda([this]() { ExportTranscript(); }))
@@ -340,6 +341,8 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeHeader(const FText& Title)
 		.Variant(EAshlarButtonVariant::Tertiary)
 		.Size(EAshlarButtonSize::Small)
 		.Icon(EAshlarIcon::Plus)
+		.IconOnly(bCompact)
+		.ToolTipText(LOCTEXT("NewTip", "Start a new conversation"))
 		.Text(LOCTEXT("New", "New chat"))
 		.OnClicked(FSimpleDelegate::CreateLambda([this]()
 		{
@@ -774,6 +777,10 @@ FText SAshlarChatPanel::GetBudgetText() const
 	if (!Monid->CanRun())
 	{
 		return LOCTEXT("MonidNoKey", "Monid: catalog only (no key)");
+	}
+	if (bCompact)
+	{
+		return FText::Format(LOCTEXT("BudgetCompact", "Monid {0}/{1}"), FText::FromString(Money(Monid->GetSpentUsd())), FText::FromString(Money(Monid->GetBudgetUsd())));
 	}
 	return FText::Format(LOCTEXT("Budget", "Monid{0}  {1} of {2}"), Monid->IsReplay() ? LOCTEXT("ReplaySuffix", " \u00B7 replay") : FText::GetEmpty(),
 		FText::FromString(Money(Monid->GetSpentUsd())), FText::FromString(Money(Monid->GetBudgetUsd())));

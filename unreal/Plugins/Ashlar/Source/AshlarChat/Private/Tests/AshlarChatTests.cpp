@@ -308,6 +308,7 @@ bool FAshlarChatConversationTest::RunTest(const FString&)
 	TestEqual(TEXT("stored keeps both, last wins"), FAshlarConversation::ProgramOf(Again->Stored(TEXT("openui-chat"))), Again->Program);
 
 	// No recording: a clear failure, never a silent answer.
+	AddExpectedMessage(TEXT("No recorded answer"), EAutomationExpectedMessageFlags::Contains, 1);
 	TestTrue(TEXT("unmatched send"), Conversation->Send(TEXT("Weather in Paris")));
 	TestEqual(TEXT("failed"), static_cast<int32>(Conversation->GetTurns().Last().Status), static_cast<int32>(EAshlarTurnStatus::Failed));
 
