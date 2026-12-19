@@ -3,7 +3,7 @@
 // batch parsers and compares every summary with the reference's, byte for byte after
 // canonicalization (keys in code point order, errors sorted, sets sorted).
 //
-//   ashlar-diff [--corpus <file.jsonl|dir>] [--large] [--out results/differential.json]
+//   ashlar-diff [--corpus <file.jsonl|dir>] [--large] [--out <report.json>]
 //               [--limit N] [--show N]
 
 #include <ashlar/ashlar.h>
@@ -91,9 +91,12 @@ struct Totals {
 
 int main(int argc, char** argv) {
     const std::string root = tools::repoRoot();
+    const bool large = tools::hasFlag(argc, argv, "--large");
     std::string corpus = tools::flag(argc, argv, "--corpus", tools::join(root, "tools/reference/out/sample.jsonl"));
-    if (tools::hasFlag(argc, argv, "--large")) corpus = tools::join(root, "tools/reference/out/large");
-    const std::string outPath = tools::flag(argc, argv, "--out", tools::join(root, "results/differential.json"));
+    if (large) corpus = tools::join(root, "tools/reference/out/large");
+    // The full corpus result is the headline; the committed sample gets its own file.
+    const std::string outPath = tools::flag(argc, argv, "--out",
+                                            tools::join(root, large ? "results/differential.json" : "results/differential-sample.json"));
     const long limit = std::atol(tools::flag(argc, argv, "--limit", "0").c_str());
     const std::size_t show = static_cast<std::size_t>(std::atol(tools::flag(argc, argv, "--show", "20").c_str()));
 

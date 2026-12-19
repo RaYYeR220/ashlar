@@ -42,6 +42,7 @@ ashlar_tool(ashlar-conformance tools/conformance.cpp tools/interactions.cpp tool
 ashlar_tool(ashlar-diff tools/diff.cpp tools/fixture_support.cpp)
 ashlar_tool(ashlar-bench tools/bench.cpp tools/fixture_support.cpp)
 ashlar_tool(ashlar-unit-tests tests/unit_tests.cpp)
+target_include_directories(ashlar-unit-tests PRIVATE src)
 
 enable_testing()
 add_test(NAME unit COMMAND ashlar-unit-tests)

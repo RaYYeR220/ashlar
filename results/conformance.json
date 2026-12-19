@@ -5,7 +5,7 @@
     "total": 59
   },
   "level2": {
-    "passed": 0,
+    "passed": 12,
     "total": 12
   },
   "validation": {
@@ -16,74 +16,47 @@
     {
       "id": "actions/001-several-actions",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/002-one-action",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/003-event-context-any-value",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/004-event-form-state-per-action",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/006-query-rerun-on-state",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/007-mutation-run",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/008-tool-not-found-stops-plan",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/009-custom-action",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/010-one-action-by-reference",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "actions/011-action-list-is-data",
@@ -256,26 +229,17 @@
     {
       "id": "state/002-binding-two-way",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "state/003-form-scope",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "state/004-form-page-level",
       "level1": "pass",
-      "level2": "fail",
-      "level2Diffs": [
-        "level 2 runner not built yet"
-      ]
+      "level2": "pass"
     },
     {
       "id": "state/005-validation-rules",

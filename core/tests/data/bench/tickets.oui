@@ -1,0 +1,11 @@
+root = Card([header, filters, counts, ticketList, trend, footer])
+header = CardHeader("Support queue", "Live view of open tickets")
+$status = "open"
+$query = ""
+tickets = Query("list_tickets", {status: $status, q: $query}, {rows: [], total: 0}, 30)
+filters = Form("filters", Buttons([Button("Refresh", @Run(tickets), "secondary")]), [FormControl("Search", Input("q", "Search tickets", "text", null, $query)), FormControl("Status", Select("status", [SelectItem("open", "Open"), SelectItem("pending", "Pending"), SelectItem("closed", "Closed")], null, null, $status))])
+counts = TagBlock(["Total: " + tickets.total, "Urgent: " + @Count(@Filter(tickets.rows, "priority", "==", "urgent")), "Shown: " + @Count(tickets.rows)])
+ticketList = ListBlock(@Each(tickets.rows, "t", ListItem(t.title, t.customer + " · " + t.priority, null, "Close", Action([@Run(closeTicket), @Set($selected, t.id), @ToAssistant("Closed ticket " + t.id)]))))
+closeTicket = Mutation("close_ticket", {id: $selected})
+trend = LineChart(["Mon", "Tue", "Wed", "Thu", "Fri"], [Series("Opened", [12, 18, 9, 22, 15]), Series("Closed", [10, 14, 13, 19, 17])], "natural")
+footer = TextContent($status == "closed" ? "Showing closed tickets" : "Showing " + $status + " tickets", "small")

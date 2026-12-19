@@ -1,0 +1,16 @@
+root = Card([header, intro, form, notice, steps])
+header = CardHeader("Create your workspace", "It takes about a minute")
+intro = MarkDownRenderer("**Welcome!** Fill in the form below. Fields marked with *required* must be set before you continue.", "card")
+$name = ""
+$email = ""
+$plan = "team"
+$seats = "5"
+form = Form("signup", formButtons, [nameField, emailField, planField, seatsField])
+nameField = FormControl("Full name", Input("name", "Ada Lovelace", "text", {required: true, minLength: 2}, $name))
+emailField = FormControl("Work email", Input("email", "ada@example.com", "email", {required: true, email: true}, $email), "We send the invite here")
+planField = FormControl("Plan", Select("plan", [SelectItem("free", "Free"), SelectItem("team", "Team"), SelectItem("enterprise", "Enterprise")], "Choose a plan", {required: true}, $plan))
+seatsField = FormControl("Seats", Input("seats", "5", "number", {numeric: true, min: 1, max: 500}, $seats), "Between 1 and 500")
+formButtons = Buttons([Button("Create workspace", Action([@Run(createWorkspace), @ToAssistant("Workspace created for " + $email)]), "primary"), Button("Reset", @Reset($name, $email, $plan, $seats), "secondary")])
+createWorkspace = Mutation("create_workspace", {name: $name, email: $email, plan: $plan, seats: $seats})
+notice = Callout($plan == "enterprise" ? "info" : "neutral", "Billing", $plan == "free" ? "The free plan includes 3 seats." : "You can change seats at any time.")
+steps = Steps([StepsItem("Create", "Pick a name and a plan"), StepsItem("Invite", "Add your teammates by email"), StepsItem("Connect", "Link your data sources")])

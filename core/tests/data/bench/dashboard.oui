@@ -1,0 +1,13 @@
+root = Card([header, summary, kpiTabs, revenueChart, regionPie, ordersTable, actions, followUps])
+header = CardHeader("Q3 Sales Review", "Revenue, orders and regional mix for July to September")
+summary = TextContent("Revenue grew " + @Round(growth * 100, 1) + "% over Q2, led by the EMEA region.", "large")
+growth = (@Sum(monthly.revenue) - 1840000) / 1840000
+monthly = [{month: "Jul", revenue: 612000, orders: 4210}, {month: "Aug", revenue: 655000, orders: 4480}, {month: "Sep", revenue: 701000, orders: 4925}]
+kpiTabs = Tabs([TabItem("rev", "Revenue", [TextContent("Total: $" + @Sum(monthly.revenue))]), TabItem("ord", "Orders", [TextContent("Total: " + @Sum(monthly.orders) + " orders")]), TabItem("aov", "Avg order", [TextContent("$" + @Round(@Sum(monthly.revenue) / @Sum(monthly.orders), 2))])])
+revenueChart = BarChart(monthly.month, [Series("Revenue", monthly.revenue), Series("Target", [600000, 640000, 690000])], "grouped", "Month", "USD")
+regionPie = PieChart(["EMEA", "Americas", "APAC"], [41, 37, 22], "donut")
+ordersTable = Table([Col("Order", @Each(topOrders, "o", o.id)), Col("Customer", topOrders.customer), Col("Total", topOrders.total, "number"), Col("Status", @Each(topOrders, "o", o.paid ? "Paid" : "Pending"))])
+topOrders = @Sort(@Filter(orders, "total", ">", 1000), "total", "desc")
+orders = [{id: "A-1042", customer: "Northwind", total: 18450, paid: true}, {id: "A-1043", customer: "Contoso", total: 920, paid: false}, {id: "A-1044", customer: "Fabrikam", total: 7310, paid: true}, {id: "A-1045", customer: "Tailspin", total: 12900, paid: false}]
+actions = Buttons([Button("Export CSV", @ToAssistant("Export the Q3 orders as CSV", {quarter: "Q3"}), "primary"), Button("Compare with Q2", @ToAssistant("Compare Q3 with Q2"), "secondary")])
+followUps = FollowUpBlock([FollowUpItem("Which region grew fastest?"), FollowUpItem("Show the top 10 customers")])
