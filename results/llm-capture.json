@@ -1,0 +1,328 @@
+{
+  "generatedBy": "tools/llm-capture/src/validate.mjs",
+  "oracle": "@openuidev/lang-core 1.3.1 (tools/reference)",
+  "endpoint": "Venice (OpenAI-compatible), streaming, max_tokens 1500, temperature 0.7, reasoning off",
+  "models": [
+    "claude-haiku-5-5",
+    "deepseek-v4-flash-0731",
+    "qwen-4-35b-a3b"
+  ],
+  "calls": 144,
+  "captures": 144,
+  "spendUsd": 0.0579,
+  "validPct": 88.2,
+  "rootRenderedPct": 99.3,
+  "withErrors": 17,
+  "fencedPct": 2.1,
+  "incompleteAtEnd": 7,
+  "errorCodes": {
+    "type-mismatch": 35,
+    "excess-args": 5,
+    "null-required": 4
+  },
+  "errorCodesByCapture": {
+    "type-mismatch": 13,
+    "null-required": 3,
+    "excess-args": 2
+  },
+  "finishReasons": {
+    "stop": 138,
+    "length": 6
+  },
+  "byLibrary": {
+    "chat": {
+      "calls": 106,
+      "valid": 97,
+      "rootRendered": 105,
+      "validPct": 91.5,
+      "rootRenderedPct": 99.1
+    },
+    "playground": {
+      "calls": 38,
+      "valid": 30,
+      "rootRendered": 38,
+      "validPct": 78.9,
+      "rootRenderedPct": 100
+    }
+  },
+  "ttftMsMedian": 708,
+  "tokensPerSecondMedian": 259,
+  "deltasPerCallMedian": 173.5,
+  "charsPerDeltaMedian": 8,
+  "completionTokensMedian": 557.5,
+  "promptTokensMedian": 4830,
+  "perModel": {
+    "claude-haiku-5-5": {
+      "calls": 22,
+      "validPct": 95.5,
+      "rootRenderedPct": 100,
+      "withErrors": 1,
+      "fencedPct": 0,
+      "incompleteAtEnd": 0,
+      "errorCodes": {
+        "type-mismatch": 6
+      },
+      "errorCodesByCapture": {
+        "type-mismatch": 1
+      },
+      "finishReasons": {
+        "stop": 22
+      },
+      "byLibrary": {
+        "chat": {
+          "calls": 15,
+          "valid": 15,
+          "rootRendered": 15,
+          "validPct": 100,
+          "rootRenderedPct": 100
+        },
+        "playground": {
+          "calls": 7,
+          "valid": 6,
+          "rootRendered": 7,
+          "validPct": 85.7,
+          "rootRenderedPct": 100
+        }
+      },
+      "ttftMsMedian": 1002,
+      "tokensPerSecondMedian": 264,
+      "deltasPerCallMedian": 118.5,
+      "charsPerDeltaMedian": 12,
+      "completionTokensMedian": 641,
+      "promptTokensMedian": 7535,
+      "spendUsd": 0.0106,
+      "failures": [
+        {
+          "errors": [
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        }
+      ]
+    },
+    "deepseek-v4-flash-0731": {
+      "calls": 3,
+      "validPct": 100,
+      "rootRenderedPct": 100,
+      "withErrors": 0,
+      "fencedPct": 0,
+      "incompleteAtEnd": 0,
+      "errorCodes": {},
+      "errorCodesByCapture": {},
+      "finishReasons": {
+        "stop": 3
+      },
+      "byLibrary": {
+        "chat": {
+          "calls": 2,
+          "valid": 2,
+          "rootRendered": 2,
+          "validPct": 100,
+          "rootRenderedPct": 100
+        },
+        "playground": {
+          "calls": 1,
+          "valid": 1,
+          "rootRendered": 1,
+          "validPct": 100,
+          "rootRenderedPct": 100
+        }
+      },
+      "ttftMsMedian": 1003,
+      "tokensPerSecondMedian": 182,
+      "deltasPerCallMedian": 114,
+      "charsPerDeltaMedian": 12,
+      "completionTokensMedian": 405,
+      "promptTokensMedian": 4849,
+      "spendUsd": 0.0019,
+      "failures": []
+    },
+    "qwen-4-35b-a3b": {
+      "calls": 119,
+      "validPct": 86.6,
+      "rootRenderedPct": 99.2,
+      "withErrors": 16,
+      "fencedPct": 2.5,
+      "incompleteAtEnd": 7,
+      "errorCodes": {
+        "type-mismatch": 29,
+        "excess-args": 5,
+        "null-required": 4
+      },
+      "errorCodesByCapture": {
+        "type-mismatch": 12,
+        "null-required": 3,
+        "excess-args": 2
+      },
+      "finishReasons": {
+        "stop": 113,
+        "length": 6
+      },
+      "byLibrary": {
+        "chat": {
+          "calls": 89,
+          "valid": 80,
+          "rootRendered": 88,
+          "validPct": 89.9,
+          "rootRenderedPct": 98.9
+        },
+        "playground": {
+          "calls": 30,
+          "valid": 23,
+          "rootRendered": 30,
+          "validPct": 76.7,
+          "rootRenderedPct": 100
+        }
+      },
+      "ttftMsMedian": 686,
+      "tokensPerSecondMedian": 257,
+      "deltasPerCallMedian": 206,
+      "charsPerDeltaMedian": 8,
+      "completionTokensMedian": 535,
+      "promptTokensMedian": 4825,
+      "spendUsd": 0.0455,
+      "failures": [
+        {
+          "errors": [
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "null-required"
+          ],
+          "rootRendered": true,
+          "finishReason": "length"
+        },
+        {
+          "errors": [
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "excess-args"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "null-required",
+            "null-required"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "null-required"
+          ],
+          "rootRendered": true,
+          "finishReason": "length"
+        },
+        {
+          "errors": [
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "excess-args",
+            "type-mismatch",
+            "excess-args",
+            "type-mismatch",
+            "excess-args",
+            "type-mismatch",
+            "excess-args",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        },
+        {
+          "errors": [
+            "type-mismatch",
+            "type-mismatch"
+          ],
+          "rootRendered": true,
+          "finishReason": "stop"
+        }
+      ]
+    }
+  }
+}

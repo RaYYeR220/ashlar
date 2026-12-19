@@ -31,3 +31,7 @@ node_modules/
 # reference oracle: the sample corpus and manifest are committed, the large corpus is not
 !tools/reference/out/
 tools/reference/out/large/
+
+# model stream captures: committed, except the endpoint's cached model list
+!tools/llm-capture/out/
+tools/llm-capture/out/models.json
