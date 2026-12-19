@@ -108,6 +108,8 @@ void AAshlarGalleryGameMode::StartShotSequence(const FString& Directory)
 	}
 
 	bShowcase = !FParse::Param(FCommandLine::Get(), TEXT("AshlarResting"));
+	// Screenshots show the pinned showcase states only, not whatever the real cursor happens to hover.
+	Gallery->SetVisibility(EVisibility::HitTestInvisible);
 	UE_LOG(LogAshlarDemo, Display, TEXT("Capturing %d screenshots to %s"), Shots.Num(), *ShotDirectory);
 	ShotTicker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &AAshlarGalleryGameMode::TickShots));
 }

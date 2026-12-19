@@ -20,7 +20,10 @@ public:
 	int32 GetPageCount() const { return Pages.Num(); }
 	FString GetPageName(int32 Index) const;
 	void SetPage(int32 Index);
-	/** Accepts a page index or a case-insensitive page name; "report@40" holds a program page 40% into its stream. */
+	/**
+	 * Accepts a page index or a case-insensitive page name; "report@40" holds a program page 40%
+	 * into its stream, "report~480" frames the page 480px wide and "report+900" scrolls it 900px.
+	 */
 	bool SetPage(const FString& NameOrIndex);
 	int32 GetPage() const { return Page; }
 
@@ -39,6 +42,7 @@ private:
 	TSharedRef<SWidget> MakeHeader();
 	TSharedRef<SWidget> MakeChartsPage();
 	TSharedRef<SWidget> MakeChartsPage2();
+	TSharedRef<SWidget> MakeEdgeChartsPage();
 	TSharedRef<SWidget> MakeFormsPage();
 	TSharedRef<SWidget> MakeControlsPage();
 	TSharedRef<SWidget> MakeContentPage();
@@ -54,9 +58,14 @@ private:
 	};
 
 	void AddProgramPage(const FString& Name, const FString& Title, const FString& File, EAshlarLibrary Library);
+	bool SetPageAndStream(const FString& NameOrIndex);
 
 	TArray<FPage> Pages;
 	TSharedPtr<SWidgetSwitcher> Switcher;
+	/** Scroll boxes of the primitive pages, by page index (program pages scroll in their surface). */
+	TArray<TSharedPtr<class SScrollBox>> PageScrolls;
+	TSharedPtr<class SBox> PageFrame;
+	TSharedPtr<class SBox> PageWidth;
 	int32 Page = 0;
 	TArray<TWeakPtr<SAshlarChart>> Charts;
 	TArray<TSharedPtr<SAshlarButton>> NavButtons;

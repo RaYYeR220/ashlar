@@ -28,6 +28,7 @@ public:
 	void Replay();
 	/** Shows the program streamed up to `Fraction` (0-1) and holds there; 1 ends the stream. */
 	void ShowAt(float Fraction);
+	void SetScrollOffset(float Offset);
 
 private:
 	bool TickStream(float DeltaTime);

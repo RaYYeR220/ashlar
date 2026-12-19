@@ -114,7 +114,7 @@ void SAshlarSurface::Construct(const FArguments& InArgs)
 		];
 	if (InArgs._Scrollable)
 	{
-		Content = SNew(SScrollBox)
+		Content = SAssignNew(ScrollBox, SScrollBox)
 			.ScrollBarStyle(&FAshlarStyle::Get().GetWidgetStyle<FScrollBarStyle>("Ashlar.ScrollBar"))
 			+ SScrollBox::Slot()
 			[
@@ -225,6 +225,14 @@ void SAshlarSurface::EndStream()
 	{
 		bStreaming = false;
 		bDirty = true;
+	}
+}
+
+void SAshlarSurface::SetScrollOffset(float Offset)
+{
+	if (ScrollBox.IsValid())
+	{
+		ScrollBox->SetScrollOffset(Offset);
 	}
 }
 

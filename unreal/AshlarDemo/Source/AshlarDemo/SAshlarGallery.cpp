@@ -103,6 +103,7 @@ void SAshlarGallery::Construct(const FArguments& InArgs)
 {
 	Pages.Add({ TEXT("Charts"), MakeChartsPage() });
 	Pages.Add({ TEXT("Charts II"), MakeChartsPage2() });
+	Pages.Add({ TEXT("Edges"), MakeEdgeChartsPage() });
 	Pages.Add({ TEXT("Forms"), MakeFormsPage() });
 	Pages.Add({ TEXT("Controls"), MakeControlsPage() });
 	Pages.Add({ TEXT("Content"), MakeContentPage() });
@@ -120,11 +121,13 @@ void SAshlarGallery::Construct(const FArguments& InArgs)
 		{
 			// Program pages scroll inside their own surface.
 			PageSwitcher->AddSlot()[Entry.Widget.ToSharedRef()];
+			PageScrolls.Add(nullptr);
 			continue;
 		}
+		TSharedPtr<SScrollBox> PageScroll;
 		PageSwitcher->AddSlot()
 		[
-			SNew(SScrollBox)
+			SAssignNew(PageScroll, SScrollBox)
 			.ScrollBarStyle(&FAshlarStyle::Get().GetWidgetStyle<FScrollBarStyle>("Ashlar.ScrollBar"))
 			+ SScrollBox::Slot()
 			.Padding(AshlarTokens::SpaceXl, AshlarTokens::SpaceXl, AshlarTokens::SpaceXl, AshlarTokens::Space3xl)
@@ -132,6 +135,7 @@ void SAshlarGallery::Construct(const FArguments& InArgs)
 				Entry.Widget.ToSharedRef()
 			]
 		];
+		PageScrolls.Add(PageScroll);
 	}
 	Switcher = PageSwitcher;
 
@@ -155,7 +159,14 @@ void SAshlarGallery::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot()
 			.FillHeight(1.f)
 			[
-				PageSwitcher
+				// A narrow frame (Ashlar.Page name~480) shows pages at the width of a side panel.
+				SAssignNew(PageFrame, SBox)
+				[
+					SAssignNew(PageWidth, SBox)
+					[
+						PageSwitcher
+					]
+				]
 			]
 		]
 	];
@@ -264,12 +275,49 @@ void SAshlarGallery::AddProgramPage(const FString& Name, const FString& Title, c
 
 bool SAshlarGallery::SetPage(const FString& NameOrIndex)
 {
+	// Modifiers for screenshots: "~480" frames the page 480px wide, "+900" scrolls it 900px.
+	FString Request = NameOrIndex;
+	FString Modifier;
+	float Width = 0.f;
+	float ScrollOffset = 0.f;
+	if (Request.Split(TEXT("~"), &Request, &Modifier))
+	{
+		FString Rest;
+		if (Modifier.Split(TEXT("+"), &Modifier, &Rest))
+		{
+			Request += TEXT("+") + Rest;
+		}
+		Width = FCString::Atof(*Modifier);
+	}
+	if (Request.Split(TEXT("+"), &Request, &Modifier))
+	{
+		ScrollOffset = FCString::Atof(*Modifier);
+	}
+	PageFrame->SetHAlign(Width > 0.f ? HAlign_Center : HAlign_Fill);
+	PageWidth->SetWidthOverride(Width > 0.f ? FOptionalSize(Width) : FOptionalSize());
+	if (!SetPageAndStream(Request))
+	{
+		return false;
+	}
+	if (Pages[Page].Stream.IsValid())
+	{
+		Pages[Page].Stream->SetScrollOffset(ScrollOffset);
+	}
+	else if (PageScrolls.IsValidIndex(Page) && PageScrolls[Page].IsValid())
+	{
+		PageScrolls[Page]->SetScrollOffset(ScrollOffset);
+	}
+	return true;
+}
+
+bool SAshlarGallery::SetPageAndStream(const FString& NameOrIndex)
+{
 	// "report@40": a program page held 40% of the way through its stream.
 	FString Name = NameOrIndex;
 	FString Percent;
 	if (NameOrIndex.Split(TEXT("@"), &Name, &Percent))
 	{
-		const bool bFound = SetPage(Name);
+		const bool bFound = SetPageAndStream(Name);
 		if (bFound && Pages[Page].Stream.IsValid())
 		{
 			Pages[Page].Stream->ShowAt(FCString::Atof(*Percent) / 100.f);
@@ -434,6 +482,122 @@ TSharedRef<SWidget> SAshlarGallery::MakeChartsPage2()
 			Panel(LOCTEXT("RadarTitle", "Phone comparison"), LOCTEXT("RadarCaption", "RadarChart, filled"), Chart(Radar, 250.f)),
 			Panel(LOCTEXT("SemiTitle", "Sprint status"), LOCTEXT("SemiCaption", "PieChart, donut, semicircle"), Chart(Semi, 200.f)),
 			Panel(LOCTEXT("StackedBarTitle", "Monthly budget"), LOCTEXT("StackedBarCaption", "SingleStackedBarChart"), Chart(StackedBar, 28.f)),
+		}, 0.f),
+	}, 0.f);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Edges: the charts on data that does not fit (long and many labels, one point, negatives)
+
+TSharedRef<SWidget> SAshlarGallery::MakeEdgeChartsPage()
+{
+	const TArray<FString> Posts = {
+		TEXT("I rebuilt my whole UI in Slate and it finally runs well on my mid-range GPU - settings inside"),
+		TEXT("PCG + World Partition: 16 km of forest in a weekend"),
+		TEXT("MetaHuman Animator on a phone capture, start to finish"),
+		TEXT("Lumen in interiors: what fixed our light leaks"),
+		TEXT("Mover 2.0 vs Character Movement for a co-op prototype"),
+		TEXT("Nanite foliage, a month later"),
+	};
+
+	FAshlarChartData LongBars;
+	LongBars.Type = EAshlarChartType::Bar;
+	LongBars.Categories = Posts;
+	LongBars.Series = { Series(TEXT("Score"), { 2410, 1876, 1533, 1204, 987, 742 }) };
+	LongBars.XLabel = TEXT("Post");
+	LongBars.YLabel = TEXT("Score");
+
+	FAshlarChartData Daily;
+	Daily.Type = EAshlarChartType::Bar;
+	Daily.bStacked = true;
+	for (int32 Day = 1; Day <= 30; ++Day)
+	{
+		Daily.Categories.Add(FString::Printf(TEXT("Nov %d"), Day));
+	}
+	Daily.Series = { { TEXT("Steam"), {} }, { TEXT("Console"), {} } };
+	for (int32 Day = 0; Day < 30; ++Day)
+	{
+		Daily.Series[0].Values.Add(4000.0 + 2600.0 * FMath::Sin(Day * 0.45) + 90.0 * Day);
+		Daily.Series[1].Values.Add(1800.0 + 900.0 * FMath::Cos(Day * 0.3));
+	}
+
+	FAshlarChartData Negative;
+	Negative.Type = EAshlarChartType::Line;
+	Negative.Categories = { TEXT("Before the patch"), TEXT("After the patch") };
+	Negative.Series = { Series(TEXT("Net sentiment"), { -42, 18 }), Series(TEXT("Refund delta"), { 12, -7 }) };
+	Negative.bShowDots = true;
+
+	FAshlarChartData Single;
+	Single.Type = EAshlarChartType::Area;
+	Single.Categories = { TEXT("Launch day") };
+	Single.Series = { Series(TEXT("Concurrent players"), { 41870 }) };
+
+	FAshlarChartData NegativeBars;
+	NegativeBars.Type = EAshlarChartType::Bar;
+	NegativeBars.Categories = { TEXT("Q1"), TEXT("Q2"), TEXT("Q3"), TEXT("Q4") };
+	NegativeBars.Series = { Series(TEXT("Operating margin"), { -1250000, -320000, 410000, 1875000 }) };
+	NegativeBars.ValueFormat = TEXT("${0}");
+	NegativeBars.YLabel = TEXT("Operating margin after platform fees and refunds (USD)");
+
+	FAshlarChartData LongHorizontal;
+	LongHorizontal.Type = EAshlarChartType::HorizontalBar;
+	LongHorizontal.Categories = { TEXT("Players who finished the tutorial and the first dungeon"), TEXT("Steam Deck verified sessions"), TEXT("Returned on day 7") };
+	LongHorizontal.Series = { Series(TEXT("This build"), { 0.72, 0.41, 0.33 }), Series(TEXT("Last build"), { 0.64, 0.38, 0.29 }) };
+
+	FAshlarChartData ManySlices;
+	ManySlices.Type = EAshlarChartType::Pie;
+	ManySlices.Categories = { TEXT("Steam (PC and Steam Deck)"), TEXT("PlayStation Store"), TEXT("Xbox and Game Pass"), TEXT("Nintendo eShop"), TEXT("Epic Games Store"),
+		TEXT("GOG"), TEXT("itch.io"), TEXT("Humble"), TEXT("Retail keys"), TEXT("Press and influencers"), TEXT("Family sharing"), TEXT("Other") };
+	ManySlices.Series = { Series(TEXT("Players"), { 61, 14, 9, 5, 3, 2, 1.5, 1.2, 1, 0.8, 0.7, 0.8 }) };
+
+	FAshlarChartData LongRadar;
+	LongRadar.Type = EAshlarChartType::Radar;
+	LongRadar.Categories = { TEXT("Frame pacing"), TEXT("Loading times on HDD"), TEXT("Controller support"), TEXT("Accessibility options"), TEXT("Localisation"),
+		TEXT("Save reliability"), TEXT("Network stability"), TEXT("Memory") };
+	LongRadar.Series = { Series(TEXT("Steam Deck"), { 70, 45, 92, 60, 80, 88, 75, 58 }), Series(TEXT("Windows"), { 85, 70, 80, 60, 80, 90, 78, 74 }) };
+
+	FAshlarChartData BigScatter;
+	BigScatter.Type = EAshlarChartType::Scatter;
+	BigScatter.XLabel = TEXT("Marketing spend per region");
+	BigScatter.YLabel = TEXT("Wishlists");
+	BigScatter.ValueFormat = TEXT("{0} wishlists");
+	BigScatter.ScatterSeries = {
+		{ TEXT("Europe"), { { 12000, 48000 }, { 30000, 120000 }, { 52000, 160000 }, { -4000, 9000 } } },
+		{ TEXT("North America"), { { 22000, 61000 }, { 48000, 190000 }, { 90000, 240000 } } },
+	};
+
+	FAshlarChartData LongStacked;
+	LongStacked.Type = EAshlarChartType::SingleStackedBar;
+	LongStacked.Categories = { TEXT("Engineering salaries"), TEXT("Outsourced art"), TEXT("Audio and music licensing"), TEXT("Marketing"), TEXT("Platform certification"),
+		TEXT("Localisation"), TEXT("Legal"), TEXT("Contingency") };
+	LongStacked.Series = { Series(TEXT("Budget"), { 420000, 180000, 45000, 120000, 30000, 25000, 15000, 40000 }) };
+	LongStacked.ValueFormat = TEXT("${0}");
+
+	FAshlarChartData LongRadial;
+	LongRadial.Type = EAshlarChartType::Radial;
+	LongRadial.Categories = { TEXT("Certification checklist for every console"), TEXT("Store pages"), TEXT("Day-one patch"), TEXT("Press kit") };
+	LongRadial.Series = { Series(TEXT("Done"), { 64, 100, 35, 90 }) };
+	LongRadial.ValueFormat = TEXT("{0}%");
+
+	return Stack({
+		Row({
+			Panel(LOCTEXT("LongBarsTitle", "Top posts"), LOCTEXT("LongBarsCaption", "Long category labels: truncated, full text on hover"), Chart(LongBars, 240.f)),
+			Panel(LOCTEXT("DailyTitle", "Daily units"), LOCTEXT("DailyCaption", "30 categories: every n-th label"), Chart(Daily, 240.f)),
+			Panel(LOCTEXT("NegativeTitle", "Sentiment"), LOCTEXT("NegativeCaption", "Two points, negative values"), Chart(Negative, 240.f)),
+		}),
+		Row({
+			Panel(LOCTEXT("SingleTitle", "Peak"), LOCTEXT("SingleCaption", "A single point"), Chart(Single, 220.f)),
+			Panel(LOCTEXT("NegBarsTitle", "Margin"), LOCTEXT("NegBarsCaption", "Negative bars, a long axis title"), Chart(NegativeBars, 220.f)),
+			Panel(LOCTEXT("LongHBarTitle", "Retention"), LOCTEXT("LongHBarCaption", "Long row labels"), Chart(LongHorizontal, 220.f)),
+		}),
+		Row({
+			Panel(LOCTEXT("ManySlicesTitle", "Where players came from"), LOCTEXT("ManySlicesCaption", "12 slices: the side legend scrolls"), Chart(ManySlices, 230.f)),
+			Panel(LOCTEXT("LongRadarTitle", "Platform review"), LOCTEXT("LongRadarCaption", "Eight long axis names"), Chart(LongRadar, 250.f)),
+			Panel(LOCTEXT("BigScatterTitle", "Spend vs. wishlists"), LOCTEXT("BigScatterCaption", "Wide value labels"), Chart(BigScatter, 230.f)),
+		}),
+		Row({
+			Panel(LOCTEXT("LongStackedTitle", "Budget"), LOCTEXT("LongStackedCaption", "Eight long names in the legend"), Chart(LongStacked, 28.f)),
+			Panel(LOCTEXT("LongRadialTitle", "Launch readiness"), LOCTEXT("LongRadialCaption", "Long names in the side legend"), Chart(LongRadial, 230.f)),
 		}, 0.f),
 	}, 0.f);
 }

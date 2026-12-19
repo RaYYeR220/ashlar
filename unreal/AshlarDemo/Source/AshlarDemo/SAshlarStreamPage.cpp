@@ -55,6 +55,7 @@ void SAshlarStreamPage::Construct(const FArguments& InArgs)
 				SAssignNew(Status, STextBlock)
 				.Font(FAshlarStyle::Font(EAshlarText::LabelSm))
 				.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))
+				.OverflowPolicy(ETextOverflowPolicy::Ellipsis)
 			]
 			+ SHorizontalBox::Slot()
 			.AutoWidth()
@@ -106,6 +107,11 @@ void SAshlarStreamPage::ShowAt(float Fraction)
 	Surface->SetProgram(Text, NextChunk < Chunks.Num());
 	Surface->Flush();
 	UpdateStatus();
+}
+
+void SAshlarStreamPage::SetScrollOffset(float Offset)
+{
+	Surface->SetScrollOffset(Offset);
 }
 
 bool SAshlarStreamPage::TickStream(float DeltaTime)

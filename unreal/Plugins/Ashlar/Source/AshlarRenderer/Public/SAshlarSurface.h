@@ -95,6 +95,8 @@ public:
 	void SetOnHostEvent(FOnAshlarHostEvent InDelegate) { OnHostEvent = MoveTemp(InDelegate); }
 	void SetOnErrors(FOnAshlarErrors InDelegate) { OnErrors = MoveTemp(InDelegate); }
 	void SetOnOpenUrl(FOnAshlarOpenUrl InDelegate) { OnOpenUrl = MoveTemp(InDelegate); }
+	/** Scrolls a scrollable surface to Offset px from the top. */
+	void SetScrollOffset(float Offset);
 
 	// State ----------------------------------------------------------------------------------
 
@@ -149,6 +151,7 @@ private:
 	TMap<FString, TSharedPtr<SWidget>> Overlays;
 
 	TSharedPtr<SBox> RootBox;
+	TSharedPtr<SScrollBox> ScrollBox;
 	TSharedPtr<SWidget> ShownRoot;
 	TSharedPtr<SOverlay> OverlayLayer;
 	FTSTicker::FDelegateHandle TickHandle;
