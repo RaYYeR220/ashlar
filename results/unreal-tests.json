@@ -1,11 +1,11 @@
 ﻿{
     "engine":  "5.8",
     "filter":  "Ashlar",
-    "succeeded":  19,
+    "succeeded":  21,
     "succeededWithWarnings":  0,
     "failed":  0,
     "notRun":  0,
-    "total":  19,
+    "total":  21,
     "tests":  [
                   {
                       "name":  "Ashlar.Charts.Normalize",
@@ -23,6 +23,20 @@
                   },
                   {
                       "name":  "Ashlar.Charts.WidgetUpdate",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Lang.RegexEngine",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Lang.StreamingRender",
                       "state":  "Success",
                       "errors":  [
 

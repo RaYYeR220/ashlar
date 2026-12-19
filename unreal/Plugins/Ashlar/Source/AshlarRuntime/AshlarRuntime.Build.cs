@@ -25,7 +25,6 @@ public class AshlarRuntime : ModuleRules
 			"ImageWrapper",
 			"Projects",
 			"RenderCore",
-			"AshlarLang",
 		});
 
 		// Inter and JetBrains Mono are loaded from disk at runtime; stage them with the build.

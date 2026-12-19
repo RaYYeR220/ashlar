@@ -20,7 +20,7 @@ unreal/
     Source/AshlarDemo/           gallery game mode, SAshlarGallery, console commands
   Plugins/Ashlar/
     Resources/Fonts/             Inter (Regular, Italic, Medium, SemiBold, Bold), JetBrains Mono, OFL licenses
-    Source/AshlarLang/           home of the portable OpenUI Lang core (C++20, no PCH, no RTTI/exceptions)
+    Source/AshlarLang/           the OpenUI Lang core (../core, compiled in place) + its engine bridge
     Source/AshlarRuntime/
       Public/Theme/              tokens (generated), FAshlarStyle, style tables, paint helpers
       Public/Widgets/            Slate primitives
@@ -60,6 +60,23 @@ Tests run headless the same way the scripts do:
 ```powershell
 UnrealEditor-Cmd.exe AshlarDemo\AshlarDemo.uproject -nullrhi -unattended -ExecCmds="Automation RunTests Ashlar;Quit"
 ```
+
+## The language core in Unreal
+
+`AshlarLang` compiles `core/` (the C++20 port of lang-core) without copying it.
+`AshlarLang.Build.cs` adds `core/include` to the public include path and generates one
+wrapper per `core/src/*.cpp` under `Private/Core/` (not checked in) that `#include`s the
+original, so UBT builds the core with the module's flags: C++20, no exceptions, no RTTI,
+precise floating point (the core's ECMAScript number semantics break under `/fp:fast`, the
+default for game targets). `core/` stays the single source of truth and keeps building with
+CMake. `regex_std.cpp` (std::regex, needs exceptions) is left out; `FAshlarRegexEngine`
+implements `ashlar::RegexEngine` with ICU through `FRegexPattern`/`FRegexMatcher`.
+
+The core has no export macros, so code that calls it has to live in `AshlarLang` (in editor
+builds every module is its own DLL). `AshlarRuntime` (theme, primitives, network) does not
+depend on the core; the reconciler that maps the render tree onto the primitives belongs in
+`AshlarLang`, which can depend on `AshlarRuntime`. `AshlarLang::ToFString` / `ToUtf8` convert
+between the core's UTF-8 strings and `FString`.
 
 ## Theme
 
@@ -161,6 +178,10 @@ session budget and per-call ceiling. Keys are never stored in config.
 - `Ashlar.Charts.*`: normalisation, axis scales, formatting, palette, curves, in-place updates.
 - `Ashlar.Widgets.*`: text input and text area keep text and caret across prop updates; select keeps
   its value when options change.
+- `Ashlar.Lang.*`: loads `spec/libraries/openui-chat.spec.json` with `ashlar::Library::fromSpecJson`,
+  streams a program into `ashlar::Runtime::render` one character at a time and checks the keyed
+  tree (stable root key, node types, props, UTF-8, memoized re-render, no errors); the ICU regex
+  engine directly and through the core's `pattern` validation rule.
 
 ## Fonts
 
