@@ -15,14 +15,15 @@
 
 namespace AshlarLangTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
 
-	/** spec/libraries/<Name> in the repository that holds the plugin. */
+	/** spec/libraries/<Name> in the repository that holds the plugin, else the plugin's own copy (Resources/Libraries). */
 	static FString SpecPath(const TCHAR* Name)
 	{
 		const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Ashlar"));
 		const FString PluginDir = Plugin.IsValid() ? Plugin->GetBaseDir() : FPaths::ProjectPluginsDir() / TEXT("Ashlar");
-		return FPaths::ConvertRelativePathToFull(PluginDir / TEXT("../../../spec/libraries") / Name);
+		const FString InRepository = FPaths::ConvertRelativePathToFull(PluginDir / TEXT("../../../spec/libraries") / Name);
+		return FPaths::FileExists(InRepository) ? InRepository : FPaths::ConvertRelativePathToFull(PluginDir / TEXT("Resources/Libraries") / Name);
 	}
 
 	static std::string TypeOf(const ashlar::RenderNode& Node)
@@ -33,7 +34,7 @@ namespace AshlarLangTests
 
 using namespace AshlarLangTests;
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarLangStreamingRenderTest, "Ashlar.Lang.StreamingRender", AshlarLangTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarLangStreamingRenderTest, "Ashlar.Lang.StreamingRender", AshlarLangTests::TestFlags)
 bool FAshlarLangStreamingRenderTest::RunTest(const FString&)
 {
 	TArray<uint8> SpecBytes;
@@ -156,7 +157,7 @@ bool FAshlarLangStreamingRenderTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarLangRegexTest, "Ashlar.Lang.RegexEngine", AshlarLangTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarLangRegexTest, "Ashlar.Lang.RegexEngine", AshlarLangTests::TestFlags)
 bool FAshlarLangRegexTest::RunTest(const FString&)
 {
 	FAshlarRegexEngine Engine;

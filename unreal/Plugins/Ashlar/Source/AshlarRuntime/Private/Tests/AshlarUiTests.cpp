@@ -14,13 +14,13 @@
 
 namespace AshlarUiTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
 }
 
 // ---------------------------------------------------------------------------------------------
 // Markdown
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMarkdownBlocksTest, "Ashlar.Markdown.Blocks", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMarkdownBlocksTest, "Ashlar.Markdown.Blocks", AshlarUiTests::TestFlags)
 bool FAshlarMarkdownBlocksTest::RunTest(const FString&)
 {
 	const FString Source =
@@ -65,7 +65,7 @@ bool FAshlarMarkdownBlocksTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMarkdownInlineTest, "Ashlar.Markdown.Inline", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMarkdownInlineTest, "Ashlar.Markdown.Inline", AshlarUiTests::TestFlags)
 bool FAshlarMarkdownInlineTest::RunTest(const FString&)
 {
 	TestEqual(TEXT("bold"), AshlarMarkdown::ToRichText(TEXT("a **b** c")), TEXT("a <Ashlar.Markdown.b>b</> c"));
@@ -85,7 +85,7 @@ bool FAshlarMarkdownInlineTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMarkdownStreamingWidgetTest, "Ashlar.Markdown.StreamingWidget", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMarkdownStreamingWidgetTest, "Ashlar.Markdown.StreamingWidget", AshlarUiTests::TestFlags)
 bool FAshlarMarkdownStreamingWidgetTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -112,7 +112,7 @@ bool FAshlarMarkdownStreamingWidgetTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Charts
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartNormalizeTest, "Ashlar.Charts.Normalize", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartNormalizeTest, "Ashlar.Charts.Normalize", AshlarUiTests::TestFlags)
 bool FAshlarChartNormalizeTest::RunTest(const FString&)
 {
 	FAshlarChartData In;
@@ -151,7 +151,7 @@ bool FAshlarChartNormalizeTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartScaleTest, "Ashlar.Charts.ScaleAndFormat", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartScaleTest, "Ashlar.Charts.ScaleAndFormat", AshlarUiTests::TestFlags)
 bool FAshlarChartScaleTest::RunTest(const FString&)
 {
 	const FAshlarAxisScale A = AshlarChart::NiceScale(0.0, 78000.0, 5);
@@ -192,7 +192,7 @@ bool FAshlarChartScaleTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartWidgetUpdateTest, "Ashlar.Charts.WidgetUpdate", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartWidgetUpdateTest, "Ashlar.Charts.WidgetUpdate", AshlarUiTests::TestFlags)
 bool FAshlarChartWidgetUpdateTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -218,7 +218,7 @@ bool FAshlarChartWidgetUpdateTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Controlled inputs keep user state
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarTextInputInPlaceTest, "Ashlar.Widgets.TextInputKeepsState", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarTextInputInPlaceTest, "Ashlar.Widgets.TextInputKeepsState", AshlarUiTests::TestFlags)
 bool FAshlarTextInputInPlaceTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -267,7 +267,7 @@ bool FAshlarTextInputInPlaceTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSelectInPlaceTest, "Ashlar.Widgets.SelectKeepsState", AshlarUiTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSelectInPlaceTest, "Ashlar.Widgets.SelectKeepsState", AshlarUiTests::TestFlags)
 bool FAshlarSelectInPlaceTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())

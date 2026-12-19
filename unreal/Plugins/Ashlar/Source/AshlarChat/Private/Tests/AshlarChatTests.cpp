@@ -7,7 +7,9 @@
 #include "AshlarMonidTools.h"
 #include "AshlarReplay.h"
 #include "HAL/PlatformMisc.h"
+#include "Interfaces/IPluginManager.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/Paths.h"
 #include "SAshlarSurface.h"
 #include "Tests/AutomationCommon.h"
 
@@ -15,7 +17,7 @@
 
 namespace AshlarChatTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
 
 	/** Scripted transport: replies in order; scheduled work runs at once. */
 	class FScriptedTransport : public IAshlarHttpTransport
@@ -105,7 +107,7 @@ using namespace AshlarChatTests;
 // ---------------------------------------------------------------------------------------------
 // The message protocol (prompt.md 6.3 and 7)
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatProtocolTest, "Ashlar.Chat.Protocol", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatProtocolTest, "Ashlar.Chat.Protocol", TestFlags)
 bool FAshlarChatProtocolTest::RunTest(const FString&)
 {
 	FAshlarHostEvent Event;
@@ -157,7 +159,7 @@ bool FAshlarChatProtocolTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Replay
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatReplayTimingTest, "Ashlar.Chat.Replay.TimingFidelity", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatReplayTimingTest, "Ashlar.Chat.Replay.TimingFidelity", TestFlags)
 bool FAshlarChatReplayTimingTest::RunTest(const FString&)
 {
 	FAshlarReplayRecord Record = MakeRecord(TEXT("r"), TEXT("hi"), { TEXT("root = "), TEXT("Card(["), TEXT("t])\nt = TextContent(\"Hi\")") }, { 100.0, 100.0, 900.0 });
@@ -195,7 +197,7 @@ bool FAshlarChatReplayTimingTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatReplayMatchTest, "Ashlar.Chat.Replay.Matching", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatReplayMatchTest, "Ashlar.Chat.Replay.Matching", TestFlags)
 bool FAshlarChatReplayMatchTest::RunTest(const FString&)
 {
 	FAshlarReplayLibrary Library;
@@ -229,12 +231,18 @@ bool FAshlarChatReplayMatchTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatReplayFilesTest, "Ashlar.Chat.Replay.Files", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatReplayFilesTest, "Ashlar.Chat.Replay.Files", TestFlags)
 bool FAshlarChatReplayFilesTest::RunTest(const FString&)
 {
 	// Every committed replay loads, has matching chunk and time arrays, and non-decreasing times.
 	FAshlarReplayLibrary Library;
-	const int32 Loaded = Library.LoadDirectory(FPaths::ProjectDir() / TEXT("Replays"));
+	// The demo project's replays; a packaged plugin in another project carries a copy in Resources/TestData.
+	FString Directory = FPaths::ProjectDir() / TEXT("Replays");
+	if (const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Ashlar")); Plugin.IsValid() && !FPaths::DirectoryExists(Directory))
+	{
+		Directory = Plugin->GetBaseDir() / TEXT("Resources/TestData/unreal/AshlarDemo/Replays");
+	}
+	const int32 Loaded = Library.LoadDirectory(Directory);
 	TestTrue(TEXT("replays found"), Loaded >= 12);
 	for (const FAshlarReplayRecord& Record : Library.GetRecords())
 	{
@@ -253,7 +261,7 @@ bool FAshlarChatReplayFilesTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Conversation
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatConversationTest, "Ashlar.Chat.Conversation.TurnsAndErrorFeedback", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatConversationTest, "Ashlar.Chat.Conversation.TurnsAndErrorFeedback", TestFlags)
 bool FAshlarChatConversationTest::RunTest(const FString&)
 {
 	const TSharedRef<FAshlarReplayLibrary> Replays = MakeShared<FAshlarReplayLibrary>();
@@ -318,7 +326,7 @@ bool FAshlarChatConversationTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatToolLoopTest, "Ashlar.Chat.Conversation.ToolLoop", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatToolLoopTest, "Ashlar.Chat.Conversation.ToolLoop", TestFlags)
 bool FAshlarChatToolLoopTest::RunTest(const FString&)
 {
 	// A model that calls monid_discover (two fragmented calls in one round), then writes UI.
@@ -398,7 +406,7 @@ bool FAshlarChatToolLoopTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Monid tools
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidRunTest, "Ashlar.Chat.Monid.RunHeadersAndReceipt", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidRunTest, "Ashlar.Chat.Monid.RunHeadersAndReceipt", TestFlags)
 bool FAshlarChatMonidRunTest::RunTest(const FString&)
 {
 	const TSharedRef<FScriptedTransport> Transport = MakeShared<FScriptedTransport>();
@@ -442,7 +450,7 @@ bool FAshlarChatMonidRunTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidBudgetTest, "Ashlar.Chat.Monid.BudgetAndKey", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidBudgetTest, "Ashlar.Chat.Monid.BudgetAndKey", TestFlags)
 bool FAshlarChatMonidBudgetTest::RunTest(const FString&)
 {
 	// Budget: the ceiling is checked before anything is sent.
@@ -484,7 +492,7 @@ bool FAshlarChatMonidBudgetTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidAsyncTest, "Ashlar.Chat.Monid.AsyncModel", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidAsyncTest, "Ashlar.Chat.Monid.AsyncModel", TestFlags)
 bool FAshlarChatMonidAsyncTest::RunTest(const FString&)
 {
 	const TSharedRef<FScriptedTransport> Transport = MakeShared<FScriptedTransport>();
@@ -504,7 +512,7 @@ bool FAshlarChatMonidAsyncTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidFailoverTest, "Ashlar.Chat.Monid.Failover", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidFailoverTest, "Ashlar.Chat.Monid.Failover", TestFlags)
 bool FAshlarChatMonidFailoverTest::RunTest(const FString&)
 {
 	const TSharedRef<FScriptedTransport> Transport = MakeShared<FScriptedTransport>();
@@ -549,7 +557,7 @@ bool FAshlarChatMonidFailoverTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidReplayTest, "Ashlar.Chat.Monid.ReplayTransport", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidReplayTest, "Ashlar.Chat.Monid.ReplayTransport", TestFlags)
 bool FAshlarChatMonidReplayTest::RunTest(const FString&)
 {
 	// Runs in replay mode go through the same client against recorded exchanges.
@@ -601,7 +609,7 @@ bool FAshlarWaitForConversation::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatLiveTest, "Ashlar.Chat.Live.Venice", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatLiveTest, "Ashlar.Chat.Live.Venice", TestFlags)
 bool FAshlarChatLiveTest::RunTest(const FString&)
 {
 	const FString Key = FPlatformMisc::GetEnvironmentVariable(TEXT("VENICE_API_KEY")).TrimStartAndEnd();

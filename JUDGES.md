@@ -10,7 +10,7 @@
 1. Download `AshlarDemo-Win64.zip` from the [latest release](RELEASE_LINK), unzip, run `AshlarDemo.exe`. It starts in **Replay** mode: recorded model answers play back with their original timing, so nothing needs a key, an account or a network connection.
 2. Click a suggestion chip (for example *Generate a 3D lantern prop*). Watch the answer build on the right-hand panel and on the screen in the room while it streams.
 3. Type into a form field while the answer is still arriving: the text and caret stay put as the rest of the screen streams in.
-4. Press **Place in level** under the 3D preview: the lantern lands on the shelf and lights the room.
+4. Press **Place in level** under the 3D preview: the lantern lands on the bench and lights the room.
 
 With your own key, set a provider in Project Settings → Plugins → Ashlar (or the `THESYS_API_KEY` / `OPENAI`-compatible variables) and the same panel talks to a live model.
 
@@ -23,7 +23,7 @@ With your own key, set a provider in Project Settings → Plugins → Ashlar (or
 | **Code quality** | Core: dependency-free C++20, no exceptions or RTTI, builds standalone with CMake and inside Unreal unchanged; <!--n:tests.unreal-->50/50<!--/n--> Unreal automation tests; a differential harness against the reference implementation; plugin split into focused modules. | `core/README.md`, `unreal/README.md`, `tools/reference/README.md` |
 | Reads OpenUI Lang | The core parses the full grammar of spec §1 and follows §2–§9. | `core/include/ashlar/` |
 | Renders while streaming | Each delta is parsed incrementally (completed statements cached, the pending tail re-parsed) and reconciled into existing widgets. | `Ashlar.Renderer.Streaming` |
-| Installable by others | Prebuilt plugin `Ashlar-UE5.8-Win64.zip`, install steps in the README, a demo project that uses the plugin in place. | README → Install |
+| Installable by others | Prebuilt plugin `Ashlar-UE5.8-Win64.zip`, unzipped into a brand-new C++ project and a brand-new Blueprint project: the plugin's tests pass in both (<!--n:install.tests-->51/51<!--/n--> and <!--n:install.bp.tests-->50/50<!--/n-->). Install steps in the README; the demo as a Shipping build (`AshlarDemo-Win64.zip`). | README → Install; `tools/package/install-test.ps1`, `results/install-test.json` |
 | Best Use of Monid | Model-side discovery (`monid_discover`, `monid_inspect`) and UI-side `Query`/`Mutation` bindings to `monid_run` with `maxCost`, `Idempotency-Key`, `X-Monid-Tenant`, budget checks, failover and receipts. | README → Monid; `Ashlar.Chat.Monid.*` tests |
 
 ## 4. Where to look in the code

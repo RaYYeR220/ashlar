@@ -21,7 +21,7 @@
 
 namespace AshlarSceneTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
 
 	static TArray<uint8> LanternBytes()
 	{
@@ -33,7 +33,7 @@ namespace AshlarSceneTests
 
 using namespace AshlarSceneTests;
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSceneGltfTest, "Ashlar.Scene.Gltf.Lantern", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSceneGltfTest, "Ashlar.Scene.Gltf.Lantern", TestFlags)
 bool FAshlarSceneGltfTest::RunTest(const FString&)
 {
 	const TArray<uint8> Bytes = LanternBytes();
@@ -92,7 +92,7 @@ bool FAshlarSceneGltfTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSceneMeshTest, "Ashlar.Scene.Gltf.ProceduralMesh", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSceneMeshTest, "Ashlar.Scene.Gltf.ProceduralMesh", TestFlags)
 bool FAshlarSceneMeshTest::RunTest(const FString&)
 {
 	const TSharedPtr<FAshlarGltfModel> Model = AshlarGltf::Parse(LanternBytes());
@@ -112,7 +112,7 @@ bool FAshlarSceneMeshTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSceneLibraryTest, "Ashlar.Scene.Library.Extension", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSceneLibraryTest, "Ashlar.Scene.Library.Extension", TestFlags)
 bool FAshlarSceneLibraryTest::RunTest(const FString&)
 {
 	// The signature patch matches what the core's own extend writes.
@@ -230,7 +230,7 @@ bool FAshlarWaitForPreview::Update()
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarScenePreviewTest, "Ashlar.Scene.ModelPreview.Loads", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarScenePreviewTest, "Ashlar.Scene.ModelPreview.Loads", TestFlags)
 bool FAshlarScenePreviewTest::RunTest(const FString&)
 {
 	const FAshlarLibraryProfile Profile = AshlarUnrealLibrary::MakeProfile();

@@ -4,10 +4,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/Texture2D.h"
 #include "Styling/SlateBrush.h"
 #include "UObject/StrongObjectPtr.h"
-
-class UTexture2D;
 
 enum class EAshlarImageState : uint8
 {

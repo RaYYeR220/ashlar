@@ -13,7 +13,7 @@
 
 namespace AshlarLayoutTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
 
 	bool CanMeasure()
 	{
@@ -21,7 +21,7 @@ namespace AshlarLayoutTests
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartCategoryLabelsTest, "Ashlar.Charts.CategoryLabels", AshlarLayoutTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChartCategoryLabelsTest, "Ashlar.Charts.CategoryLabels", AshlarLayoutTests::TestFlags)
 bool FAshlarChartCategoryLabelsTest::RunTest(const FString&)
 {
 	// Roomy categories: every label, each as wide as its category minus the gap.
@@ -89,7 +89,7 @@ bool FAshlarChartCategoryLabelsTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarTableColumnsTest, "Ashlar.Widgets.TableColumns", AshlarLayoutTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarTableColumnsTest, "Ashlar.Widgets.TableColumns", AshlarLayoutTests::TestFlags)
 bool FAshlarTableColumnsTest::RunTest(const FString&)
 {
 	const float Pad = 24.f;
@@ -144,7 +144,7 @@ bool FAshlarTableColumnsTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarCardGridTest, "Ashlar.Widgets.CardGridBreakpoints", AshlarLayoutTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarCardGridTest, "Ashlar.Widgets.CardGridBreakpoints", AshlarLayoutTests::TestFlags)
 bool FAshlarCardGridTest::RunTest(const FString&)
 {
 	// react-ui getRowConfiguration.

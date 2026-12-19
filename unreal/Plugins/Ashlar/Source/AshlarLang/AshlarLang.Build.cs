@@ -5,6 +5,10 @@ using UnrealBuildTool;
 
 // The OpenUI Lang core (repo/core) compiled into Unreal, plus the engine bridge for it.
 //
+// Where the core comes from: a packaged plugin carries a copy in
+// Source/ThirdParty/AshlarCore/{include,src} (tools/package/package-plugin.ps1 puts it there);
+// in the repository there is no copy and the module compiles core/ in place.
+//
 // core/ stays the single source of truth and keeps building standalone with CMake: this module
 // copies nothing. For every core/src/*.cpp it generates a one-line wrapper under
 // Private/Core/ that #includes the original file, so UBT compiles the core with the module's
@@ -33,7 +37,7 @@ public class AshlarLang : ModuleRules
 		// Number::toString); /fp:fast, the default for game targets, would break them.
 		FPSemantics = FPSemanticsMode.Precise;
 
-		string CoreDir = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "..", "core"));
+		string CoreDir = FindCore();
 		PublicIncludePaths.Add(Path.Combine(CoreDir, "include"));
 		PublicDefinitions.Add("ASHLAR_API=ASHLARLANG_API");
 		PrivateIncludePaths.Add(Path.Combine(CoreDir, "src"));
@@ -44,14 +48,25 @@ public class AshlarLang : ModuleRules
 		GenerateCoreWrappers(CoreDir);
 	}
 
+	// The copy bundled with a packaged plugin first, then the repository's core/ (unreal/Plugins/Ashlar -> core).
+	private string FindCore()
+	{
+		string Bundled = Path.Combine(PluginDirectory, "Source", "ThirdParty", "AshlarCore");
+		string Repository = Path.GetFullPath(Path.Combine(PluginDirectory, "..", "..", "..", "core"));
+		foreach (string Candidate in new[] { Bundled, Repository })
+		{
+			if (Directory.Exists(Path.Combine(Candidate, "include")) && Directory.Exists(Path.Combine(Candidate, "src")))
+			{
+				return Candidate;
+			}
+		}
+		throw new BuildException("AshlarLang: the OpenUI Lang core was not found at {0} or {1}", Bundled, Repository);
+	}
+
 	private void GenerateCoreWrappers(string CoreDir)
 	{
 		string SourceDir = Path.Combine(CoreDir, "src");
 		string WrapperDir = Path.Combine(ModuleDirectory, "Private", "Core");
-		if (!Directory.Exists(SourceDir))
-		{
-			throw new BuildException("AshlarLang: the OpenUI Lang core was not found at {0}", CoreDir);
-		}
 		Directory.CreateDirectory(WrapperDir);
 
 		bool bChanged = false;

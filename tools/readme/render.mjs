@@ -32,6 +32,7 @@ function values() {
   const tests = load("unreal-tests");
   const capture = load("llm-capture");
   const bench = load("bench");
+  const install = load("install-test");
 
   const chat = bench.programs.find((p) => p.render) ?? bench.programs[0];
 
@@ -58,6 +59,8 @@ function values() {
     "bench.parse.median": micros(chat.parse.medianUs),
     "bench.render.median": micros(chat.render.medianUs),
     "tests.unreal": `${tests.succeeded}/${tests.total}`,
+    "install.tests": `${install.testsPassed}/${install.testsRun}`,
+    "install.bp.tests": `${install.blueprintOnly.testsPassed}/${install.blueprintOnly.testsRun}`,
     "capture.calls": int(capture.calls),
     "capture.valid": `${capture.validPct}%`,
     "capture.spend": usd(capture.spendUsd),

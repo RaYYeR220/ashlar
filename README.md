@@ -27,18 +27,20 @@ Every one of <!--n:diff.states-->2,805,101<!--/n--> streamed states we replayed 
 
 ## Install
 
-Requirements: Unreal Engine 5.8 on Windows (Win64), a C++ project.
+Requirements: Unreal Engine 5.8 on Windows (Win64), a Blueprint or C++ project.
 
 **Prebuilt plugin** (no compiling the core yourself):
 
 1. Download `Ashlar-UE5.8-Win64.zip` from the [latest release](RELEASE_LINK).
 2. Unzip it into your project's `Plugins/` folder, so you have `YourProject/Plugins/Ashlar/Ashlar.uplugin`.
-3. Open the project and enable **Ashlar** under Edit → Plugins if it isn't already.
+3. Open the project and enable **Ashlar** under Edit → Plugins if it isn't already. A Blueprint project loads the prebuilt binaries; a C++ project builds the plugin along with your code (the language core ships inside it, in `Source/ThirdParty/AshlarCore`).
 4. Project Settings → Plugins → Ashlar: pick a provider (OpenUI Gateway, any OpenAI-compatible endpoint, or Replay) and the name of the environment variable that holds the key.
 
-**From source:** clone this repository and copy `unreal/Plugins/Ashlar` into your project, or open the included demo project `unreal/AshlarDemo/AshlarDemo.uproject`, which uses the plugin in place. `unreal/build.ps1` builds the demo; `core/build.ps1` builds and tests the core on its own with CMake.
+**From source:** `Ashlar-UE5.8-source.zip` is the same plugin without binaries, for C++ projects. In a clone, `tools/package/package-plugin.ps1` builds both zips; the included demo project `unreal/AshlarDemo/AshlarDemo.uproject` uses the plugin in place. `unreal/build.ps1` builds the demo; `core/build.ps1` builds and tests the core on its own with CMake.
 
-**Try it without a key:** run the demo. Replay mode plays recorded model streams with their original timing, so every screen in the video works offline.
+**Try it without a key:** download `AshlarDemo-Win64.zip`, unzip it and run `AshlarDemo.exe` (a Shipping build of the demo level). Replay mode plays recorded model streams with their original timing, so every screen in the video works offline.
+
+The release zip is checked on its own: `tools/package/install-test.ps1` unzips it into a brand-new C++ project and a brand-new Blueprint project and runs the plugin's tests in each (in the C++ project also the C++ example below, as a test): <!--n:install.tests-->51/51<!--/n--> and <!--n:install.bp.tests-->50/50<!--/n--> passing ([`results/install-test.json`](results/install-test.json)).
 
 ## Use it
 
@@ -149,6 +151,7 @@ Registry->Register<FModelPreviewView>(TEXT("ModelPreview"));
 | `spec/` | OpenUI Lang specification, official fixtures and standard library specs (vendored, MIT) |
 | `tools/reference/` | TypeScript oracle on `@openuidev/lang-core` 1.3.1 that generates the differential corpus |
 | `tools/llm-capture/` | Records real model streams with their chunk boundaries |
+| `tools/package/` | Release packaging: the plugin zips, the install test in fresh projects, the Shipping build of the demo |
 | `results/` | Machine-written results every number in this README comes from |
 
 ## License

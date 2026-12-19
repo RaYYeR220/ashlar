@@ -8,7 +8,7 @@
 
 namespace AshlarNetTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
 
 	static TArray<uint8> Bytes(const char* Utf8)
 	{
@@ -105,7 +105,7 @@ using namespace AshlarNetTests;
 // ---------------------------------------------------------------------------------------------
 // SSE parser
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseSplitLinesTest, "Ashlar.Net.Sse.SplitLines", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseSplitLinesTest, "Ashlar.Net.Sse.SplitLines", AshlarNetTests::TestFlags)
 bool FAshlarSseSplitLinesTest::RunTest(const FString&)
 {
 	const TArray<uint8> All = Bytes("data: {\"a\":1}\n\ndata: second\n\n");
@@ -132,7 +132,7 @@ bool FAshlarSseSplitLinesTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseSplitUtf8Test, "Ashlar.Net.Sse.SplitUtf8", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseSplitUtf8Test, "Ashlar.Net.Sse.SplitUtf8", AshlarNetTests::TestFlags)
 bool FAshlarSseSplitUtf8Test::RunTest(const FString&)
 {
 	// "Größe 😀" : two 2-byte sequences and a 4-byte emoji, split inside each of them.
@@ -151,7 +151,7 @@ bool FAshlarSseSplitUtf8Test::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseFieldsTest, "Ashlar.Net.Sse.Fields", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseFieldsTest, "Ashlar.Net.Sse.Fields", AshlarNetTests::TestFlags)
 bool FAshlarSseFieldsTest::RunTest(const FString&)
 {
 	// BOM, comments, CRLF split across chunks, multi-line data, event/id/retry fields.
@@ -177,7 +177,7 @@ bool FAshlarSseFieldsTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseDoneAndErrorsTest, "Ashlar.Net.Sse.DoneAndErrors", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseDoneAndErrorsTest, "Ashlar.Net.Sse.DoneAndErrors", AshlarNetTests::TestFlags)
 bool FAshlarSseDoneAndErrorsTest::RunTest(const FString&)
 {
 	FAshlarSseEvent Done;
@@ -193,7 +193,7 @@ bool FAshlarSseDoneAndErrorsTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseClientFlowTest, "Ashlar.Net.Sse.ClientFlow", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarSseClientFlowTest, "Ashlar.Net.Sse.ClientFlow", AshlarNetTests::TestFlags)
 bool FAshlarSseClientFlowTest::RunTest(const FString&)
 {
 	// Failed streams log a warning by design.
@@ -272,7 +272,7 @@ bool FAshlarSseClientFlowTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Chat
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatAccumulatorTest, "Ashlar.Net.Chat.Accumulator", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatAccumulatorTest, "Ashlar.Net.Chat.Accumulator", AshlarNetTests::TestFlags)
 bool FAshlarChatAccumulatorTest::RunTest(const FString&)
 {
 	FAshlarChatStreamAccumulator Acc;
@@ -309,7 +309,7 @@ bool FAshlarChatAccumulatorTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatRequestBodyTest, "Ashlar.Net.Chat.RequestBody", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatRequestBodyTest, "Ashlar.Net.Chat.RequestBody", AshlarNetTests::TestFlags)
 bool FAshlarChatRequestBodyTest::RunTest(const FString&)
 {
 	FAshlarChatClient::FConfig Config;
@@ -339,7 +339,7 @@ bool FAshlarChatRequestBodyTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Monid
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidRunTest, "Ashlar.Net.Monid.SyncRun", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidRunTest, "Ashlar.Net.Monid.SyncRun", AshlarNetTests::TestFlags)
 bool FAshlarMonidRunTest::RunTest(const FString&)
 {
 	const TSharedRef<FFakeTransport> Transport = MakeShared<FFakeTransport>();
@@ -384,7 +384,7 @@ bool FAshlarMonidRunTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidAsyncTest, "Ashlar.Net.Monid.AsyncPolling", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidAsyncTest, "Ashlar.Net.Monid.AsyncPolling", AshlarNetTests::TestFlags)
 bool FAshlarMonidAsyncTest::RunTest(const FString&)
 {
 	const TSharedRef<FFakeTransport> Transport = MakeShared<FFakeTransport>();
@@ -413,7 +413,7 @@ bool FAshlarMonidAsyncTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidBudgetTest, "Ashlar.Net.Monid.Budget", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidBudgetTest, "Ashlar.Net.Monid.Budget", AshlarNetTests::TestFlags)
 bool FAshlarMonidBudgetTest::RunTest(const FString&)
 {
 	const TSharedRef<FFakeTransport> Transport = MakeShared<FFakeTransport>();
@@ -448,7 +448,7 @@ bool FAshlarMonidBudgetTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidParseTest, "Ashlar.Net.Monid.Parsing", AshlarNetTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidParseTest, "Ashlar.Net.Monid.Parsing", AshlarNetTests::TestFlags)
 bool FAshlarMonidParseTest::RunTest(const FString&)
 {
 	const TSharedRef<FFakeTransport> Transport = MakeShared<FFakeTransport>();

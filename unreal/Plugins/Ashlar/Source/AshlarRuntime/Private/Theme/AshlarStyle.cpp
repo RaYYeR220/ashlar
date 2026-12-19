@@ -70,7 +70,7 @@ namespace AshlarStyle
 		TSharedPtr<const FCompositeFont> MonoFont;
 	};
 
-	static TUniquePtr<FState> State;
+	static TUniquePtr<FState> StyleState;
 
 	static FName WeightName(EAshlarWeight Weight)
 	{
@@ -122,31 +122,31 @@ using namespace AshlarStyle;
 
 void FAshlarStyle::Initialize()
 {
-	if (State)
+	if (StyleState)
 	{
 		return;
 	}
 
-	State = MakeUnique<FState>();
-	State->Palettes[static_cast<int32>(EAshlarTheme::Light)] = AshlarTokens::MakeLight();
-	State->Palettes[static_cast<int32>(EAshlarTheme::Dark)] = AshlarTokens::MakeDark();
-	LoadFonts(*State);
+	StyleState = MakeUnique<FState>();
+	StyleState->Palettes[static_cast<int32>(EAshlarTheme::Light)] = AshlarTokens::MakeLight();
+	StyleState->Palettes[static_cast<int32>(EAshlarTheme::Dark)] = AshlarTokens::MakeDark();
+	LoadFonts(*StyleState);
 
 	for (EAshlarTheme Theme : { EAshlarTheme::Light, EAshlarTheme::Dark })
 	{
 		TSharedRef<FSlateStyleSet> Set = Create(Theme);
 		FSlateStyleRegistry::RegisterSlateStyle(*Set);
-		State->Sets[static_cast<int32>(Theme)] = Set;
+		StyleState->Sets[static_cast<int32>(Theme)] = Set;
 	}
 }
 
 void FAshlarStyle::Shutdown()
 {
-	if (!State)
+	if (!StyleState)
 	{
 		return;
 	}
-	for (TSharedPtr<FSlateStyleSet>& Set : State->Sets)
+	for (TSharedPtr<FSlateStyleSet>& Set : StyleState->Sets)
 	{
 		if (Set.IsValid())
 		{
@@ -154,13 +154,13 @@ void FAshlarStyle::Shutdown()
 			Set.Reset();
 		}
 	}
-	State->Retired.Reset();
-	State.Reset();
+	StyleState->Retired.Reset();
+	StyleState.Reset();
 }
 
 bool FAshlarStyle::IsInitialized()
 {
-	return State.IsValid();
+	return StyleState.IsValid();
 }
 
 const ISlateStyle& FAshlarStyle::Get()
@@ -170,8 +170,8 @@ const ISlateStyle& FAshlarStyle::Get()
 
 const ISlateStyle& FAshlarStyle::Get(EAshlarTheme Theme)
 {
-	check(State.IsValid());
-	return *State->Sets[static_cast<int32>(Theme)];
+	check(StyleState.IsValid());
+	return *StyleState->Sets[static_cast<int32>(Theme)];
 }
 
 FName FAshlarStyle::GetStyleSetName()
@@ -181,17 +181,17 @@ FName FAshlarStyle::GetStyleSetName()
 
 EAshlarTheme FAshlarStyle::GetTheme()
 {
-	return State ? State->Theme : EAshlarTheme::Light;
+	return StyleState ? StyleState->Theme : EAshlarTheme::Light;
 }
 
 void FAshlarStyle::SetTheme(EAshlarTheme Theme)
 {
-	if (!State || State->Theme == Theme)
+	if (!StyleState || StyleState->Theme == Theme)
 	{
 		return;
 	}
-	State->Theme = Theme;
-	State->OnThemeChanged.Broadcast();
+	StyleState->Theme = Theme;
+	StyleState->OnThemeChanged.Broadcast();
 
 	if (FSlateApplication::IsInitialized())
 	{
@@ -207,7 +207,7 @@ void FAshlarStyle::ToggleTheme()
 
 void FAshlarStyle::SetSurfaces(EAshlarTheme Theme, const TOptional<FAshlarSurfaces>& Surfaces)
 {
-	if (!State)
+	if (!StyleState)
 	{
 		return;
 	}
@@ -219,22 +219,22 @@ void FAshlarStyle::SetSurfaces(EAshlarTheme Theme, const TOptional<FAshlarSurfac
 		Palette.Foreground = Surfaces->Foreground;
 		Palette.PopoverBackground = Surfaces->Popover;
 	}
-	if (FMemory::Memcmp(&Palette, &State->Palettes[Index], sizeof(FAshlarPalette)) == 0)
+	if (FMemory::Memcmp(&Palette, &StyleState->Palettes[Index], sizeof(FAshlarPalette)) == 0)
 	{
 		return;
 	}
-	State->Palettes[Index] = Palette;
+	StyleState->Palettes[Index] = Palette;
 
 	// The set is rebuilt under the same name; the old one is kept alive for the styles it handed out.
-	TSharedPtr<FSlateStyleSet>& Set = State->Sets[Index];
+	TSharedPtr<FSlateStyleSet>& Set = StyleState->Sets[Index];
 	FSlateStyleRegistry::UnRegisterSlateStyle(*Set);
-	State->Retired.Add(Set);
+	StyleState->Retired.Add(Set);
 	Set = Create(Theme);
 	FSlateStyleRegistry::RegisterSlateStyle(*Set);
 
-	if (State->Theme == Theme)
+	if (StyleState->Theme == Theme)
 	{
-		State->OnThemeChanged.Broadcast();
+		StyleState->OnThemeChanged.Broadcast();
 		if (FSlateApplication::IsInitialized())
 		{
 			FSlateApplication::Get().InvalidateAllWidgets(false);
@@ -244,8 +244,8 @@ void FAshlarStyle::SetSurfaces(EAshlarTheme Theme, const TOptional<FAshlarSurfac
 
 FSimpleMulticastDelegate& FAshlarStyle::OnThemeChanged()
 {
-	check(State.IsValid());
-	return State->OnThemeChanged;
+	check(StyleState.IsValid());
+	return StyleState->OnThemeChanged;
 }
 
 const FAshlarPalette& FAshlarStyle::Palette()
@@ -255,8 +255,8 @@ const FAshlarPalette& FAshlarStyle::Palette()
 
 const FAshlarPalette& FAshlarStyle::Palette(EAshlarTheme Theme)
 {
-	check(State.IsValid());
-	return State->Palettes[static_cast<int32>(Theme)];
+	check(StyleState.IsValid());
+	return StyleState->Palettes[static_cast<int32>(Theme)];
 }
 
 FLinearColor FAshlarStyle::ToLinear(const FColor& Token)
@@ -287,8 +287,8 @@ const AshlarTokens::FTextToken& FAshlarStyle::TextToken(EAshlarText Style)
 
 FSlateFontInfo FAshlarStyle::Font(EAshlarWeight Weight, float SizePx, bool bMonospace)
 {
-	check(State.IsValid());
-	FSlateFontInfo Info(bMonospace ? State->MonoFont : State->SansFont, PxToFontSize(SizePx), WeightName(Weight));
+	check(StyleState.IsValid());
+	FSlateFontInfo Info(bMonospace ? StyleState->MonoFont : StyleState->SansFont, PxToFontSize(SizePx), WeightName(Weight));
 	return Info;
 }
 

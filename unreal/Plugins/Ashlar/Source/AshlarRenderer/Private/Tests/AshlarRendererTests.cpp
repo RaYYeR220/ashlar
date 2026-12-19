@@ -35,7 +35,7 @@ using namespace AshlarTestUtils;
 
 namespace AshlarRendererTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter;
 
 	const TCHAR* ChatSpec = TEXT("spec/libraries/openui-chat.spec.json");
 	const TCHAR* PlaygroundSpec = TEXT("spec/libraries/openui-playground.spec.json");
@@ -122,7 +122,7 @@ using namespace AshlarRendererTests;
 
 // ---------------------------------------------------------------------------------------------
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererLibrariesTest, "Ashlar.Renderer.LibrariesInSync", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererLibrariesTest, "Ashlar.Renderer.LibrariesInSync", AshlarRendererTests::TestFlags)
 bool FAshlarRendererLibrariesTest::RunTest(const FString&)
 {
 	for (const EAshlarLibrary Library : { EAshlarLibrary::Chat, EAshlarLibrary::Playground })
@@ -143,7 +143,7 @@ bool FAshlarRendererLibrariesTest::RunTest(const FString&)
 // Coverage: every component of both libraries, the props its view reads while rendering the
 // kitchen-sink programs, and the enum values those programs exercise.
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererCoverageTest, "Ashlar.Renderer.Coverage", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererCoverageTest, "Ashlar.Renderer.Coverage", AshlarRendererTests::TestFlags)
 bool FAshlarRendererCoverageTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -354,7 +354,7 @@ bool FAshlarRendererCoverageTest::RunTest(const FString&)
 // Streaming quality: every program streamed chunk by chunk must never recreate a view and must
 // end with the same widget tree as rendering the whole text at once.
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererStreamingTest, "Ashlar.Renderer.Streaming", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererStreamingTest, "Ashlar.Renderer.Streaming", AshlarRendererTests::TestFlags)
 bool FAshlarRendererStreamingTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -555,7 +555,7 @@ bool FAshlarRendererStreamingTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // The caret test: a user types into a field while the rest of the answer streams in.
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererCaretTest, "Ashlar.Renderer.CaretSurvivesStreaming", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererCaretTest, "Ashlar.Renderer.CaretSurvivesStreaming", AshlarRendererTests::TestFlags)
 bool FAshlarRendererCaretTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -678,7 +678,7 @@ namespace AshlarRendererTests
 	};
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererInteractionsTest, "Ashlar.Renderer.FixtureInteractions", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererInteractionsTest, "Ashlar.Renderer.FixtureInteractions", AshlarRendererTests::TestFlags)
 bool FAshlarRendererInteractionsTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -803,7 +803,7 @@ bool FAshlarRendererInteractionsTest::RunTest(const FString&)
 // ---------------------------------------------------------------------------------------------
 // Form validation through widgets: a primary button validates first; errors show under fields.
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererValidationTest, "Ashlar.Renderer.FormValidation", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererValidationTest, "Ashlar.Renderer.FormValidation", AshlarRendererTests::TestFlags)
 bool FAshlarRendererValidationTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -907,7 +907,7 @@ namespace AshlarRendererTests
 	};
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererBoundaryTest, "Ashlar.Renderer.ErrorBoundaryAndCustomComponents", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererBoundaryTest, "Ashlar.Renderer.ErrorBoundaryAndCustomComponents", AshlarRendererTests::TestFlags)
 bool FAshlarRendererBoundaryTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())
@@ -968,7 +968,7 @@ bool FAshlarRendererBoundaryTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererMovesTest, "Ashlar.Renderer.KeyedMovesAndBindings", AshlarRendererTests::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererMovesTest, "Ashlar.Renderer.KeyedMovesAndBindings", AshlarRendererTests::TestFlags)
 bool FAshlarRendererMovesTest::RunTest(const FString&)
 {
 	if (!FSlateApplication::IsInitialized())

@@ -54,7 +54,8 @@ unreal/
     Resources/Libraries/         openui-chat and openui-playground LibrarySpecs, official prompt options (copies of spec/libraries)
     Resources/Models/            lantern.glb, the test and sample model (tools/models/make_lantern.py)
     Content/Materials/           M_AshlarModel, the runtime model material (built by Ashlar.BuildModelMaterial)
-    Source/AshlarLang/           the OpenUI Lang core (../core, compiled in place) + its engine bridge
+    Source/AshlarLang/           the OpenUI Lang core (../core, compiled in place; a packaged plugin carries
+                                 a copy in Source/ThirdParty/AshlarCore) + its engine bridge
     Source/AshlarRenderer/
       Public/                    registry, reconciler, view interface, SAshlarSurface, UAshlarWidget, AAshlarPanelActor
       Private/Views/             one file per component family (layout, content, media, charts, table,
@@ -87,6 +88,11 @@ Requires UE 5.8 (`D:\Epic\UE_5.8\UE_5.8` by default, or set `UE_ROOT`) and Visua
 ./shot.ps1 -Assistant monid,model,news   # the in-game assistant on its recorded conversations
 ./test.ps1              # automation tests -> ../results/unreal-tests.json, coverage.json, streaming.json
 ```
+
+Packaging (`../tools/package/`): `package-plugin.ps1` writes `Ashlar-UE5.8-Win64.zip` (prebuilt
+binaries and source) and `Ashlar-UE5.8-source.zip`, `install-test.ps1` installs the zip in a new C++
+project and a new Blueprint-only project and runs the tests there (`results/install-test.json`),
+`package-demo.ps1` makes the Shipping build of the demo, `AshlarDemo-Win64.zip`.
 
 Run the assistant (the project's default game mode) or the gallery:
 
@@ -513,7 +519,9 @@ Settings: see [Settings](#settings).
 
 `./test.ps1` runs the `Ashlar.*` automation tests headless (<!--n:tests.unreal-->50/50<!--/n--> passing) and writes
 `results/unreal-tests.json`; the renderer tests also write `results/coverage.json` and
-`results/streaming.json`.
+`results/streaming.json`. Outside this repository (a packaged plugin in another project) the tests
+read the copies of `spec/`, the kitchen sinks and the replays that the plugin carries in
+`Resources/TestData`, and write their JSON to the project's `Saved/Ashlar/`.
 
 | Check | Result | Source |
 | --- | --- | --- |

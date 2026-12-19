@@ -16,8 +16,13 @@ namespace ashlar
 
 namespace AshlarTestUtils
 {
-	/** The repository that holds the plugin (unreal/Plugins/Ashlar/../../..). */
+	/**
+	 * The repository that holds the plugin (unreal/Plugins/Ashlar/../../..). A packaged plugin has no
+	 * repository around it; it carries the files the tests read in Resources/TestData, laid out the
+	 * same way (spec/..., unreal/AshlarDemo/Programs, ...), and that folder is returned instead.
+	 */
 	FString RepoDir();
+	/** results/<File> in the repository; Saved/Ashlar/<File> in the project for a packaged plugin. */
 	FString ResultsPath(const TCHAR* File);
 
 	/** A library by spec path relative to the repository ("spec/libraries/openui-chat.spec.json"). */

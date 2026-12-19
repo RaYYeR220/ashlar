@@ -10,6 +10,8 @@
 #include <ashlar/authoring.h>
 #include <ashlar/json.h>
 
+#include <algorithm>
+
 namespace
 {
 	ashlar::Value LoadJsonFile(const FString& Path)

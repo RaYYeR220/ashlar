@@ -10,7 +10,7 @@
 
 namespace AshlarEditorTests
 {
-	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+	constexpr EAutomationTestFlags TestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
 	static TSharedPtr<FJsonObject> Data(const FAshlarToolOutcome& Outcome)
 	{
@@ -20,7 +20,7 @@ namespace AshlarEditorTests
 
 using namespace AshlarEditorTests;
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarEditorToolsTest, "Ashlar.Editor.Tools", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarEditorToolsTest, "Ashlar.Editor.Tools", TestFlags)
 bool FAshlarEditorToolsTest::RunTest(const FString&)
 {
 	UWorld* World = UWorld::CreateWorld(EWorldType::Editor, false, TEXT("AshlarToolsTest"));
@@ -86,7 +86,7 @@ bool FAshlarEditorToolsTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarEditorSelectTest, "Ashlar.Editor.SelectInEditorWorld", Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarEditorSelectTest, "Ashlar.Editor.SelectInEditorWorld", TestFlags)
 bool FAshlarEditorSelectTest::RunTest(const FString&)
 {
 	UWorld* World = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;

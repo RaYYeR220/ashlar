@@ -1,0 +1,441 @@
+{
+    "engine":  "5.8.4",
+    "project":  "AshlarInstallTest (new C++ project: one module, game and editor targets, Ashlar enabled in the .uproject)",
+    "zip":  "Ashlar-UE5.8-Win64.zip",
+    "zipBytes":  144941105,
+    "sha256":  "ce79cc4d953683dfe86fd5a38e28ad108a9c33acc4e1d322cf798133b3eeba6e",
+    "built":  true,
+    "buildSeconds":  449,
+    "coreFilesCompiled":  29,
+    "filter":  "Ashlar",
+    "testsRun":  51,
+    "testsPassed":  51,
+    "seconds":  526,
+    "keysInEnvironment":  "none (removed from the test processes)",
+    "testData":  "Plugins/Ashlar/Resources/TestData (spec libraries and fixtures, kitchen-sink programs, replays, the reference sample corpus)",
+    "streaming":  {
+                      "programs":  211,
+                      "chunks":  13560,
+                      "widgetsCreated":  1174,
+                      "recreations":  0,
+                      "mismatches":  0
+                  },
+    "coverage":  {
+                     "components":  "86/86",
+                     "enumValues":  "189/189"
+                 },
+    "blueprintOnly":  {
+                          "project":  "AshlarInstallTestBP (new project with no code: the prebuilt binaries are loaded, nothing is compiled)",
+                          "testsRun":  50,
+                          "testsPassed":  50,
+                          "seconds":  21,
+                          "tests":  [
+                                        {
+                                            "name":  "Ashlar.Charts.CategoryLabels",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Charts.Normalize",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Charts.ScaleAndFormat",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Charts.WidgetUpdate",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Conversation.ToolLoop",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Conversation.TurnsAndErrorFeedback",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Live.Venice",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Monid.AsyncModel",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Monid.BudgetAndKey",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Monid.Failover",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Monid.ReplayTransport",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Monid.RunHeadersAndReceipt",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Replay.Files",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Replay.Matching",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Replay.TimingFidelity",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Protocol",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Editor.SelectInEditorWorld",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Editor.Tools",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Lang.RegexEngine",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Lang.StreamingRender",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Markdown.Blocks",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Markdown.Inline",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Markdown.StreamingWidget",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Chat.Accumulator",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Chat.RequestBody",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Monid.AsyncPolling",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Monid.Budget",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Monid.Parsing",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Monid.SyncRun",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Sse.ClientFlow",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Sse.DoneAndErrors",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Sse.Fields",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Sse.SplitLines",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Sse.SplitUtf8",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.CaretSurvivesStreaming",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.Coverage",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.ErrorBoundaryAndCustomComponents",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.FixtureInteractions",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.FormValidation",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.KeyedMovesAndBindings",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.LibrariesInSync",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Renderer.Streaming",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Scene.Gltf.Lantern",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Scene.Gltf.ProceduralMesh",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Scene.Library.Extension",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Scene.ModelPreview.Loads",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Widgets.CardGridBreakpoints",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Widgets.SelectKeepsState",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Widgets.TableColumns",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Widgets.TextInputKeepsState",
+                                            "state":  "Success"
+                                        }
+                                    ]
+                      },
+    "tests":  [
+                  {
+                      "name":  "Ashlar.Charts.CategoryLabels",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Charts.Normalize",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Charts.ScaleAndFormat",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Charts.WidgetUpdate",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Conversation.ToolLoop",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Conversation.TurnsAndErrorFeedback",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Live.Venice",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.AsyncModel",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.BudgetAndKey",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.Failover",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.ReplayTransport",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.RunHeadersAndReceipt",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Replay.Files",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Replay.Matching",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Replay.TimingFidelity",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Protocol",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Editor.SelectInEditorWorld",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Editor.Tools",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Lang.RegexEngine",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Lang.StreamingRender",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Markdown.Blocks",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Markdown.Inline",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Markdown.StreamingWidget",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Chat.Accumulator",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Chat.RequestBody",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Monid.AsyncPolling",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Monid.Budget",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Monid.Parsing",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Monid.SyncRun",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Sse.ClientFlow",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Sse.DoneAndErrors",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Sse.Fields",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Sse.SplitLines",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Sse.SplitUtf8",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.CaretSurvivesStreaming",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.Coverage",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.ErrorBoundaryAndCustomComponents",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.FixtureInteractions",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.FormValidation",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.KeyedMovesAndBindings",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.LibrariesInSync",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.Streaming",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Scene.Gltf.Lantern",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Scene.Gltf.ProceduralMesh",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Scene.Library.Extension",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Scene.ModelPreview.Loads",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Widgets.CardGridBreakpoints",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Widgets.SelectKeepsState",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Widgets.TableColumns",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Widgets.TextInputKeepsState",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "AshlarInstallTest.ReadmeExample",
+                      "state":  "Success"
+                  }
+              ]
+}

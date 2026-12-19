@@ -14,16 +14,29 @@
 
 namespace AshlarTestUtils
 {
-	FString RepoDir()
+	static FString PluginDir()
 	{
 		const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Ashlar"));
-		const FString PluginDir = Plugin.IsValid() ? Plugin->GetBaseDir() : FPaths::ProjectPluginsDir() / TEXT("Ashlar");
-		return FPaths::ConvertRelativePathToFull(PluginDir / TEXT("../../.."));
+		return FPaths::ConvertRelativePathToFull(Plugin.IsValid() ? Plugin->GetBaseDir() : FPaths::ProjectPluginsDir() / TEXT("Ashlar"));
+	}
+
+	static bool InRepository()
+	{
+		const FString Repo = FPaths::ConvertRelativePathToFull(PluginDir() / TEXT("../../.."));
+		return FPaths::DirectoryExists(Repo / TEXT("spec/libraries")) && FPaths::DirectoryExists(Repo / TEXT("core/include"));
+	}
+
+	FString RepoDir()
+	{
+		static const FString Dir = InRepository()
+			? FPaths::ConvertRelativePathToFull(PluginDir() / TEXT("../../.."))
+			: PluginDir() / TEXT("Resources/TestData");
+		return Dir;
 	}
 
 	FString ResultsPath(const TCHAR* File)
 	{
-		return RepoDir() / TEXT("results") / File;
+		return InRepository() ? RepoDir() / TEXT("results") / File : FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()) / TEXT("Ashlar") / File;
 	}
 
 	std::shared_ptr<const ashlar::Library> LibraryAt(const FString& RepoRelativeSpec)
