@@ -4,7 +4,7 @@
 	"renderedNatively": 86,
 	"inKitchenSinks": 85,
 	"propsTotal": 311,
-	"propsReadWhileRendering": 288,
+	"propsReadWhileRendering": 290,
 	"enumValuesTotal": 189,
 	"enumValuesExercised": 189,
 	"method": "propsRead lists the props each view actually read (FAshlarProps reads recorded) while rendering unreal/AshlarDemo/Programs/*.oui; enums list values used by those programs",
@@ -473,15 +473,14 @@
 			"renderedNatively": true,
 			"dataOnly": true,
 			"inKitchenSinks": true,
-			"propsHandled": 2,
+			"propsHandled": 3,
 			"propsTotal": 3,
 			"propsRead": [
 				"label",
-				"data"
-			],
-			"propsNotExercised": [
+				"data",
 				"type"
 			],
+			"propsNotExercised": [],
 			"enums":
 			{
 				"type":
@@ -826,17 +825,17 @@
 			"renderedNatively": true,
 			"dataOnly": false,
 			"inKitchenSinks": true,
-			"propsHandled": 4,
+			"propsHandled": 5,
 			"propsTotal": 6,
 			"propsRead": [
 				"name",
 				"icon",
 				"variant",
-				"size"
+				"size",
+				"shape"
 			],
 			"propsNotExercised": [
-				"action",
-				"shape"
+				"action"
 			],
 			"enums":
 			{

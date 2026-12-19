@@ -1,10 +1,10 @@
 {
 	"method": "Each program is streamed chunk by chunk into an SAshlarSurface (render + reconcile after every chunk), then ended, and compared with a surface that rendered the whole text at once: the reconciler's tree (key, component, child keys per node) and the Slate tree of node hosts (key, component, host parent, order) must be equal, and no key may get a second view. Kitchen sinks stream in two chunkings (2-7 character tokens, and line by line), model replays with their recorded chunks, the reference sample with its corpus chunks.",
-	"programs": 207,
-	"chunks": 13142,
-	"widgetsCreated": 1146,
-	"updates": 11202,
-	"reslots": 967,
+	"programs": 211,
+	"chunks": 13560,
+	"widgetsCreated": 1174,
+	"updates": 11636,
+	"reslots": 991,
 	"destroyed": 13,
 	"moved": 320,
 	"revived": 1,
@@ -20,10 +20,10 @@
 	],
 	"timing":
 	{
-		"reconcileMedianMicros": 13.500452041625977,
-		"reconcileP99Micros": 648.49853515625,
-		"runtimeMedianMicros": 130.49691915512085,
-		"runtimeP99Micros": 888.39977979660034,
+		"reconcileMedianMicros": 14.100223779678345,
+		"reconcileP99Micros": 660.60200333595276,
+		"runtimeMedianMicros": 128.89876961708069,
+		"runtimeP99Micros": 1150.3994464874268,
 		"build": "Development editor, headless (-nullrhi), one sample per chunk"
 	},
 	"groups": [
@@ -43,11 +43,11 @@
 		},
 		{
 			"group": "modelReplays",
-			"programs": 12,
-			"chunks": 2265,
-			"created": 165,
-			"updated": 2350,
-			"reslotted": 137,
+			"programs": 16,
+			"chunks": 2683,
+			"created": 193,
+			"updated": 2784,
+			"reslotted": 161,
 			"destroyed": 0,
 			"moved": 0,
 			"revived": 0,

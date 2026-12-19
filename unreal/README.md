@@ -28,14 +28,17 @@ The renderer on the kitchen-sink programs:
 | ![Launch report](../docs/media/components/report-light.png) | ![Launch report, 38% streamed](../docs/media/components/report-stream38-light.png) |
 | ![Studio dashboard (playground)](../docs/media/components/studio-dark.png) | ![Studio dashboard, 55% streamed](../docs/media/components/studio-stream55-light.png) |
 | ![Trip planner](../docs/media/components/trip-dark.png) | ![Beta signup form](../docs/media/components/signup-light.png) |
+| ![Studio dashboard, 480 px wide](../docs/media/components/studio-narrow-light.png) | ![Launch report, 480 px wide: card blocks in one column](../docs/media/components/report-narrow-light.png) |
 
-The primitives on their own (`Charts` ... `Layout` pages of the gallery):
+The primitives on their own (`Charts` ... `Layout` pages of the gallery; `Edges` puts the charts
+on data that does not fit: long and many category labels, one point, negative values):
 
 | Light | Dark |
 |---|---|
 | ![Charts](../docs/media/primitives/charts-light.png) | ![Charts II](../docs/media/primitives/chartsii-dark.png) |
 | ![Forms](../docs/media/primitives/forms-light.png) | ![Controls](../docs/media/primitives/controls-dark.png) |
 | ![Content](../docs/media/primitives/content-light.png) | ![Layout](../docs/media/primitives/layout-dark.png) |
+| ![Edges: long labels, many categories, one point, negatives](../docs/media/primitives/edges-light.png) | ![Edges, dark](../docs/media/primitives/edges-dark.png) |
 
 ## Layout
 
@@ -80,6 +83,7 @@ Requires UE 5.8 (`D:\Epic\UE_5.8\UE_5.8` by default, or set `UE_ROOT`) and Visua
 ./shot.ps1              # gallery pages in light and dark -> Saved/Shots/*.png
 ./shot.ps1 -Pages charts,forms -Themes dark
 ./shot.ps1 -Renderer    # the kitchen-sink programs, finished and mid-stream (report@38, studio@55)
+./shot.ps1 -Pages report~480,report+800 -ResX 1920 -ResY 1080   # framed 480px wide, scrolled 800px down
 ./shot.ps1 -Assistant monid,model,news   # the in-game assistant on its recorded conversations
 ./test.ps1              # automation tests -> ../results/unreal-tests.json, coverage.json, streaming.json
 ```
@@ -272,7 +276,8 @@ Keys are never stored: only the names of the environment variables that hold the
 | `MaxTokens`, `Temperature`, `MaxToolRounds` | 1500, 0.4, 3 | |
 | `StreamIdleTimeoutSeconds` | 60 | |
 | `ReplayDirectory`, `ReplaySpeed` | `Replays`, 1 | relative to the project |
-| `Theme` | Light | |
+| `Theme` | Light | games and widgets |
+| `EditorTheme` | FollowEditor | the editor tab: `FollowEditor` (dark on the editor's panel greys), `Light`, `Dark` |
 | `MonidBaseUrl`, `MonidApiKeyEnvVar` | `https://api.monid.ai`, `MONID_API_KEY` | |
 | `MonidTenant` | empty (one per player / editor install) | `X-Monid-Tenant` |
 | `MonidSessionBudgetUsd`, `MonidMaxCostPerCallUsd` | 1.00, 0.30 | |
@@ -409,6 +414,11 @@ tokens and keeps both registered. Widgets read colors through palette-member att
 so `FAshlarStyle::SetTheme()` repaints everything in place: no widget is recreated and no focus,
 caret or scroll position is lost.
 
+In the Unreal Editor the Ashlar tab follows the editor (`EditorTheme`, default `FollowEditor`):
+OpenUI's dark theme with its three surface tokens taken from the editor's own style colors
+(`FStyleColors::Panel` for the canvas, `Header` for cards, `Dropdown` for menus) through
+`FAshlarStyle::SetSurfaces`, so the tab sits on the same greys as Details next to it.
+
 Registered styles include one text style per OpenUI type token (`Ashlar.Text.BodySm`,
 `Ashlar.Text.HeadingMd`, ...), button styles for every variant, size and destructive state
 (`Ashlar.Button.Primary.M`, `Ashlar.Button.Secondary.Destructive.S`, ...), the editable text
@@ -445,6 +455,8 @@ update the existing widget, so a reconciler can apply streamed props without rec
 | Carousel | `SAshlarCarousel` | `AddItem`, `ClearItems`, `ScrollBy` |
 | Modal | `SAshlarModal` | `SetOpen`, `SetTitle`, `SetContent`, `SetSize` |
 | Card, CardHeader | `SAshlarCard`, `SAshlarPanel` | `SetTitle`, `SetSubtitle`, `SetContent`, `SetVariant` |
+| Table | `SAshlarTable` (`SAshlarTableGrid`, `AshlarTable::ColumnWidths`) | `SetTable` (keeps the grid when the cells are the same widgets) |
+| Snippet, Overview, Context, Composite and Visual card blocks | `SAshlarCardGrid` | `SetItems`, `SetMaxPerRow`, `SetGap` |
 
 Text fields are controlled the way streaming needs: `SetValue` with the value it last received is
 a no-op even if the user has typed since, so re-applying unchanged props never touches text, caret,
@@ -453,7 +465,22 @@ selection or focus; a new value is applied at once, or when the user leaves the 
 Charts are painted in `OnPaint` (boxes, anti-aliased lines, triangle meshes with smoothed edges for
 areas and arcs), use react-ui's default OCEAN ramp and its distribution rule, draw dashed grids,
 tick labels, legends (side legend for pie and radial when there is room) and a hover tooltip, and
-grow into place with a 400 ms ease-out whenever data arrives.
+grow into place with a 400 ms ease-out whenever data arrives. Nothing is drawn outside the chart:
+category labels follow react-ui's condensed axis (`layoutXAxisLabels`): when a category is
+narrower than its label needs, only every n-th label is drawn, each label is truncated with an
+ellipsis to the room up to its neighbour and kept inside the plot, and hovering the plot or a
+label shows the full name in the tooltip (wrapped, never cut). Y tick labels take at most a third
+of the width, legends wrap into centred rows and cut a label only when it alone is wider than the
+chart, radar axis labels get the room between their anchor and the chart's edge
+(`radarLabelLayout`), and a pie or radial side legend with more rows than fit scrolls.
+
+Tables size their columns from their content the way an HTML table does, with react-ui's
+`white-space: nowrap` cells: numbers (a Col of type `number`, or values that all read as numbers)
+are right-aligned and never cut, `action` columns and columns of elements are as wide as their
+buttons or tags, and text columns share the rest, shrinking to a 120 px minimum with an ellipsis
+and the full text on hover. Past the minimums the table scrolls sideways with react-ui's column
+scroll buttons. Card blocks lay out like react-ui's `CardBlockLayout`: rows of up to two or three
+equal-height cards, two columns at 768 px or less (an odd last card spans both), one at 480 px.
 
 ## Network
 
@@ -484,7 +511,7 @@ Settings: see [Settings](#settings).
 
 ## Tests
 
-`./test.ps1` runs the `Ashlar.*` automation tests headless (47 tests, all passing) and writes
+`./test.ps1` runs the `Ashlar.*` automation tests headless (<!--n:tests.unreal-->50/50<!--/n--> passing) and writes
 `results/unreal-tests.json`; the renderer tests also write `results/coverage.json` and
 `results/streaming.json`.
 
@@ -493,11 +520,11 @@ Settings: see [Settings](#settings).
 | Components with a native view (openui-chat 84 + openui-playground 82, union) | **86 / 86** | `results/coverage.json` |
 | Kitchen-sink programs, parsed by lang-core and by the core | 4 programs, 0 errors, all 86 components | `AshlarDemo/Programs/*.oui` |
 | Enum values exercised by the kitchen sinks | **189 / 189** | `results/coverage.json` |
-| Props read by the views while rendering the kitchen sinks | 288 / 311 (the rest are listed per component, with notes) | `results/coverage.json` |
-| Streamed programs (kitchen sinks in 2 chunkings, 12 recorded model streams, 187 reference sample records) | 207 programs, 13,142 chunks | `results/streaming.json` |
-| Views created again for a key that already had one | **0** (1,146 created, 11,202 updates, 967 re-slots, 320 moves, 1 revival) | `results/streaming.json` |
+| Props read by the views while rendering the kitchen sinks | <!--n:coverage.props-->290/311<!--/n--> (the rest are listed per component, with notes) | `results/coverage.json` |
+| Streamed programs (kitchen sinks in 2 chunkings, 16 recorded model streams, 187 reference sample records) | <!--n:streaming.programs-->211<!--/n--> programs, <!--n:streaming.chunks-->13,560<!--/n--> chunks | `results/streaming.json` |
+| Views created again for a key that already had one | **<!--n:streaming.recreations-->0<!--/n-->** (<!--n:streaming.widgets-->1,174<!--/n--> created) | `results/streaming.json` |
 | Streamed final widget tree differs from rendering the whole text at once | **0** (logical tree and Slate host tree compared) | `results/streaming.json` |
-| Reconcile cost per chunk (headless Development editor) | median 13.5 µs, p99 648 µs (runtime render: 130 / 888 µs) | `results/streaming.json` |
+| Reconcile cost per chunk (headless Development editor) | median <!--n:streaming.reconcile.median-->14<!--/n--> µs, p99 <!--n:streaming.reconcile.p99-->661<!--/n--> µs | `results/streaming.json` |
 | Level 2 conformance interactions, clicked and typed through the real widgets | **12 / 12** | `Ashlar.Renderer.FixtureInteractions` |
 | Typing during a stream keeps widget, text, caret and keyboard focus | pass | `Ashlar.Renderer.CaretSurvivesStreaming` |
 
@@ -555,9 +582,12 @@ rows on other pages).
 - `Ashlar.Editor.*`: listing, filtering, stats, asset search and selection against a level built
   for the test and the editor's own level.
 - `Ashlar.Markdown.*`: blocks, inline markup, streaming tolerance, in-place widget updates.
-- `Ashlar.Charts.*`: normalisation, axis scales, formatting, palette, curves, in-place updates.
+- `Ashlar.Charts.*`: normalisation, axis scales, formatting, palette, curves, in-place updates;
+  category labels thinned and truncated into spans that stay inside the plot, fitted and wrapped
+  text never wider than its box.
 - `Ashlar.Widgets.*`: text input and text area keep text and caret across prop updates; select keeps
-  its value when options change.
+  its value when options change; table column widths (numbers and actions never cut, text down to
+  its minimum, then scrolling); card grid rows and breakpoints.
 - `Ashlar.Lang.*`: loads `spec/libraries/openui-chat.spec.json` with `ashlar::Library::fromSpecJson`,
   streams a program into `ashlar::Runtime::render` one character at a time and checks the keyed
   tree (stable root key, node types, props, UTF-8, memoized re-render, no errors); the ICU regex

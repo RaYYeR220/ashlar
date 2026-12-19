@@ -1,12 +1,19 @@
 ﻿{
     "engine":  "5.8",
     "filter":  "Ashlar",
-    "succeeded":  47,
+    "succeeded":  50,
     "succeededWithWarnings":  0,
     "failed":  0,
     "notRun":  0,
-    "total":  47,
+    "total":  50,
     "tests":  [
+                  {
+                      "name":  "Ashlar.Charts.CategoryLabels",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
                   {
                       "name":  "Ashlar.Charts.Normalize",
                       "state":  "Success",
@@ -323,7 +330,21 @@
                                  ]
                   },
                   {
+                      "name":  "Ashlar.Widgets.CardGridBreakpoints",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
                       "name":  "Ashlar.Widgets.SelectKeepsState",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Widgets.TableColumns",
                       "state":  "Success",
                       "errors":  [
 

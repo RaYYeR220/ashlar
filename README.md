@@ -6,7 +6,7 @@ Every one of <!--n:diff.states-->2,805,101<!--/n--> streamed states we replayed 
 
 ![Ashlar in a UE 5.8 scene](docs/media/level/hero.png)
 
-- **Renders while it streams.** A half-written answer is already UI. Completed statements are frozen and never rebuilt, so a player can type into a field while the rest of the screen is still arriving. In <!--n:streaming.programs-->207<!--/n--> streamed programs, <!--n:streaming.recreations-->0<!--/n--> widgets were ever re-created.
+- **Renders while it streams.** A half-written answer is already UI. Completed statements are frozen and never rebuilt, so a player can type into a field while the rest of the screen is still arriving. In <!--n:streaming.programs-->211<!--/n--> streamed programs, <!--n:streaming.recreations-->0<!--/n--> widgets were ever re-created.
 - **The whole language, natively in C++.** Parser, streaming parser, evaluator, reactive state, forms and validation, queries and mutations, actions, edit merge and the system-prompt generator are a dependency-free C++20 port of `@openuidev/lang-core` 1.3. It passes every official conformance fixture: <!--n:conformance.l1-->59/59<!--/n--> Level 1, <!--n:conformance.l2-->12/12<!--/n--> Level 2 interactions, <!--n:conformance.validation-->19/19<!--/n--> validation cases.
 - **Both standard libraries.** `openuiChatLibrary` (84 components) and `openuiLibrary` (82) from `@openuidev/react-ui` 0.20.7, drawn with OpenUI's own design tokens, in light and dark.
 - **In the game and in the editor.** The same renderer runs as a HUD panel, on a screen inside the 3D world, and as a docked Unreal Editor tab that answers questions about the open level.
@@ -93,10 +93,10 @@ Every number below is read from `results/*.json` by `tools/readme/render.mjs`; n
 | … of which real model streams (recorded SSE chunk boundaries) | <!--n:diff.llm.states-->921,812<!--/n--> states, 0 mismatches | `tools/llm-capture` |
 | System prompts byte-identical to lang-core | <!--n:prompts.passed-->847/847<!--/n--> | `core/build/Release/ashlar-prompts` |
 | Components rendered natively | <!--n:coverage.components-->86/86<!--/n--> (enum values <!--n:coverage.enums-->189/189<!--/n-->) | `results/coverage.json` |
-| Widgets re-created while streaming | <!--n:streaming.recreations-->0<!--/n--> of <!--n:streaming.widgets-->1,146<!--/n--> in <!--n:streaming.programs-->207<!--/n--> programs, <!--n:streaming.chunks-->13,142<!--/n--> chunks | Unreal automation `Ashlar.Renderer.Streaming` |
+| Widgets re-created while streaming | <!--n:streaming.recreations-->0<!--/n--> of <!--n:streaming.widgets-->1,174<!--/n--> in <!--n:streaming.programs-->211<!--/n--> programs, <!--n:streaming.chunks-->13,560<!--/n--> chunks | Unreal automation `Ashlar.Renderer.Streaming` |
 | Streamed widget tree equals the batch-rendered tree | <!--n:streaming.mismatches-->0<!--/n--> mismatches | same test |
 | Cost per streamed chunk | parse <!--n:bench.parse.median-->24<!--/n--> µs, reconcile <!--n:streaming.reconcile.median-->14<!--/n--> µs (median) | `ashlar-bench`, `results/streaming.json` |
-| Unreal automation tests | <!--n:tests.unreal-->47/47<!--/n--> | `UnrealEditor-Cmd … -ExecCmds="Automation RunTests Ashlar;Quit"` |
+| Unreal automation tests | <!--n:tests.unreal-->50/50<!--/n--> | `UnrealEditor-Cmd … -ExecCmds="Automation RunTests Ashlar;Quit"` |
 
 The differential corpus streams every fixture one character at a time and in random chunkings, every OpenUI Lang program found in the official repository, mutations a model could produce (truncation, reordering, stray brackets, fences, unicode, CRLF), programs generated from the component schemas, and <!--n:capture.calls-->144<!--/n--> real model answers with their recorded chunk boundaries. See [JUDGES.md](JUDGES.md) for a five-minute review path and [CLAIMS.md](CLAIMS.md) for the evidence behind each claim.
 
