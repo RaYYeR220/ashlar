@@ -1,0 +1,29 @@
+# build output
+build/
+out/
+cmake-build-*/
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.lib
+*.dll
+*.exp
+
+# Unreal
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+*.suo
+*.VC.db
+*.VC.opendb
+
+# node
+node_modules/
+.env
+.env.*
+!.env.example
+
