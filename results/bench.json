@@ -11,20 +11,20 @@
       "chunks": 1877,
       "parse": {
         "chunks": 1877,
-        "medianUs": 40.5,
-        "p99Us": 79.5,
-        "maxUs": 90.4,
-        "totalMs": 73.50039999999991
+        "medianUs": 29.4,
+        "p99Us": 73.8,
+        "maxUs": 100.8,
+        "totalMs": 56.63439999999999
       },
       "render": {
         "chunks": 1877,
-        "medianUs": 109.5,
-        "p99Us": 251.6,
-        "maxUs": 276.8,
-        "totalMs": 209.36509999999996
+        "medianUs": 76.2,
+        "p99Us": 219.9,
+        "maxUs": 252.2,
+        "totalMs": 151.40830000000008
       },
-      "parseMsPerStream": 73.50039999999991,
-      "renderMsPerStream": 209.36509999999996,
+      "parseMsPerStream": 56.63439999999999,
+      "renderMsPerStream": 151.40830000000008,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     },
@@ -34,20 +34,20 @@
       "chunks": 1617,
       "parse": {
         "chunks": 1617,
-        "medianUs": 36.9,
-        "p99Us": 68.1,
-        "maxUs": 82.8,
-        "totalMs": 56.29440000000002
+        "medianUs": 26.2,
+        "p99Us": 66,
+        "maxUs": 74.5,
+        "totalMs": 44.193999999999974
       },
       "render": {
         "chunks": 1617,
-        "medianUs": 48.5,
-        "p99Us": 164.1,
-        "maxUs": 177.9,
-        "totalMs": 112.96769999999994
+        "medianUs": 40,
+        "p99Us": 157.3,
+        "maxUs": 189.8,
+        "totalMs": 94.29799999999999
       },
-      "parseMsPerStream": 56.29440000000002,
-      "renderMsPerStream": 112.96769999999994,
+      "parseMsPerStream": 44.193999999999974,
+      "renderMsPerStream": 94.29799999999999,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     },
@@ -57,20 +57,20 @@
       "chunks": 1245,
       "parse": {
         "chunks": 1245,
-        "medianUs": 34.6,
-        "p99Us": 64,
-        "maxUs": 68.1,
-        "totalMs": 39.59669999999999
+        "medianUs": 31.1,
+        "p99Us": 62.7,
+        "maxUs": 69,
+        "totalMs": 36.95519999999995
       },
       "render": {
         "chunks": 1245,
-        "medianUs": 76.2,
-        "p99Us": 133.3,
-        "maxUs": 150.2,
-        "totalMs": 85.15840000000001
+        "medianUs": 76.7,
+        "p99Us": 136.2,
+        "maxUs": 146.4,
+        "totalMs": 83.1651
       },
-      "parseMsPerStream": 39.59669999999999,
-      "renderMsPerStream": 85.15840000000001,
+      "parseMsPerStream": 36.95519999999995,
+      "renderMsPerStream": 83.1651,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     }

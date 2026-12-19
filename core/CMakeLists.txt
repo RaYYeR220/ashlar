@@ -60,4 +60,8 @@ target_include_directories(ashlar-unit-tests PRIVATE src)
 
 enable_testing()
 add_test(NAME unit COMMAND ashlar-unit-tests)
-add_test(NAME conformance COMMAND ashlar-conformance --fixtures ${CMAKE_CURRENT_SOURCE_DIR}/../spec/fixtures/1.0)
+add_test(NAME conformance COMMAND ashlar-conformance)
+add_test(NAME differential-sample COMMAND ashlar-diff)
+# The smoke corpus holds one deliberately wrong record: its final and batch summaries must mismatch.
+add_test(NAME differential-smoke COMMAND ashlar-diff --corpus ${CMAKE_CURRENT_SOURCE_DIR}/tests/data/diff-smoke.jsonl
+         --out ${CMAKE_CURRENT_BINARY_DIR}/diff-smoke.json --expect 2)

@@ -4,7 +4,10 @@
 // canonicalization (keys in code point order, errors sorted, sets sorted).
 //
 //   ashlar-diff [--corpus <file.jsonl|dir>] [--large] [--out <report.json>]
-//               [--limit N] [--show N]
+//               [--limit N] [--show N] [--expect N]
+//
+// Exits 0 when the mismatched-state count is 0 (or exactly N with --expect, which the smoke
+// test uses to prove that a wrong record is caught).
 
 #include <ashlar/ashlar.h>
 
@@ -12,6 +15,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <string>
@@ -99,6 +103,7 @@ int main(int argc, char** argv) {
                                             tools::join(root, large ? "results/differential.json" : "results/differential-sample.json"));
     const long limit = std::atol(tools::flag(argc, argv, "--limit", "0").c_str());
     const std::size_t show = static_cast<std::size_t>(std::atol(tools::flag(argc, argv, "--show", "20").c_str()));
+    const std::size_t expected = static_cast<std::size_t>(std::atol(tools::flag(argc, argv, "--expect", "0").c_str()));
 
     std::vector<std::string> files;
     if (corpus.size() > 6 && corpus.substr(corpus.size() - 6) == ".jsonl") {
@@ -244,5 +249,5 @@ int main(int argc, char** argv) {
     json::WriteOptions pretty;
     pretty.indent = 2;
     tools::writeFile(outPath, json::write(Value(std::move(report)), pretty) + "\n");
-    return t.mismatchedStates == 0 ? 0 : 1;
+    return t.mismatchedStates == expected && t.badRecords == 0 ? 0 : 1;
 }

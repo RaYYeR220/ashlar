@@ -34,9 +34,9 @@ chunk's fastest time over 7 streams, since the build machine was shared and load
 
 | Program | Chunks | Parse µs/chunk (median / p99) | Render µs/chunk (median / p99) | Whole stream, parse | Whole stream, render |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `dashboard.oui` | 1,877 | 40 / 80 | 110 / 252 | 74 ms | 209 ms |
-| `signup.oui` | 1,617 | 37 / 68 | 48 / 164 | 56 ms | 113 ms |
-| `tickets.oui` | 1,245 | 35 / 64 | 76 / 133 | 40 ms | 85 ms |
+| `dashboard.oui` | 1,877 | 29 / 74 | 76 / 220 | 57 ms | 151 ms |
+| `signup.oui` | 1,617 | 26 / 66 | 40 / 157 | 44 ms | 94 ms |
+| `tickets.oui` | 1,245 | 31 / 63 | 77 / 136 | 37 ms | 83 ms |
 
 "Parse" is `StreamingParser::push`; "render" is `Runtime::render` (parse, evaluate, and the
 keyed node index with change flags), what a renderer pays per chunk. Each push re-parses only
@@ -47,17 +47,20 @@ the pending tail: completed statements are parsed once and cached.
 Requirements: MSVC 14.44 (VS 2022), CMake 3.20+, Ninja.
 
 ```powershell
-core\build.ps1            # Release + Debug, then unit tests, conformance, diff (sample), bench
+core\build.ps1            # Release + Debug; ctest in both (unit, conformance, diff sample, diff smoke); bench
 core\build.ps1 -Large     # also replay the full reference corpus (tools/reference/out/large)
 core\build.ps1 -NoTests   # build only
 ```
+
+`ctest --test-dir core/build/Release` runs the same four tests. The smoke test feeds the
+differential runner a corpus with one deliberately wrong record and expects it to be caught.
 
 The executables land in `core/build/<Config>/`:
 
 | Executable | What it does |
 | --- | --- |
 | `ashlar-conformance [--fixtures dir] [--case filter] [-v]` | Runs `spec/fixtures/1.0`, prints a table, writes `results/conformance.json` |
-| `ashlar-diff [--large \| --corpus file-or-dir] [--show N]` | Replays reference JSONL corpora, writes `results/differential.json` (`--large`) or `results/differential-sample.json` |
+| `ashlar-diff [--large \| --corpus file-or-dir] [--show N] [--expect N]` | Replays reference JSONL corpora, writes `results/differential.json` (`--large`) or `results/differential-sample.json` |
 | `ashlar-bench [--repeat N]` | Streams `tests/data/bench/*.oui`, writes `results/bench.json` |
 | `ashlar-unit-tests` | Unit tests |
 
