@@ -532,7 +532,7 @@ read the copies of `spec/`, the kitchen sinks and the replays that the plugin ca
 | Streamed programs (kitchen sinks in 2 chunkings, 16 recorded model streams, 187 reference sample records) | <!--n:streaming.programs-->211<!--/n--> programs, <!--n:streaming.chunks-->13,560<!--/n--> chunks | `results/streaming.json` |
 | Views created again for a key that already had one | **<!--n:streaming.recreations-->0<!--/n-->** (<!--n:streaming.widgets-->1,174<!--/n--> created) | `results/streaming.json` |
 | Streamed final widget tree differs from rendering the whole text at once | **0** (logical tree and Slate host tree compared) | `results/streaming.json` |
-| Reconcile cost per chunk (headless Development editor) | median <!--n:streaming.reconcile.median-->14<!--/n--> µs, p99 <!--n:streaming.reconcile.p99-->661<!--/n--> µs | `results/streaming.json` |
+| Reconcile cost per chunk (headless Development editor) | median <!--n:streaming.reconcile.median-->11<!--/n--> µs, p99 <!--n:streaming.reconcile.p99-->466<!--/n--> µs | `results/streaming.json` |
 | Level 2 conformance interactions, clicked and typed through the real widgets | **12 / 12** | `Ashlar.Renderer.FixtureInteractions` |
 | Typing during a stream keeps widget, text, caret and keyboard focus | pass | `Ashlar.Renderer.CaretSurvivesStreaming` |
 

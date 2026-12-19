@@ -20,10 +20,10 @@
 	],
 	"timing":
 	{
-		"reconcileMedianMicros": 14.100223779678345,
-		"reconcileP99Micros": 660.60200333595276,
-		"runtimeMedianMicros": 128.89876961708069,
-		"runtimeP99Micros": 1150.3994464874268,
+		"reconcileMedianMicros": 11.000782251358032,
+		"reconcileP99Micros": 465.79912304878235,
+		"runtimeMedianMicros": 90.003013610839844,
+		"runtimeP99Micros": 791.40067100524902,
 		"build": "Development editor, headless (-nullrhi), one sample per chunk"
 	},
 	"groups": [

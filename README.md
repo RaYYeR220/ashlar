@@ -97,7 +97,7 @@ Every number below is read from `results/*.json` by `tools/readme/render.mjs`; n
 | Components rendered natively | <!--n:coverage.components-->86/86<!--/n--> (enum values <!--n:coverage.enums-->189/189<!--/n-->) | `results/coverage.json` |
 | Widgets re-created while streaming | <!--n:streaming.recreations-->0<!--/n--> of <!--n:streaming.widgets-->1,174<!--/n--> in <!--n:streaming.programs-->211<!--/n--> programs, <!--n:streaming.chunks-->13,560<!--/n--> chunks | Unreal automation `Ashlar.Renderer.Streaming` |
 | Streamed widget tree equals the batch-rendered tree | <!--n:streaming.mismatches-->0<!--/n--> mismatches | same test |
-| Cost per streamed chunk | parse <!--n:bench.parse.median-->24<!--/n--> µs, reconcile <!--n:streaming.reconcile.median-->14<!--/n--> µs (median) | `ashlar-bench`, `results/streaming.json` |
+| Cost per streamed chunk | parse <!--n:bench.parse.median-->24<!--/n--> µs, reconcile <!--n:streaming.reconcile.median-->11<!--/n--> µs (median) | `ashlar-bench`, `results/streaming.json` |
 | Unreal automation tests | <!--n:tests.unreal-->50/50<!--/n--> | `UnrealEditor-Cmd … -ExecCmds="Automation RunTests Ashlar;Quit"` |
 
 The differential corpus streams every fixture one character at a time and in random chunkings, every OpenUI Lang program found in the official repository, mutations a model could produce (truncation, reordering, stray brackets, fences, unicode, CRLF), programs generated from the component schemas, and <!--n:capture.calls-->144<!--/n--> real model answers with their recorded chunk boundaries. See [JUDGES.md](JUDGES.md) for a five-minute review path and [CLAIMS.md](CLAIMS.md) for the evidence behind each claim.
