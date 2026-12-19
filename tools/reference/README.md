@@ -17,6 +17,7 @@ npm run corpus           # out/large/*.jsonl, out/sample.jsonl, out/manifest.jso
 npm run summarize -- prog.oui --library=chat --chunking=chars --pretty
 npm run verify           # every record well-formed and canonical; 1 in 50 re-streamed and compared
 npm run harvest -- <path-to-openui-checkout>   # refresh data/harvested.json
+npm run prompts          # out/prompts.jsonl: system prompts, cloud config blocks, authored specs (~1 s, 3.7 MB)
 ```
 
 Node 20+ (generated with Node 24.13, ICU 77.1).
@@ -164,6 +165,37 @@ plucks, `@Run`, `$name = Query`, query cycles, inline `Query`), `builtins` (`@Ea
 
 Sample: 173 records, 1.21 MB. "Programs" counts distinct program texts (each mutant is one). No summary in the corpus is an exception.
 
+## Prompt corpus
+
+`npm run prompts` writes `out/prompts.jsonl` (committed): what lang-core 1.3.1 generates for the
+model side, for `ashlar-prompts` to reproduce byte for byte.
+
+| Record | Input | Output |
+| --- | --- | --- |
+| `{id, library, options, prompt}` | `generateSystemPrompt({ library: spec, promptOptions: options })` | the system prompt |
+| `{id, library, cloud, prompt \| error}` | `generateSystemPrompt({ cloud: true, library?, promptOptions?, instructions? })` | the `]]>openui:config` block, or the message lang-core throws |
+| `{id, authored, spec}` | a library built in code with zod, `createLibrary` and `library.extend()` | `JSON.stringify(library.toSpec(), null, 2)` |
+| `{id, failure, error}` | a definition `createLibrary` or `extend` rejects | the error message |
+
+Libraries: the three LibrarySpecs (`library` is the repo path), and five built in code from
+[`data/prompt-libraries.json`](data/prompt-libraries.json) (`authored:<name>`): `travel` and
+`named-types` are the Swift and Kotlin ports' shared fixtures (their prompts equal those
+fixtures' `expected-prompt.txt`), `workshop` an Unreal-style library using every schema kind,
+`workshop-extended` that library after `extend()` with every verb (slots, override, remove,
+functions, actions), `bare` one without root or groups. The definitions use a small JSON schema
+language (`{"t": "object", "shape": ...}`) that both sides read: the oracle turns it into zod
+schemas, `ashlar-prompts` into `ashlar::Schema`. Cloud records with `libraryJson` carry their
+library inline (invalid ones, for `validateChatLibrary`).
+
+Option sets: each option on and off on its own (`toolCalls`, `bindings`, `builtinFunctions`,
+`editMode`, `inlineMode`), tools as names, as ToolSpecs (every JSON Schema type the tool section
+prints, integer-like property keys, no description, no output schema) and mixed, empty lists,
+custom and empty `preamble`, `examples`, `toolExamples`, `additionalRules`, non-ASCII text, and
+combinations (`toolCalls` without `bindings` and the reverse, everything on, everything off). A
+LibrarySpec that carries its own `tools` (as the Swift and Kotlin fixtures pass it) is covered too.
+Generation from a spec JSON needs nothing beyond lang-core: `generateSystemPrompt` takes the
+LibrarySpec object as `library`, exactly as the CLI's `--spec` output and the Gateway use it.
+
 ## Files
 
 - `src/summary.mjs`: the canonical summary (`evaluateResult`, `canonicalSummary`, `stringify`,
@@ -171,6 +203,7 @@ Sample: 173 records, 1.21 MB. "Programs" counts distinct program texts (each mut
 - `src/library.mjs`: builds the library from a LibrarySpec JSON as the conformance runner does
   (schema for parsing; prop keys with the reactive mark on `$binding<` props for evaluation).
 - `src/selfcheck.mjs`, `src/corpus.mjs`, `src/verify.mjs`, `src/cli.mjs`, `src/harvest.mjs`.
+- `src/prompts.mjs` and `data/prompt-libraries.json`: the prompt corpus.
 - `src/mutate.mjs`, `src/schema-gen.mjs`, `src/textutil.mjs`, `src/chunking.mjs`, `src/rng.mjs`.
 - `src/env.mjs`: pins `@Sort` collation to en-US, turns lang-core telemetry off, counts
   lang-core's `[openui]` console warnings instead of printing them.

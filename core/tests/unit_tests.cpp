@@ -439,6 +439,84 @@ void referenceBehaviourTests(const std::shared_ptr<Library>& lib) {
     EXPECT_STR(json::write(Value(r.stateDeclarations)), "{\"$a\":{\"n\":1}}");
 }
 
+
+// A library authored in code (LibraryBuilder), as the Unreal plugin defines its own components:
+// signatures, spec, prompt, runtime library, extend, and the errors createLibrary reports.
+void authoringTests() {
+    const Schema vec3 = Schema::object({{"x", Schema::number()}, {"y", Schema::number()}, {"z", Schema::number()}}).named("Vec3");
+    const auto result =
+        LibraryBuilder()
+            .component("Stack", "A column.",
+                       {{"children", Schema::array(Schema::unionOf({Schema::component("Viewport"), Schema::component("Slider")}))}}, "Layout")
+            .component("Viewport", "A 3D view.",
+                       {{"asset", Schema::string()},
+                        {"at", vec3.optional()},
+                        {"onPick", Schema::unionOf({Schema::actionRef("Focus"), Schema::actionRef("OpenUrl")}).optional()}},
+                       "Scene")
+            .component("Slider", "A slider.", {{"name", Schema::string()}, {"value", Schema::number().withDefault(Value(0)).bindable()}}, "Scene")
+            .function("Distance", "Distance between points.", {{"a", vec3}, {"b", vec3}}, Schema::number())
+            .action("Focus", "Focus the camera.", {{"target", Schema::string().optional()}})
+            .groupNotes("Scene", {"- One viewport per screen."})
+            .root("Stack")
+            .id("scene")
+            .build();
+    EXPECT(result.ok());
+    if (!result.ok()) return;
+    const AuthoredLibrary& lib = *result.library;
+    EXPECT_STR(lib.signature("Viewport"), "Viewport(asset: string, at?: Vec3, onPick?: @Focus | @OpenUrl)");
+    EXPECT_STR(lib.signature("Slider"), "Slider(name: string, value?: $binding<number>)");
+    EXPECT_STR(lib.signature("Distance"), "Distance(a: Vec3, b: Vec3) → number");
+    EXPECT_STR(lib.signature("Focus"), "Focus(target?: string)");
+
+    const Value spec = lib.toSpec();
+    const Value* defs = spec.find("schema") ? spec.find("schema")->find("$defs") : nullptr;
+    EXPECT(defs && defs->find("Vec3") && defs->find("Focus") && defs->find("OpenUrl"));
+    EXPECT(spec.find("id") && spec.find("id")->asString() == "scene");
+    EXPECT(json::parse(lib.toSpecJson()).has_value());
+
+    const std::string prompt = lib.prompt();
+    EXPECT(prompt == generateSystemPrompt(spec));
+    EXPECT(prompt.find("### Scene\nViewport(asset: string, at?: Vec3, onPick?: @Focus | @OpenUrl) — A 3D view.") != std::string::npos);
+    EXPECT(prompt.find("- One viewport per screen.") != std::string::npos);
+    EXPECT(prompt.find("@Distance(a: Vec3, b: Vec3) → number — Distance between points.") != std::string::npos);
+    EXPECT(prompt.find("- @Focus(target?: string) — Focus the camera.") != std::string::npos);
+    PromptOptions withTools;
+    withTools.tools = Array{Value("list_actors"), toolSpec("spawn", "Spawn one.", Value(Object()), Value(Object()))};
+    EXPECT(lib.prompt(withTools).find("## Available Tools") != std::string::npos);
+
+    const auto runtime = lib.toLibrary();
+    EXPECT(runtime && runtime->root() == "Stack");
+    if (runtime) {
+        const ComponentDef* slider = runtime->component("Slider");
+        EXPECT(slider && slider->isBindable("value"));
+        const ParseResult r = parse("root = Stack([v, s])\nv = Viewport(\"/Game/Ship\", {x: 1, y: 2, z: 3}, @Focus(\"ship\"))\ns = Slider(\"speed\", $speed)",
+                                    *runtime);
+        EXPECT(r.root.isElement() && r.root.asElement().typeName == "Stack");
+        EXPECT(r.meta.errors.empty());
+    }
+
+    LibraryExtension ext;
+    ext.add.push_back({ComponentDefinition{"Light", "A light.", {{"kind", Schema::enumOf({"point", "spot"})}}}, std::vector<std::string>{"Stack"}});
+    const auto extended = lib.extend(ext);
+    EXPECT(extended.ok());
+    if (extended.ok()) {
+        EXPECT_STR(extended.library->signature("Stack"), "Stack(children: (Viewport | Slider | Light)[])");
+        EXPECT(extended.library->toSpec().find("id") == nullptr);
+        EXPECT_STR(lib.signature("Stack"), "Stack(children: (Viewport | Slider)[])");
+    }
+    LibraryExtension bad;
+    bad.remove = {"Stack"};
+    EXPECT_STR(lib.extend(bad).error, "[extend] Cannot remove \"Stack\": it is the library root.");
+    EXPECT_STR(LibraryBuilder().component("A", "", {}).root("B").build().error,
+               "[createLibrary] Root component \"B\" was not found in components. Available components: A");
+    EXPECT(!LibraryBuilder().component("A", "", {{"b", Schema::component("Missing")}}).build().ok());
+
+    const PromptResult cloud = generateCloudConfig(CloudConfigRequest{&spec, std::nullopt, "Be brief."});
+    EXPECT(cloud.ok() && cloud.text.rfind("]]>openui:config\n{\"chatLibrary\":{\"root\":\"Stack\",\"componentGroups\":", 0) == 0);
+    EXPECT(cloud.text.size() > 10 && cloud.text.substr(cloud.text.size() - 10) == "\nBe brief.");
+    EXPECT_STR(generateCloudConfig(CloudConfigRequest{}).text, "]]>openui:config\n{\"libraryVersion\":\"0.1.0\"}");
+}
+
 }  // namespace
 
 int main() {
@@ -449,6 +527,7 @@ int main() {
     icuCollationTests();
     lexerTests();
     jsonTests();
+    authoringTests();
     if (auto lib = fixtureLibrary()) {
         streamingTests(lib);
         runtimeTests(lib);

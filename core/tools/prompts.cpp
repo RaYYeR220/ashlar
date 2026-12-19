@@ -14,6 +14,7 @@
 #include "fixture_support.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <string>
@@ -167,6 +168,89 @@ struct Authored {
     Value spec;
 };
 
+// Builds one definition. Returns false when the definition itself is malformed (`error`); a
+// library that createLibrary/extend rejects comes back with `libraryError` set.
+bool buildOne(const Value& def, std::map<std::string, Authored>& out, Authored& a, std::string& error, std::string& libraryError) {
+    if (const Value* baseName = get(def, "base")) {
+        const auto base = out.find(str(baseName));
+        if (base == out.end()) {
+            error = "unknown base " + str(baseName);
+            return false;
+        }
+        const Value& ext = *get(def, "extend");
+        a.scope = std::make_unique<Scope>(get(ext, "types") ? *get(ext, "types") : Value(Object()), base->second.scope.get());
+        LibraryExtension extension;
+        const Value* comps = get(ext, "components");
+        if (const Value* add = comps ? get(*comps, "add") : nullptr; add && add->isArray()) {
+            for (const Value& entry : add->asArray()) {
+                LibraryExtension::Addition addition;
+                const Value* c = get(entry, "component");
+                if (!a.scope->component(c ? *c : entry, addition.component, error)) return false;
+                if (c && get(entry, "slots")) addition.slots = strings(get(entry, "slots"));
+                extension.add.push_back(std::move(addition));
+            }
+        }
+        if (const Value* ov = comps ? get(*comps, "override") : nullptr; ov && ov->isArray()) {
+            for (const Value& entry : ov->asArray()) {
+                ComponentDefinition c;
+                if (!a.scope->component(entry, c, error)) return false;
+                extension.overrides.push_back(std::move(c));
+            }
+        }
+        if (comps) extension.remove = strings(get(*comps, "remove"));
+        if (const Value* fns = get(ext, "functions")) {
+            for (const Value& f : get(*fns, "add") ? get(*fns, "add")->asArray() : Array()) {
+                FunctionDefinition fd;
+                if (!a.scope->function(f, fd, error)) return false;
+                extension.functions.push_back(std::move(fd));
+            }
+        }
+        if (const Value* acts = get(ext, "actions")) {
+            for (const Value& x : get(*acts, "add") ? get(*acts, "add")->asArray() : Array()) {
+                ActionDefinition ad;
+                if (!a.scope->action(x, ad, error)) return false;
+                extension.actions.push_back(std::move(ad));
+            }
+        }
+        auto result = base->second.library->extend(extension);
+        libraryError = result.error;
+        a.library = result.library;
+    } else {
+        a.scope = std::make_unique<Scope>(get(def, "types") ? *get(def, "types") : Value(Object()), nullptr);
+        LibraryDefinition ld;
+        for (const Value& c : get(def, "components") ? get(def, "components")->asArray() : Array()) {
+            ComponentDefinition cd;
+            if (!a.scope->component(c, cd, error)) return false;
+            ld.components.push_back(std::move(cd));
+        }
+        if (const Value* groups = get(def, "componentGroups"); groups && groups->isArray()) {
+            ld.componentGroups.emplace();
+            for (const Value& g : groups->asArray()) {
+                ComponentGroup group{str(get(g, "name")), strings(get(g, "components")), std::nullopt};
+                if (get(g, "notes")) group.notes = strings(get(g, "notes"));
+                ld.componentGroups->push_back(std::move(group));
+            }
+        }
+        for (const Value& f : get(def, "functions") ? get(def, "functions")->asArray() : Array()) {
+            FunctionDefinition fd;
+            if (!a.scope->function(f, fd, error)) return false;
+            ld.functions.push_back(std::move(fd));
+        }
+        for (const Value& x : get(def, "actions") ? get(def, "actions")->asArray() : Array()) {
+            ActionDefinition ad;
+            if (!a.scope->action(x, ad, error)) return false;
+            ld.actions.push_back(std::move(ad));
+        }
+        if (const Value* r = get(def, "root")) ld.root = str(r);
+        if (const Value* i = get(def, "id")) ld.id = str(i);
+        auto result = AuthoredLibrary::create(ld);
+        libraryError = result.error;
+        a.library = result.library;
+    }
+    if (a.library) a.spec = a.library->toSpec();
+    return true;
+}
+
 bool buildAuthored(const Value& defs, std::map<std::string, Authored>& out, std::string& error) {
     const Value* libraries = get(defs, "libraries");
     if (!libraries || !libraries->isArray()) {
@@ -176,93 +260,17 @@ bool buildAuthored(const Value& defs, std::map<std::string, Authored>& out, std:
     for (const Value& def : libraries->asArray()) {
         const std::string name = str(get(def, "name"));
         Authored a;
-        if (const Value* baseName = get(def, "base")) {
-            const auto base = out.find(str(baseName));
-            if (base == out.end()) {
-                error = "unknown base " + str(baseName);
-                return false;
-            }
-            const Value& ext = *get(def, "extend");
-            a.scope = std::make_unique<Scope>(get(ext, "types") ? *get(ext, "types") : Value(Object()), base->second.scope.get());
-            LibraryExtension extension;
-            const Value* comps = get(ext, "components");
-            if (const Value* add = comps ? get(*comps, "add") : nullptr; add && add->isArray()) {
-                for (const Value& entry : add->asArray()) {
-                    LibraryExtension::Addition addition;
-                    const Value* c = get(entry, "component");
-                    if (!a.scope->component(c ? *c : entry, addition.component, error)) return false;
-                    if (c && get(entry, "slots")) addition.slots = strings(get(entry, "slots"));
-                    extension.add.push_back(std::move(addition));
-                }
-            }
-            if (const Value* ov = comps ? get(*comps, "override") : nullptr; ov && ov->isArray()) {
-                for (const Value& entry : ov->asArray()) {
-                    ComponentDefinition c;
-                    if (!a.scope->component(entry, c, error)) return false;
-                    extension.overrides.push_back(std::move(c));
-                }
-            }
-            if (comps) extension.remove = strings(get(*comps, "remove"));
-            if (const Value* fns = get(ext, "functions")) {
-                for (const Value& f : get(*fns, "add") ? get(*fns, "add")->asArray() : Array()) {
-                    FunctionDefinition fd;
-                    if (!a.scope->function(f, fd, error)) return false;
-                    extension.functions.push_back(std::move(fd));
-                }
-            }
-            if (const Value* acts = get(ext, "actions")) {
-                for (const Value& x : get(*acts, "add") ? get(*acts, "add")->asArray() : Array()) {
-                    ActionDefinition ad;
-                    if (!a.scope->action(x, ad, error)) return false;
-                    extension.actions.push_back(std::move(ad));
-                }
-            }
-            auto result = base->second.library->extend(extension);
-            if (!result.ok()) {
-                error = name + ": " + result.error;
-                return false;
-            }
-            a.library = result.library;
-        } else {
-            a.scope = std::make_unique<Scope>(get(def, "types") ? *get(def, "types") : Value(Object()), nullptr);
-            LibraryDefinition ld;
-            for (const Value& c : get(def, "components") ? get(def, "components")->asArray() : Array()) {
-                ComponentDefinition cd;
-                if (!a.scope->component(c, cd, error)) return false;
-                ld.components.push_back(std::move(cd));
-            }
-            if (const Value* groups = get(def, "componentGroups"); groups && groups->isArray()) {
-                ld.componentGroups.emplace();
-                for (const Value& g : groups->asArray()) {
-                    ComponentGroup group{str(get(g, "name")), strings(get(g, "components")), std::nullopt};
-                    if (get(g, "notes")) group.notes = strings(get(g, "notes"));
-                    ld.componentGroups->push_back(std::move(group));
-                }
-            }
-            for (const Value& f : get(def, "functions") ? get(def, "functions")->asArray() : Array()) {
-                FunctionDefinition fd;
-                if (!a.scope->function(f, fd, error)) return false;
-                ld.functions.push_back(std::move(fd));
-            }
-            for (const Value& x : get(def, "actions") ? get(def, "actions")->asArray() : Array()) {
-                ActionDefinition ad;
-                if (!a.scope->action(x, ad, error)) return false;
-                ld.actions.push_back(std::move(ad));
-            }
-            if (const Value* r = get(def, "root")) ld.root = str(r);
-            if (const Value* i = get(def, "id")) ld.id = str(i);
-            auto result = AuthoredLibrary::create(ld);
-            if (!result.ok()) {
-                error = name + ": " + result.error;
-                return false;
-            }
-            a.library = result.library;
+        std::string libraryError;
+        if (!buildOne(def, out, a, error, libraryError)) return false;
+        if (!libraryError.empty()) {
+            error = name + ": " + libraryError;
+            return false;
         }
-        a.spec = a.library->toSpec();
         out.emplace(name, std::move(a));
     }
     return true;
 }
+
 
 // ─── Replay ────────────────────────────────────────────────────────────────
 
@@ -289,7 +297,7 @@ int main(int argc, char** argv) {
     const std::string corpusPath = tools::flag(argc, argv, "--corpus", tools::join(root, "tools/reference/out/prompts.jsonl"));
     const std::string librariesPath = tools::flag(argc, argv, "--libraries", tools::join(root, "tools/reference/data/prompt-libraries.json"));
     const std::string outPath = tools::flag(argc, argv, "--out", tools::join(root, "results/prompts.json"));
-    const int show = std::stoi(tools::flag(argc, argv, "--show", "5"));
+    const int show = std::atoi(tools::flag(argc, argv, "--show", "5").c_str());
 
     std::string corpus;
     if (!tools::readFile(corpusPath, corpus)) {
@@ -330,6 +338,7 @@ int main(int argc, char** argv) {
     std::size_t prompts = 0;
     std::size_t cloud = 0;
     std::size_t specs = 0;
+    std::size_t failures = 0;
     std::vector<Mismatch> mismatches;
     auto check = [&](const std::string& id, const std::string& where, const std::string& expected, const std::string& actual) {
         ++cases;
@@ -354,6 +363,25 @@ int main(int argc, char** argv) {
             return 2;
         }
         const std::string id = str(get(*record, "id"));
+
+        if (const Value* failure = get(*record, "failure")) {
+            ++failures;
+            std::string expected = str(get(*record, "error"));
+            std::string actual = "<no definition>";
+            for (const Value& def : get(*defs, "failures") ? get(*defs, "failures")->asArray() : Array()) {
+                if (str(get(def, "name")) != str(failure)) continue;
+                Authored a;
+                std::string dslError;
+                std::string libraryError;
+                if (!buildOne(def, authored, a, dslError, libraryError)) {
+                    actual = "<definition> " + dslError;
+                } else {
+                    actual = libraryError.empty() ? "<no error>" : libraryError;
+                }
+            }
+            check(id, "library error", expected, actual);
+            continue;
+        }
 
         if (const Value* spec = get(*record, "spec")) {
             ++specs;
@@ -384,7 +412,9 @@ int main(int argc, char** argv) {
             check(id, "prompt (PromptOptions)", expected, generateSystemPrompt(spec, PromptOptions::fromJson(*options)));
             // and an authored library prints it without going through the spec
             if (library.rfind("authored:", 0) == 0 && !get(*record, "specTools")) {
-                check(id, "AuthoredLibrary::prompt", expected, authored.at(library.substr(9)).library->prompt(PromptOptions::fromJson(*options)));
+                const auto it = authored.find(library.substr(9));
+                check(id, "AuthoredLibrary::prompt", expected,
+                      it == authored.end() ? std::string("<no library>") : it->second.library->prompt(PromptOptions::fromJson(*options)));
             }
             continue;
         }
@@ -406,7 +436,8 @@ int main(int argc, char** argv) {
     }
 
     const std::size_t passed = cases - mismatches.size();
-    std::printf("prompts: %zu prompt records, %zu cloud records, %zu authored specs\n", prompts, cloud, specs);
+    std::printf("prompts: %zu prompt records, %zu cloud records, %zu authored specs, %zu rejected definitions\n", prompts, cloud, specs,
+                failures);
     std::printf("checks: %zu, byte-identical: %zu, mismatches: %zu\n", cases, passed, mismatches.size());
     for (std::size_t i = 0; i < mismatches.size() && static_cast<int>(i) < show; ++i) {
         const Mismatch& m = mismatches[i];
@@ -415,10 +446,11 @@ int main(int argc, char** argv) {
 
     Object report;
     report.set("corpus", Value("tools/reference/out/prompts.jsonl"));
-    report.set("records", Value(static_cast<double>(prompts + cloud + specs)));
+    report.set("records", Value(static_cast<double>(prompts + cloud + specs + failures)));
     report.set("promptRecords", Value(static_cast<double>(prompts)));
     report.set("cloudRecords", Value(static_cast<double>(cloud)));
     report.set("authoredSpecs", Value(static_cast<double>(specs)));
+    report.set("rejectedDefinitions", Value(static_cast<double>(failures)));
     report.set("cases", Value(static_cast<double>(cases)));
     report.set("passed", Value(static_cast<double>(passed)));
     report.set("mismatches", Value(static_cast<double>(mismatches.size())));

@@ -1,5 +1,5 @@
 # Configures (Ninja, Release and Debug), builds, and runs the tests in both configurations:
-#   unit tests, the conformance fixtures, the differential runner on the committed sample and
+#   unit tests, the conformance fixtures, the prompt corpus, the differential runner on the committed sample and
 #   on a smoke corpus with a deliberately wrong record; then the benchmark (Release).
 #   -Large also replays the full reference corpus (tools/reference/out/large, ~2 minutes).
 param(

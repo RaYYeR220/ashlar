@@ -542,7 +542,7 @@ private:
         bool flattened = false;
     };
 
-    Seen& seen(const SchemaNode* key) { return seen_[index_.at(key)]; }
+    Seen& seen(const SchemaNode* key) { return seen_[index_.find(key)->second]; }
 
     // What a node stands for: a component ref is the component's props, action() the one
     // ActionExpression schema, an action ref its registered shape.

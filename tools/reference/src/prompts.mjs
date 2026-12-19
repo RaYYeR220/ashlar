@@ -8,6 +8,7 @@
 //   {"id", "library", "cloud": {...}, "prompt"|"error"}  generateSystemPrompt({cloud: true, ...})
 //   {"id", "authored", "spec"}                           JSON.stringify(lib.toSpec(), null, 2) of a library
 //                                                        built in code from data/prompt-libraries.json
+//   {"id", "failure", "error"}                           a definition createLibrary()/extend() rejects
 //
 // "library" is a repo-relative LibrarySpec path, "authored:<name>" for a library built in code, or
 // "inline:<name>" for one of the INLINE specs below (cloud records carry those under "libraryJson").
@@ -118,9 +119,7 @@ const defineFunctions = (list, scope) =>
     }),
   );
 
-function buildAuthored() {
-  const built = new Map();
-  for (const def of DSL.libraries) {
+function buildOne(def, built) {
     if (def.base) {
       const base = built.get(def.base) ?? fail(`unknown base ${def.base}`);
       const scope = makeScope(def.extend, base.scope);
@@ -140,8 +139,7 @@ function buildAuthored() {
         functions: { add: functions },
         actions: { add: actions },
       });
-      built.set(def.name, { def, lib, scope, tools: def.tools ?? base.tools });
-      continue;
+      return { def, lib, scope, tools: def.tools ?? base.tools };
     }
     const scope = makeScope(def);
     const components = defineComponents(def.components, scope);
@@ -155,8 +153,12 @@ function buildAuthored() {
       ...(def.root ? { root: def.root } : {}),
       ...(def.id ? { id: def.id } : {}),
     });
-    built.set(def.name, { def, lib, scope, tools: def.tools });
-  }
+    return { def, lib, scope, tools: def.tools };
+}
+
+function buildAuthored() {
+  const built = new Map();
+  for (const def of DSL.libraries) built.set(def.name, buildOne(def, built));
   return built;
 }
 
@@ -335,6 +337,18 @@ function main() {
     for (const [name, set] of CLOUD_SETS) records.push(cloudRecord(`cloud/${short}/${name}`, library, spec, set));
   }
 
+  // Definitions createLibrary() or extend() rejects: the error message.
+  for (const def of DSL.failures) {
+    let error;
+    try {
+      buildOne(def, authored).lib.toSpec();
+    } catch (err) {
+      error = err.message;
+    }
+    if (!error) fail(`failure ${def.name} did not fail`);
+    records.push({ id: `authored-error/${def.name}`, failure: def.name, error });
+  }
+
   // The flat (deprecated) form passes options inside the spec: {...spec, tools}, as the Swift and
   // Kotlin fixtures do. A spec that carries its own options is merged under promptOptions.
   for (const name of ["travel", "named-types"]) {
@@ -367,6 +381,7 @@ function main() {
     cloud: records.filter((r) => r.cloud).length,
     cloudErrors: records.filter((r) => r.error).length,
     specs: records.filter((r) => r.spec).length,
+    failures: records.filter((r) => r.failure).length,
   };
   console.log(`${records.length} records -> ${path.relative(process.cwd(), out)}`, counts);
 }

@@ -286,5 +286,24 @@
         { "name": "All", "components": ["Note", "Ghost", "Note"], "notes": ["- Ghost is not a component."] }
       ]
     }
+    ],
+  "failures": [
+    { "name": "root-missing", "root": "Nope", "components": [ { "name": "A", "description": "An A.", "props": {} }, { "name": "B", "description": "A B.", "props": {} } ] },
+    { "name": "function-is-builtin", "components": [ { "name": "A", "description": "An A.", "props": {} } ], "functions": [ { "name": "Count", "description": "Mine.", "params": {} } ] },
+    { "name": "function-is-reserved", "components": [ { "name": "A", "description": "An A.", "props": {} } ], "functions": [ { "name": "Query", "description": "Mine.", "params": {} } ] },
+    { "name": "action-is-component", "components": [ { "name": "A", "description": "An A.", "props": {} } ], "actions": [ { "name": "A", "description": "Mine.", "params": {} } ] },
+    { "name": "action-is-function", "components": [ { "name": "A", "description": "An A.", "props": {} } ], "functions": [ { "name": "Go", "description": "Mine.", "params": {} } ], "actions": [ { "name": "Go", "description": "Mine.", "params": {} } ] },
+    { "name": "add-existing", "base": "travel", "extend": { "components": { "add": [ { "name": "Tabs", "description": "Again.", "props": {} } ] } } },
+    { "name": "slots-empty", "base": "travel", "extend": { "components": { "add": [ { "component": { "name": "Map", "description": "A map.", "props": {} }, "slots": [] } ] } } },
+    { "name": "override-missing", "base": "travel", "extend": { "components": { "override": [ { "name": "Map", "description": "A map.", "props": {} } ] } } },
+    { "name": "override-twice", "base": "travel", "extend": { "components": { "override": [ { "name": "Tabs", "description": "One.", "props": {} }, { "name": "Tabs", "description": "Two.", "props": {} } ] } } },
+    { "name": "remove-touched", "base": "travel", "extend": { "components": { "override": [ { "name": "Tabs", "description": "One.", "props": {} } ], "remove": ["Tabs"] } } },
+    { "name": "remove-missing", "base": "travel", "extend": { "components": { "remove": ["Map"] } } },
+    { "name": "remove-root", "base": "travel", "extend": { "components": { "remove": ["Screen"] } } },
+    { "name": "remove-only-type", "base": "travel", "extend": { "components": { "remove": ["Series"] } } },
+    { "name": "slot-parent-missing", "base": "travel", "extend": { "components": { "add": [ { "component": { "name": "Map", "description": "A map.", "props": {} }, "slots": ["Nowhere.children"] } ] } } },
+    { "name": "slot-no-content", "base": "travel", "extend": { "components": { "add": [ { "component": { "name": "Map", "description": "A map.", "props": {} }, "slots": ["LineChart"] } ] } } },
+    { "name": "slot-ambiguous", "base": "workshop", "extend": { "components": { "add": [ { "component": { "name": "Map", "description": "A map.", "props": {} }, "slots": ["Gallery"] } ] } } },
+    { "name": "extend-name-collision", "base": "workshop", "extend": { "components": { "add": [ { "name": "Distance", "description": "Clashes with a function.", "props": {} } ] } } }
   ]
 }

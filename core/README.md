@@ -1,8 +1,8 @@
 # Ashlar core
 
 A C++20 port of `@openuidev/lang-core` 1.3: the OpenUI Lang parser, streaming parser,
-evaluator, state store, queries and mutations, actions runtime, form validation, edit merge
-and serializer. It has no dependencies, builds without exceptions or RTTI, and is the layer
+evaluator, state store, queries and mutations, actions runtime, form validation, edit merge,
+serializer, system prompt generation and library authoring. It has no dependencies, builds without exceptions or RTTI, and is the layer
 the Unreal Engine (Slate) renderer sits on. The public API is host-agnostic: nothing in it
 knows about a UI toolkit.
 
@@ -19,7 +19,8 @@ against lang-core itself on a corpus of 1.6 million streamed states.
 | Conformance, Level 2 (`interactions.json` replayed on a mounted runtime) | **12 / 12** | `results/conformance.json` |
 | Validation sub-cases (`state/005-validation-rules`) | **19 / 19** | `results/conformance.json` |
 | Differential vs lang-core 1.3.1: 10,573 streams, 1,645,173 summaries (every streamed state, `final`, `batch`) | **0 mismatches** | `results/differential.json` |
-| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, query and mutation lifecycle, render errors, reference behaviours) | 145 / 145 | `ashlar-unit-tests` |
+| System prompts, cloud config blocks and authored LibrarySpecs vs lang-core 1.3.1: 368 records (268 prompts: 8 libraries × 31-33 option sets; 78 cloud blocks incl. 40 rejections; 5 specs built in code, JSON Schema included; 17 definitions `createLibrary`/`extend` reject) | **804 / 804 byte-identical** | `results/prompts.json` |
+| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, query and mutation lifecycle, render errors, reference behaviours, library authoring) | 173 / 173 | `ashlar-unit-tests` |
 
 Every Level 1 program case is checked as a batch parse and again streamed one character at a
 time (streaming must equal parsing); streaming cases also run their own `chunks.json`.
@@ -50,12 +51,12 @@ as in lang-core.
 Requirements: MSVC 14.44 (VS 2022), CMake 3.20+, Ninja.
 
 ```powershell
-core\build.ps1            # Release + Debug; ctest in both (unit, conformance, diff sample, diff smoke); bench
+core\build.ps1            # Release + Debug; ctest in both (unit, conformance, diff sample, diff smoke, prompts); bench
 core\build.ps1 -Large     # also replay the full reference corpus (tools/reference/out/large)
 core\build.ps1 -NoTests   # build only
 ```
 
-`ctest --test-dir core/build/Release` runs the same four tests. The smoke test feeds the
+`ctest --test-dir core/build/Release` runs the same five tests. The smoke test feeds the
 differential runner a corpus with one deliberately wrong record and expects it to be caught.
 
 The executables land in `core/build/<Config>/`:
@@ -65,6 +66,7 @@ The executables land in `core/build/<Config>/`:
 | `ashlar-conformance [--fixtures dir] [--case filter] [-v]` | Runs `spec/fixtures/1.0`, prints a table, writes `results/conformance.json` |
 | `ashlar-diff [--large \| --corpus file-or-dir] [--show N] [--expect N]` | Replays reference JSONL corpora, writes `results/differential.json` (`--large`) or `results/differential-sample.json` |
 | `ashlar-bench [--repeat N]` | Streams `tests/data/bench/*.oui`, writes `results/bench.json` |
+| `ashlar-prompts [--corpus file] [--show N]` | Replays `tools/reference/out/prompts.jsonl` (prompts, cloud blocks, authored specs, rejected definitions), writes `results/prompts.json` |
 | `ashlar-unit-tests` | Unit tests |
 
 The library is compiled with the flags an Unreal module uses: `/W4 /WX /we4456 /we4457
@@ -89,6 +91,8 @@ standalone builds; Unreal injects its own `RegexEngine`.
 | `include/ashlar/store.h`, `query_manager.h`, `tools.h` | State store, queries and mutations, the host's tools |
 | `include/ashlar/validation.h` | Validation rules, `FormValidator`, the `RegexEngine` hook |
 | `include/ashlar/merge.h`, `serialize.h`, `message.h`, `summary.h` | Edit merge, serializer, message protocol, canonical summary |
+| `include/ashlar/prompt.h` | `generateSystemPrompt`, `PromptOptions`, `generateCloudConfig`, `validateChatLibrary` |
+| `include/ashlar/authoring.h` | `Schema`, `LibraryBuilder`, `AuthoredLibrary` (create, extend, toSpec, prompt, toLibrary) |
 | `src/` | Implementation, one concern per file: `lexer`, `statements` (boundaries, implicit closing), `preprocess` (fences, comments), `expressions`, `materialize`, `schema_check`, `parser` (entry, statement cache), `builtins`, `evaluator`, `collation`, ... |
 | `tools/` | Conformance, differential and benchmark runners |
 | `tests/` | Unit tests; `tests/data/` holds the benchmark programs and a smoke corpus |
@@ -157,6 +161,56 @@ What a Slate renderer uses:
   render), never the same list twice, an empty list on recovery. Report a widget that failed
   to build with `setRenderError(nodeKey, component, message)`.
 
+### A library authored in code, its prompt and its cloud config
+
+```cpp
+using ashlar::Schema;
+const Schema vec3 = Schema::object({{"x", Schema::number()}, {"y", Schema::number()}, {"z", Schema::number()}})
+                        .named("Vec3");                                  // tagSchemaId: `Vec3` in signatures and $defs
+auto built = ashlar::LibraryBuilder()
+    .component("Stack", "A column.", {{"children", Schema::array(Schema::unionOf(
+        {Schema::component("Viewport"), Schema::component("Slider")}))}}, "Layout")
+    .component("Viewport", "Renders a 3D asset.", {
+        {"asset", Schema::string()},
+        {"at", vec3.optional()},
+        {"onPick", Schema::unionOf({Schema::actionRef("Focus"), Schema::actionRef("OpenUrl")}).optional()}}, "Scene")
+    .component("Slider", "A number on a track.", {
+        {"name", Schema::string()},
+        {"value", Schema::number().withDefault(0).bindable()}}, "Scene")  // value?: $binding<number>
+    .function("Distance", "Distance between two points.", {{"a", vec3}, {"b", vec3}}, Schema::number())
+    .action("Focus", "Move the camera to an actor.", {{"target", Schema::string().optional()}})
+    .groupNotes("Scene", {"- One viewport per screen."})
+    .root("Stack").id("scene")
+    .build();                                     // {library, error}: error where createLibrary throws
+const ashlar::AuthoredLibrary& lib = *built.library;
+
+ashlar::PromptOptions options;                    // every lang-core option; unset ones take its defaults
+options.tools = ashlar::Array{ashlar::Value("list_actors")};
+options.editMode = true;
+std::string systemPrompt = lib.prompt(options);   // == library.prompt(options) in lang-core
+ashlar::Value spec = lib.toSpec();                // == library.toSpec(), JSON Schema included
+std::string specJson = lib.toSpecJson();          // JSON.stringify(spec, null, 2): prompt.spec.json
+auto runtimeLibrary = lib.toLibrary();            // for Runtime / parse()
+
+// A LibrarySpec read from disk works the same way:
+std::string prompt2 = ashlar::generateSystemPrompt(spec, options);
+// OpenUI Gateway cloud mode: the `]]>openui:config` system message
+ashlar::PromptResult cloud = ashlar::generateCloudConfig({&spec, std::nullopt, "Answer briefly."});
+
+// lib.extend({add: [{component, slots: {"Stack"}}], overrides, remove, functions, actions})
+ashlar::LibraryExtension ext;
+ext.add.push_back({{"Light", "A light.", {{"kind", Schema::enumOf({"point", "spot"})}}}, std::vector<std::string>{"Stack"}});
+auto extended = lib.extend(ext);                  // Stack(children: (Viewport | Slider | Light)[])
+```
+
+The prompt, the spec JSON and every `extend` or `createLibrary` error message are byte for byte
+what lang-core writes for the same library defined with zod (`tools/reference/src/prompts.mjs`
+builds each corpus library both ways). That includes the JSON Schema details zod decides:
+`$defs` in first-visit order, a `tagSchemaId` name that collides with a component or another
+type staying inline, `extend` dropping the `$defs` name of a type it had to rebuild, a function
+written against a component that `extend` later replaced keeping the old one inline, bare type
+unions compacted to `type: [...]`.
+
 ## Known differences from the TypeScript reference
 
 The port reproduces lang-core's observable behaviour, including where lang-core departs from
@@ -192,8 +246,19 @@ the spec prose (next section). Where the C++ port itself differs:
   `Action([...])`) and bindings as their `$name`, so an evaluated tree parses back to the same
   tree; lang-core writes them as object literals.
 - **Out of scope here:** OpenUI Cloud script bundles (`]]>openui:scripts`), the built-in MCP
-  client (a host adapts MCP behind `ToolProvider` and reports `ToolResult::McpError`), prompt
-  generation, telemetry. Render errors are reported when `setRenderError` is called, or by the
+  client (a host adapts MCP behind `ToolProvider` and reports `ToolResult::McpError`),
+  telemetry.
+- **Authoring covers the zod kinds libraries use:** string, number, boolean, any, enum,
+  literal, array, object, union, record, optional, nullable, default, plus component refs,
+  `action()`, action refs, `reactive()` (`bindable()`) and `tagSchemaId` (`named()`). Not
+  modelled: checks (`.min()`, `.regex()`, `.int()`), tuples, intersections, `z.lazy`,
+  discriminated unions and numeric record keys. Components refer to each other by name and a
+  name the library cannot resolve is an error (lang-core would inline a component defined
+  outside the library). Schemas are values: `named()` and `bindable()` return the marked type,
+  where zod marks the object in place.
+- **Prompts from malformed specs.** `generateSystemPrompt` reads the spec with JavaScript's
+  rules (`??`, truthiness, `String()`), but where lang-core would throw (a spec without
+  `components`, a group list that is not an array) it writes a prompt from what is there. Render errors are reported when `setRenderError` is called, or by the
   pending commit when a newer render is waiting (lang-core defers the same check to a
   microtask).
 - **Asynchrony and lifetime.** Single-threaded: tool completions run on the host's thread,
