@@ -267,6 +267,36 @@ void runtimeTests(const std::shared_ptr<Library>& lib) {
     const Value before = second.root;
     const RenderTree& third = rt.render(full, false);
     EXPECT(third.revision == revision + 1 && third.root.sameRef(before));
+
+    // Render errors: reported once committed, kept in first-report order, cleared on recovery.
+    std::vector<std::size_t> reported;
+    RuntimeOptions options;
+    options.callbacks.onError = [&](const ErrorList& errors) { reported.push_back(errors.size()); };
+    Runtime withErrors(lib, options);
+    withErrors.render(full, false);
+    withErrors.mount();
+    withErrors.setRenderError("root/children[0]:title", "Text", "boom");
+    withErrors.setRenderError("root/children[0]:title", "Text", "boom");  // same failure: no new report
+    EXPECT(!withErrors.errors().empty() && withErrors.errors().back().code == "render-error");
+    withErrors.clearRenderError("root/children[0]:title");
+    EXPECT(withErrors.errors().empty());
+    EXPECT((reported == std::vector<std::size_t>{0, 1, 0}));  // the first commit reports an empty list
+
+    // The host may destroy the runtime from its own callback.
+    RuntimeOptions dying;
+    std::unique_ptr<Runtime> victim;
+    int events = 0;
+    dying.callbacks.onAction = [&](const ActionEvent&) {
+        ++events;
+        victim.reset();
+    };
+    victim = std::make_unique<Runtime>(lib, dying);
+    victim->render("$n = 1\nroot = Stack([b])\nb = Button(\"Go\", Action([@ToAssistant(\"a\"), @Set($n, 2), @ToAssistant(\"b\")]))", false);
+    victim->mount();
+    const Value* action = victim->tree().root.asElement().props.find("children")->asArray()[0].asElement().props.find("action");
+    const Value plan = *action;
+    victim->triggerAction("Go", std::nullopt, plan);
+    EXPECT(!victim && events == 2);
 }
 
 // A tool provider whose calls complete only when the test says so.

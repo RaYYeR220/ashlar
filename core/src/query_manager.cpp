@@ -60,10 +60,39 @@ Value statusObject(const char* status) {
     return Value(std::move(o));
 }
 
+// The values JSON drops or merges get their own tokens, so they make distinct keys.
+Value keyForm(const Value& v) {
+    switch (v.kind()) {
+        case Kind::Undefined: return Value("__undefined__");
+        case Kind::Number: {
+            const double n = v.asNumber();
+            if (std::isnan(n)) return Value("__NaN__");
+            if (std::isinf(n)) return Value(n > 0 ? "__Inf__" : "__-Inf__");
+            return v;
+        }
+        case Kind::Array: {
+            Array out;
+            for (const Value& item : v.asArray()) out.push_back(keyForm(item));
+            return Value(std::move(out));
+        }
+        case Kind::Object: {
+            Object out;
+            for (const auto& [key, item] : v.asObject()) out.set(key, keyForm(item));
+            return Value(std::move(out));
+        }
+        case Kind::Element:
+        case Kind::Action:
+        case Kind::Binding:
+        case Kind::Expr: return keyForm(json::shape(v));
+        default: return v;
+    }
+}
+
+// JSON with sorted keys at every level: equal arguments give equal keys.
 std::string stableKey(const Value& v) {
     json::WriteOptions o;
     o.sortKeys = true;
-    return json::write(v, o);
+    return json::write(keyForm(v), o);
 }
 
 bool sameData(const std::optional<Value>& a, const std::optional<Value>& b) {
@@ -284,12 +313,12 @@ struct QueryManager::Impl {
 
     void finishFetch(const std::shared_ptr<CacheEntry>& entry, const std::string& fetchKey, const std::string& id,
                      const std::string& toolName, const ToolResult& r) {
-        if (!disposed) {
-            if (r.status == ToolResult::Status::Ok) {
+        if (r.status == ToolResult::Status::Ok) {
+            if (!disposed) {
                 const auto current = query(id);
                 // A result for stale arguments is discarded.
                 if (current && current->cacheKey == fetchKey) {
-                    entry->data = r.data;
+                    entry->data = r.data.isUndefined() ? Value() : r.data;
                     entry->failed = false;
                     current->everFetched = true;
                     for (const auto& other : queries) {
@@ -301,13 +330,14 @@ struct QueryManager::Impl {
                         cleanupCacheEntry(prev);
                     }
                 }
-            } else {
-                // Every query on this key shares the failure.
-                for (const auto& other : queries) {
-                    if (other->cacheKey != fetchKey) continue;
-                    other->error = queryError(other->id, toolName, r);
-                    entry->failed = true;
-                }
+            }
+        } else {
+            // Every query on this key shares the failure (recorded even after dispose, so a
+            // re-attached manager shows it rather than refetching).
+            for (const auto& other : queries) {
+                if (other->cacheKey != fetchKey) continue;
+                other->error = queryError(other->id, toolName, r);
+                entry->failed = true;
             }
         }
         entry->inFlight = false;

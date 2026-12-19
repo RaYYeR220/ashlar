@@ -11,20 +11,20 @@
       "chunks": 1877,
       "parse": {
         "chunks": 1877,
-        "medianUs": 29.4,
-        "p99Us": 73.8,
-        "maxUs": 100.8,
-        "totalMs": 56.63439999999999
+        "medianUs": 24.3,
+        "p99Us": 42.7,
+        "maxUs": 48,
+        "totalMs": 44.42030000000006
       },
       "render": {
         "chunks": 1877,
-        "medianUs": 76.2,
-        "p99Us": 219.9,
-        "maxUs": 252.2,
-        "totalMs": 151.40830000000008
+        "medianUs": 62.8,
+        "p99Us": 139.5,
+        "maxUs": 155.9,
+        "totalMs": 120.2214
       },
-      "parseMsPerStream": 56.63439999999999,
-      "renderMsPerStream": 151.40830000000008,
+      "parseMsPerStream": 44.42030000000006,
+      "renderMsPerStream": 120.2214,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     },
@@ -34,20 +34,20 @@
       "chunks": 1617,
       "parse": {
         "chunks": 1617,
-        "medianUs": 26.2,
-        "p99Us": 66,
-        "maxUs": 74.5,
-        "totalMs": 44.193999999999974
+        "medianUs": 21.4,
+        "p99Us": 37.4,
+        "maxUs": 39.7,
+        "totalMs": 32.44990000000002
       },
       "render": {
         "chunks": 1617,
-        "medianUs": 40,
-        "p99Us": 157.3,
-        "maxUs": 189.8,
-        "totalMs": 94.29799999999999
+        "medianUs": 27.3,
+        "p99Us": 87.1,
+        "maxUs": 91.6,
+        "totalMs": 64.21139999999997
       },
-      "parseMsPerStream": 44.193999999999974,
-      "renderMsPerStream": 94.29799999999999,
+      "parseMsPerStream": 32.44990000000002,
+      "renderMsPerStream": 64.21139999999997,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     },
@@ -57,20 +57,20 @@
       "chunks": 1245,
       "parse": {
         "chunks": 1245,
-        "medianUs": 31.1,
-        "p99Us": 62.7,
-        "maxUs": 69,
-        "totalMs": 36.95519999999995
+        "medianUs": 20.1,
+        "p99Us": 35.5,
+        "maxUs": 42.2,
+        "totalMs": 23.2915
       },
       "render": {
         "chunks": 1245,
-        "medianUs": 76.7,
-        "p99Us": 136.2,
-        "maxUs": 146.4,
-        "totalMs": 83.1651
+        "medianUs": 47.3,
+        "p99Us": 73.3,
+        "maxUs": 77.7,
+        "totalMs": 51.24990000000003
       },
-      "parseMsPerStream": 36.95519999999995,
-      "renderMsPerStream": 83.1651,
+      "parseMsPerStream": 23.2915,
+      "renderMsPerStream": 51.24990000000003,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     }

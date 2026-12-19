@@ -2,6 +2,8 @@
 
 #include <ashlar/ast.h>
 
+#include <cmath>
+
 namespace ashlar {
 
 Value::Value(Array a) : data_(std::make_shared<const Array>(std::move(a))) {}
@@ -26,7 +28,13 @@ bool Value::sameRef(const Value& other) const noexcept {
     switch (kind()) {
         case Kind::Null: return true;
         case Kind::Bool: return std::get<bool>(data_) == std::get<bool>(other.data_);
-        case Kind::Number: return std::get<double>(data_) == std::get<double>(other.data_);
+        case Kind::Number: {
+            // Object.is: NaN is itself, +0 and -0 differ.
+            const double a = std::get<double>(data_);
+            const double b = std::get<double>(other.data_);
+            if (std::isnan(a) || std::isnan(b)) return std::isnan(a) && std::isnan(b);
+            return a == b && std::signbit(a) == std::signbit(b);
+        }
         case Kind::String: return std::get<std::string>(data_) == std::get<std::string>(other.data_);
         case Kind::Array: return &asArray() == &other.asArray();
         case Kind::Object: return &asObject() == &other.asObject();

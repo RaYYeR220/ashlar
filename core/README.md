@@ -19,7 +19,7 @@ against lang-core itself on a corpus of 1.6 million streamed states.
 | Conformance, Level 2 (`interactions.json` replayed on a mounted runtime) | **12 / 12** | `results/conformance.json` |
 | Validation sub-cases (`state/005-validation-rules`) | **19 / 19** | `results/conformance.json` |
 | Differential vs lang-core 1.3.1: 10,573 streams, 1,645,173 summaries (every streamed state, `final`, `batch`) | **0 mismatches** | `results/differential.json` |
-| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, query and mutation lifecycle, reference behaviours) | 141 / 141 | `ashlar-unit-tests` |
+| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, query and mutation lifecycle, render errors, reference behaviours) | 145 / 145 | `ashlar-unit-tests` |
 
 Every Level 1 program case is checked as a batch parse and again streamed one character at a
 time (streaming must equal parsing); streaming cases also run their own `chunks.json`.
@@ -34,9 +34,9 @@ chunk's fastest time over 7 streams, since the build machine was shared and load
 
 | Program | Chunks | Parse µs/chunk (median / p99) | Render µs/chunk (median / p99) | Whole stream, parse | Whole stream, render |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `dashboard.oui` | 1,877 | 29 / 74 | 76 / 220 | 57 ms | 151 ms |
-| `signup.oui` | 1,617 | 26 / 66 | 40 / 157 | 44 ms | 94 ms |
-| `tickets.oui` | 1,245 | 31 / 63 | 77 / 136 | 37 ms | 83 ms |
+| `dashboard.oui` | 1,877 | 24 / 43 | 63 / 140 | 44 ms | 120 ms |
+| `signup.oui` | 1,617 | 21 / 37 | 27 / 87 | 32 ms | 64 ms |
+| `tickets.oui` | 1,245 | 20 / 36 | 47 / 73 | 23 ms | 51 ms |
 
 "Parse" is `StreamingParser::push`; "render" is `Runtime::render` (parse, evaluate, and the
 keyed node index with change flags), what a renderer pays per chunk. Each push re-parses only
@@ -185,18 +185,19 @@ the spec prose (next section). Where the C++ port itself differs:
   `"s".toUpperCase`) are not modelled: they read as undefined.
 - **A custom function with no implementation** evaluates to null (lang-core builds a stray
   element named after the function).
-- **Query cache keys** write NaN, Infinity and undefined arguments as `null` (lang-core uses
-  distinct tokens), so a query whose arguments differ only that way shares a cache entry.
 - **Serializer.** Action plans are written as action calls (`@ToAssistant("Hi")`,
   `Action([...])`) and bindings as their `$name`, so an evaluated tree parses back to the same
   tree; lang-core writes them as object literals.
 - **Out of scope here:** OpenUI Cloud script bundles (`]]>openui:scripts`), the built-in MCP
   client (a host adapts MCP behind `ToolProvider` and reports `ToolResult::McpError`), prompt
-  generation, telemetry. Render errors are reported as soon as `setRenderError` is called
-  (lang-core batches them per microtask and hides first-attempt failures right after a stream).
-- **Asynchrony.** Single-threaded: tool completions run on the host's thread, deferred to the
-  end of the runtime call they arrive in. Listeners must not re-enter the runtime
-  synchronously; mark the view dirty and render on the next frame.
+  generation, telemetry. Render errors are reported when `setRenderError` is called, or by the
+  pending commit when a newer render is waiting (lang-core defers the same check to a
+  microtask).
+- **Asynchrony and lifetime.** Single-threaded: tool completions run on the host's thread,
+  deferred to the end of the runtime call they arrive in. Listeners must not re-enter the
+  runtime synchronously; mark the view dirty and render on the next frame. A host may destroy
+  the Runtime from inside a callback (lang-core relies on the garbage collector there): every
+  call that reaches host code holds the implementation until it returns.
 
 ## Known spec deviations in the reference (lang-core 1.3.1)
 

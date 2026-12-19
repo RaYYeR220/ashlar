@@ -11,7 +11,7 @@ bool rendersSameAt(const Value& a, const Value& b, int depth) {
     if (depth > 64) return false;
     if (a.kind() != b.kind()) return false;
     switch (a.kind()) {
-        case Kind::Number: return a.asNumber() == b.asNumber();
+        case Kind::Number: return false;  // Object.is already said no (NaN, +0/-0)
         case Kind::Array: {
             const Array& x = a.asArray();
             const Array& y = b.asArray();

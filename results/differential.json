@@ -26,6 +26,6 @@
   "collationSuspectMismatches": 0,
   "collationNote": "mismatched states in records whose program calls @Sort on non-ASCII text, where the ICU approximation may differ; they are counted in `mismatches` too",
   "badRecords": 0,
-  "seconds": 114.9315654,
+  "seconds": 117.0166882,
   "firstMismatches": []
 }

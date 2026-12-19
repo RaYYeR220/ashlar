@@ -9,6 +9,7 @@
 //   render(text, streaming) -> mount() the first time, commit() after every later render;
 //   subscribe() to hear that the store or the queries changed, then render + commit again.
 // Listeners must not call back into the runtime synchronously; mark the view dirty instead.
+// Destroying the Runtime from one of its callbacks is safe: it is freed once the call returns.
 
 #include <ashlar/errors.h>
 #include <ashlar/library.h>
@@ -137,7 +138,7 @@ public:
 
 private:
     struct Impl;
-    std::unique_ptr<Impl> impl_;
+    std::shared_ptr<Impl> impl_;
 };
 
 }  // namespace ashlar

@@ -5,6 +5,7 @@
 #include <ashlar/json.h>
 #include <ashlar/message.h>
 
+#include <algorithm>
 #include <tuple>
 #include <unordered_set>
 
@@ -56,7 +57,7 @@ std::string signatureHint(const std::string& component, const Value* schema) {
 
 }  // namespace
 
-struct Runtime::Impl {
+struct Runtime::Impl : std::enable_shared_from_this<Runtime::Impl> {
     std::shared_ptr<const Library> lib;
     RuntimeOptions options;
     std::uint64_t initialStateVersion = 1;
@@ -64,7 +65,6 @@ struct Runtime::Impl {
     Store store;
     QueryManager queries;
     EvalEnv env;
-    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
 
     // ── render memo ──
     bool rendered = false;
@@ -95,6 +95,8 @@ struct Runtime::Impl {
         std::uint64_t queryVersion = 0;
         ErrorList queryErrors;
         Value querySnapshot;
+        /// Increases when a render's output differs from the one before (lang-core's `out`).
+        std::uint64_t out = 0;
     };
     std::optional<Frame> last;
     std::optional<Frame> committed;
@@ -109,17 +111,25 @@ struct Runtime::Impl {
     std::string initKey = "\x01";
     bool initializing = false;
     std::optional<std::uint64_t> lastInitVersion;
-    StepKey<const ParseResult*, std::uint64_t> initStep;
-    StepKey<bool, const ParseResult*, std::uint64_t> queryStep;
-    StepKey<bool, const ParseResult*> mutationStep;
-    StepKey<bool, std::string, const ParseResult*, std::uint64_t, std::uint64_t> errorStep;
-    StepKey<const ParseResult*> parseResultStep;
+    // Keys hold the parse result itself, so a freed result's address is never mistaken for it.
+    StepKey<ParseResultPtr, std::uint64_t> initStep;
+    StepKey<bool, ParseResultPtr, std::uint64_t> queryStep;
+    StepKey<bool, ParseResultPtr> mutationStep;
+    StepKey<bool, std::string, ParseResultPtr, std::uint64_t, std::uint64_t> errorStep;
+    StepKey<ParseResultPtr> parseResultStep;
 
     // ── errors ──
     std::string lastErrorKey;
     ErrorList errors;
+    // One render error per owner, in first-report order (as a JavaScript Map).
     std::vector<std::pair<std::string, Error>> renderErrors;
+    // Owners that failed while streaming and have not rendered since.
     std::unordered_set<std::string> failedWhileStreaming;
+    // Their first failures after the stream: listed only once no commit registers a query
+    // the render read before it existed (lang-core's element boundary retries after commit).
+    std::unordered_set<std::string> afterStream;
+    // A render error changed while a newer render waited for its commit: that commit reports.
+    bool reportSkipped = false;
 
     Impl(std::shared_ptr<const Library> library, RuntimeOptions opts)
         : lib(std::move(library)),
@@ -174,6 +184,10 @@ struct Runtime::Impl {
         frame.queryVersion = queries.version();
         frame.querySnapshot = queries.snapshot();
         frame.queryErrors = queries.errors();
+        const bool sameOut = last && last->result == frame.result && last->evaluation == frame.evaluation &&
+                             last->queryVersion == frame.queryVersion && last->inputStreaming == frame.inputStreaming &&
+                             last->blocked == frame.blocked && last->program == frame.program;
+        frame.out = sameOut ? last->out : (last ? last->out + 1 : 1);
 
         ErrorList queryErrors;
         for (const Error& e : queries.errors()) {
@@ -260,12 +274,12 @@ struct Runtime::Impl {
             querySub = queries.subscribe([this] { notify(); });
         }
         const ParseResult* r = frame.result.get();
-        if (initStep.changed({r, initialStateVersion})) initializeState(r);
-        if (queryStep.changed({frame.blocked, r, store.version()}) && !frame.blocked) {
+        if (initStep.changed({frame.result, initialStateVersion})) initializeState(r);
+        if (queryStep.changed({frame.blocked, frame.result, store.version()}) && !frame.blocked) {
             // Always called: an empty list clears removed queries and their errors.
             queries.evaluateStatements(r ? r->queryStatements : std::vector<QueryStatement>{}, env);
         }
-        if (mutationStep.changed({frame.blocked, r}) && !frame.blocked) {
+        if (mutationStep.changed({frame.blocked, frame.result}) && !frame.blocked) {
             std::vector<std::pair<std::string, std::string>> list;
             if (r) {
                 for (const MutationStatement& m : r->mutationStatements) {
@@ -280,8 +294,13 @@ struct Runtime::Impl {
             queries.registerMutations(list);
         }
         committed = frame;
-        if (errorStep.changed({frame.inputStreaming, frame.program, r, frame.evaluation, frame.queryVersion})) report(frame);
-        if (parseResultStep.changed({r}) && options.callbacks.onParseResult) options.callbacks.onParseResult(r);
+        if (errorStep.changed({frame.inputStreaming, frame.program, frame.result, frame.evaluation, frame.queryVersion})) report(frame);
+        // A render-error change skipped for this render, not committed then: report it now.
+        if (reportSkipped) {
+            reportSkipped = false;
+            report(frame);
+        }
+        if (parseResultStep.changed({frame.result}) && options.callbacks.onParseResult) options.callbacks.onParseResult(r);
     }
 
     void unmount() {
@@ -300,11 +319,59 @@ struct Runtime::Impl {
         if (storeSub) store.unsubscribe(*storeSub);
         storeSub.reset();
         committed.reset();
+        reportSkipped = false;
         renderErrors.clear();
         failedWhileStreaming.clear();
+        afterStream.clear();
     }
 
     // ── errors ──
+
+    // A query the render read before it was registered (its reference read null) is
+    // registered now: the host renders again with its defaults.
+    bool registeredSinceRender(const Frame& frame) const {
+        if (frame.queryVersion == queries.version() || !frame.result) return false;
+        for (const QueryStatement& q : frame.result->queryStatements) {
+            if (!frame.querySnapshot.find(q.statementId) && queries.snapshot().find(q.statementId)) return true;
+        }
+        return false;
+    }
+
+    // Records or clears an owner's render failure; true when the reported list changes.
+    bool updateRenderError(const std::string& owner, const std::optional<Error>& failure, bool streaming) {
+        const auto at = std::find_if(renderErrors.begin(), renderErrors.end(), [&](const auto& e) { return e.first == owner; });
+        const auto drop = [&] {
+            if (at == renderErrors.end()) return false;
+            renderErrors.erase(at);
+            return true;
+        };
+        if (!failure) {
+            failedWhileStreaming.erase(owner);
+            afterStream.erase(owner);
+            return drop();
+        }
+        if (streaming) {
+            failedWhileStreaming.insert(owner);
+            afterStream.erase(owner);
+            return drop();
+        }
+        if (failedWhileStreaming.erase(owner)) afterStream.insert(owner);
+        if (at != renderErrors.end()) {
+            if (at->second.message == failure->message) return false;
+            at->second = *failure;
+            return true;
+        }
+        renderErrors.emplace_back(owner, *failure);
+        return true;
+    }
+
+    // Reports render errors against the committed frame; when a newer render is waiting for
+    // its commit, that commit reports instead (the two never existed together).
+    void renderErrorsChanged() {
+        if (!mounted || !committed) return;
+        if (last && last->out != committed->out) reportSkipped = true;
+        else report(*committed);
+    }
 
     void report(const Frame& frame) {
         if (frame.inputStreaming) {
@@ -344,7 +411,11 @@ struct Runtime::Impl {
             }
         }
         for (const Error& e : frame.runtimeErrors) next.push_back(e);
-        for (const auto& entry : renderErrors) next.push_back(entry.second);
+        const bool settled = !registeredSinceRender(frame);
+        for (const auto& [owner, error] : renderErrors) {
+            if (settled || !afterStream.count(owner)) next.push_back(error);
+        }
+        if (settled) afterStream.clear();
         for (const Error& e : frame.queryErrors) next.push_back(e);
 
         Array asJson;
@@ -415,9 +486,9 @@ struct Runtime::Impl {
                                 if (m.statementId == step.name && m.args) args = ashlar::evaluate(*m.args, env);
                             }
                         }
-                        std::weak_ptr<bool> token = alive;
-                        queries.fireMutation(step.name, args, [this, token, plan, i, formName](bool ok) {
-                            if (!token.expired() && ok) runSteps(plan, i + 1, formName);
+                        std::weak_ptr<Impl> self = weak_from_this();
+                        queries.fireMutation(step.name, args, [self, plan, i, formName](bool ok) {
+                            if (const auto impl = self.lock(); impl && ok) impl->runSteps(plan, i + 1, formName);
                         });
                         return;
                     }
@@ -472,9 +543,9 @@ struct Runtime::Impl {
                         if (m.statementId == id && m.args) args = ashlar::evaluate(*m.args, env);
                     }
                 }
-                std::weak_ptr<bool> token = alive;
-                queries.fireMutation(id, args, [this, token, plan, i, formName](bool ok) {
-                    if (!token.expired() && ok) runSteps(plan, i + 1, formName);
+                std::weak_ptr<Impl> self = weak_from_this();
+                queries.fireMutation(id, args, [self, plan, i, formName](bool ok) {
+                    if (const auto impl = self.lock(); impl && ok) impl->runSteps(plan, i + 1, formName);
                 });
                 return false;
             }
@@ -530,17 +601,28 @@ struct Runtime::Impl {
 };
 
 Runtime::Runtime(std::shared_ptr<const Library> library, RuntimeOptions options)
-    : impl_(std::make_unique<Impl>(std::move(library), std::move(options))) {}
+    : impl_(std::make_shared<Impl>(std::move(library), std::move(options))) {}
 
-Runtime::~Runtime() {
-    *impl_->alive = false;
-    impl_->alive.reset();
-}
+// Calls that may reach host callbacks hold the implementation for their duration: a host that
+// destroys the Runtime from a callback frees it only when the outermost call returns.
+Runtime::~Runtime() = default;
 
 const RenderTree& Runtime::render(std::string_view response, bool isStreaming) { return impl_->render(response, isStreaming); }
-void Runtime::mount() { impl_->mount(); }
-void Runtime::commit() { impl_->commit(); }
-void Runtime::unmount() { impl_->unmount(); }
+
+void Runtime::mount() {
+    const auto hold = impl_;
+    hold->mount();
+}
+
+void Runtime::commit() {
+    const auto hold = impl_;
+    hold->commit();
+}
+
+void Runtime::unmount() {
+    const auto hold = impl_;
+    hold->unmount();
+}
 
 SubscriptionId Runtime::subscribe(std::function<void()> listener) {
     const SubscriptionId id = impl_->nextListener++;
@@ -559,7 +641,8 @@ void Runtime::unsubscribe(SubscriptionId id) {
 }
 
 void Runtime::triggerAction(const std::string& label, const std::optional<std::string>& formName, const Value& action) {
-    impl_->triggerAction(label, formName, action);
+    const auto hold = impl_;
+    hold->triggerAction(label, formName, action);
 }
 
 Value Runtime::bindingValue(const Binding& binding) const {
@@ -568,13 +651,14 @@ Value Runtime::bindingValue(const Binding& binding) const {
 }
 
 void Runtime::writeBinding(const Binding& binding, const Value& input) {
-    QueryManager::Batch batch(impl_->queries);
+    const auto hold = impl_;
+    QueryManager::Batch batch(hold->queries);
     Object scope;
     scope.set("$value", input);
-    EvalEnv env = impl_->env;
+    EvalEnv env = hold->env;
     env.extraScope = &scope;
     const Value next = binding.expr ? evaluate(*binding.expr, env) : input;
-    impl_->store.set(binding.target, next);
+    hold->store.set(binding.target, next);
 }
 
 Value Runtime::fieldValue(const std::optional<std::string>& formName, const std::string& name) const {
@@ -591,8 +675,9 @@ Value Runtime::fieldValue(const std::optional<std::string>& formName, const std:
 
 void Runtime::setFieldValue(const std::optional<std::string>& formName, const std::optional<std::string>& componentType,
                             const std::string& name, const Value& value, bool notifyStateUpdate) {
-    QueryManager::Batch batch(impl_->queries);
-    impl_->setFieldValue(formName, componentType, name, value, notifyStateUpdate);
+    const auto hold = impl_;
+    QueryManager::Batch batch(hold->queries);
+    hold->setFieldValue(formName, componentType, name, value, notifyStateUpdate);
 }
 
 void Runtime::applyDefault(const DefaultValueRequest& r) {
@@ -602,54 +687,40 @@ void Runtime::applyDefault(const DefaultValueRequest& r) {
 }
 
 void Runtime::setRenderError(const std::string& ownerKey, const std::string& component, const std::string& message) {
-    Impl& s = *impl_;
     if (message.empty()) {
         clearRenderError(ownerKey);
         return;
     }
-    for (auto it = s.renderErrors.begin(); it != s.renderErrors.end(); ++it) {
-        if (it->first == ownerKey) {
-            s.renderErrors.erase(it);
-            break;
-        }
-    }
-    // A failure while streaming is transient and not reported.
-    if (s.last && s.last->inputStreaming) {
-        s.failedWhileStreaming.insert(ownerKey);
-        return;
-    }
+    const auto hold = impl_;
     Error e;
     e.source = "runtime";
     e.code = "render-error";
     e.component = component;
     e.message = "Component " + component + " render failed: " + message;
-    s.renderErrors.emplace_back(ownerKey, std::move(e));
-    if (s.mounted && s.committed) s.report(*s.committed);
+    // While streaming a failure only marks the owner; it is never reported.
+    const bool streaming = hold->last && hold->last->inputStreaming;
+    if (hold->updateRenderError(ownerKey, e, streaming)) hold->renderErrorsChanged();
 }
 
 void Runtime::clearRenderError(const std::string& ownerKey) {
-    Impl& s = *impl_;
-    s.failedWhileStreaming.erase(ownerKey);
-    for (auto it = s.renderErrors.begin(); it != s.renderErrors.end(); ++it) {
-        if (it->first == ownerKey) {
-            s.renderErrors.erase(it);
-            if (s.mounted && s.committed) s.report(*s.committed);
-            return;
-        }
-    }
+    const auto hold = impl_;
+    if (hold->updateRenderError(ownerKey, std::nullopt, false)) hold->renderErrorsChanged();
 }
 
 void Runtime::retry() {
-    Impl& s = *impl_;
-    if (!s.last || s.last->bundleBlocked) return;
+    const auto hold = impl_;
+    if (!hold->last || hold->last->bundleBlocked) return;
     std::vector<std::string> failed;
-    for (const Error& e : s.queries.errors()) {
+    for (const Error& e : hold->queries.errors()) {
         if (e.source == "query" && e.statementId) failed.push_back(*e.statementId);
     }
-    s.queries.invalidate(failed);
+    hold->queries.invalidate(failed);
 }
 
-void Runtime::tick(std::int64_t nowMs) { impl_->queries.tick(nowMs); }
+void Runtime::tick(std::int64_t nowMs) {
+    const auto hold = impl_;
+    hold->queries.tick(nowMs);
+}
 std::optional<std::int64_t> Runtime::nextTimer() const { return impl_->queries.nextTimer(); }
 bool Runtime::isStreaming() const noexcept { return impl_->last ? impl_->last->blocked : false; }
 const RenderTree& Runtime::tree() const noexcept { return impl_->tree; }
