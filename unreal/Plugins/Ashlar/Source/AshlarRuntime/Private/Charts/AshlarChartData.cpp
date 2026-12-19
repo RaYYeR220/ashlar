@@ -199,8 +199,36 @@ namespace AshlarChart
 
 	FString FormatValue(double Value, const FString& Template)
 	{
-		const FString Number = FormatCompact(Value);
-		return Template.IsEmpty() ? Number : Template.Replace(TEXT("{0}"), *Number);
+		if (Template.IsEmpty())
+		{
+			return FormatCompact(Value);
+		}
+		// A negative value keeps its sign in front of a prefix: -$1.2M, not $-1.2M.
+		const int32 Slot = Template.Find(TEXT("{0}"));
+		if (Value < 0.0 && Slot > 0)
+		{
+			return TEXT("-") + Template.Replace(TEXT("{0}"), *FormatCompact(-Value));
+		}
+		return Template.Replace(TEXT("{0}"), *FormatCompact(Value));
+	}
+
+	FAshlarCategoryLabelLayout LayoutCategoryLabels(int32 Count, float SlotWidth, float WidestLabel)
+	{
+		FAshlarCategoryLabelLayout Layout;
+		if (Count <= 0 || SlotWidth <= 0.f)
+		{
+			return Layout;
+		}
+		const float Needed = FMath::Min(WidestLabel, MinCategoryLabelWidth) + CategoryLabelGap;
+		Layout.Interval = FMath::Clamp(FMath::CeilToInt(Needed / SlotWidth), 1, Count);
+		Layout.LabelWidth = FMath::Max(0.f, SlotWidth * Layout.Interval - CategoryLabelGap);
+		return Layout;
+	}
+
+	void CategoryLabelSpan(float Center, float LabelWidth, float Min, float Max, float& OutLeft, float& OutRight)
+	{
+		OutLeft = FMath::Max(Min, Center - LabelWidth * 0.5f);
+		OutRight = FMath::Max(OutLeft, FMath::Min(Max, Center + LabelWidth * 0.5f));
 	}
 
 	TArray<double> Shares(const TArray<double>& Values)

@@ -95,6 +95,19 @@ namespace AshlarPaint
 
 	ASHLARRUNTIME_API FVector2f MeasureText(const FString& Text, const FSlateFontInfo& Font);
 
+	/**
+	 * Text that fits MaxWidth on one line: unchanged when it fits, otherwise trimmed and ended
+	 * with an ellipsis (react-ui's truncateToWidth). Empty when not even the ellipsis fits.
+	 */
+	ASHLARRUNTIME_API FString FitText(const FString& Text, const FSlateFontInfo& Font, float MaxWidth);
+
+	/**
+	 * Wraps at spaces into lines no wider than MaxWidth (a word longer than a line breaks
+	 * mid-word), keeping at most MaxLines; the last kept line ends with an ellipsis when text
+	 * was left over (react-ui's wrapLabelLines).
+	 */
+	ASHLARRUNTIME_API TArray<FString> WrapText(const FString& Text, const FSlateFontInfo& Font, float MaxWidth, int32 MaxLines);
+
 	/** Lucide-style icon in a Size x Size box. Stroke width is in icon units of a 24px grid. */
 	ASHLARRUNTIME_API void Icon(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geometry,
 		const FVector2f& Position, float Size, EAshlarIcon Icon, const FLinearColor& Color, float StrokeWidth = 2.f);

@@ -24,6 +24,14 @@ namespace AshlarChartPaint
 	static constexpr float HBarThickness = 16.f;
 	static constexpr float HBarGroupGap = 16.f;
 	static constexpr float HBarAxisHeight = 28.f;
+	static constexpr float LegendRowHeight = 18.f;
+	static constexpr float LegendRowGap = 6.f;
+	static constexpr float SideLegendRowHeight = 32.f;
+	static constexpr float TooltipMaxWidth = 260.f;
+	/** Largest share of the width the y-axis tick labels may take. */
+	static constexpr float MaxGutterShare = 0.35f;
+	/** Radar axis labels whose room is narrower than this are left out (react-ui MIN_RADAR_LABEL_BUDGET). */
+	static constexpr float MinRadarLabelWidth = 12.f;
 }
 
 struct SAshlarChart::FPaintContext
@@ -49,6 +57,8 @@ struct SAshlarChart::FPaintContext
 
 void SAshlarChart::Construct(const FArguments& InArgs)
 {
+	// Everything, tooltips included, is laid out inside the chart; clipping is the safety net.
+	SetClipping(EWidgetClipping::ClipToBounds);
 	bAnimate = InArgs._Animate;
 	PlotHeight = InArgs._Height;
 	SetData(InArgs._Data);
@@ -132,25 +142,82 @@ bool SAshlarChart::UsesSideLegend(float Width) const
 	return (Data.Type == EAshlarChartType::Pie || Data.Type == EAshlarChartType::Radial) && Data.bShowLegend && Width >= 400.f;
 }
 
-float SAshlarChart::LegendHeight(float Width) const
+int32 SAshlarChart::LegendItemCount() const
+{
+	switch (Data.Type)
+	{
+	case EAshlarChartType::Pie:
+	case EAshlarChartType::Radial:
+	case EAshlarChartType::SingleStackedBar: return Data.Categories.Num();
+	case EAshlarChartType::Scatter: return Data.ScatterSeries.Num();
+	case EAshlarChartType::HorizontalBar: return Data.Series.Num() > 1 ? Data.Series.Num() : 0;
+	default: return Data.Series.Num();
+	}
+}
+
+SAshlarChart::FLegendLayout SAshlarChart::LayoutLegend(float Width) const
 {
 	using namespace AshlarChartPaint;
-	if (!Data.bShowLegend || UsesSideLegend(Width))
+	FLegendLayout Layout;
+	const int32 Count = LegendItemCount();
+	if (!Data.bShowLegend || Count == 0 || UsesSideLegend(Width))
 	{
-		return 0.f;
+		return Layout;
 	}
-	const int32 Items = (Data.Type == EAshlarChartType::Pie || Data.Type == EAshlarChartType::Radial || Data.Type == EAshlarChartType::SingleStackedBar)
-		? Data.Categories.Num()
-		: Data.Type == EAshlarChartType::Scatter ? Data.ScatterSeries.Num() : Data.Series.Num();
-	if (Items == 0)
+
+	const bool bSlices = Data.Type == EAshlarChartType::Pie || Data.Type == EAshlarChartType::Radial || Data.Type == EAshlarChartType::SingleStackedBar;
+	const bool bWithValues = Data.Type == EAshlarChartType::SingleStackedBar;
+	const TArray<int32> Order = Data.Type == EAshlarChartType::Pie ? SliceOrder() : TArray<int32>();
+	const FSlateFontInfo Font = FAshlarStyle::Font(EAshlarText::LabelXs);
+	const float MaxLabel = FMath::Max(0.f, Width - LegendSwatch - 6.f);
+	for (int32 I = 0; I < Count; ++I)
 	{
-		return 0.f;
+		FString Label = bSlices ? Data.Categories[I] : Data.Type == EAshlarChartType::Scatter ? Data.ScatterSeries[I].Name : Data.Series[I].Name;
+		if (bWithValues && Data.Series.Num() > 0)
+		{
+			Label += TEXT("  ") + AshlarChart::FormatValue(Data.Series[0].Values[I], Data.ValueFormat);
+		}
+		FLegendItem& Item = Layout.Items.AddDefaulted_GetRef();
+		Item.Label = AshlarPaint::FitText(Label, Font, MaxLabel);
+		Item.ColorIndex = Order.Num() > 0 ? Order.IndexOfByKey(I) : I;
+		Item.Width = LegendSwatch + 6.f + AshlarPaint::MeasureText(Item.Label, Font).X;
 	}
-	// Rough row estimate: about 130px per item.
-	const int32 PerRow = FMath::Max(1, FMath::FloorToInt(FMath::Max(Width, 200.f) / 130.f));
-	const int32 Rows = FMath::DivideAndRoundUp(Items, PerRow);
+
+	// Rows wrap like a centred flex-wrap with a 12px gap.
+	int32 Start = 0;
+	while (Start < Layout.Items.Num())
+	{
+		float RowWidth = 0.f;
+		int32 End = Start;
+		while (End < Layout.Items.Num() && (End == Start || RowWidth + LegendGap + Layout.Items[End].Width <= Width))
+		{
+			RowWidth += (End == Start ? 0.f : LegendGap) + Layout.Items[End].Width;
+			++End;
+		}
+		Layout.Rows.Add({ Start, End, RowWidth });
+		Start = End;
+	}
 	const float Top = Data.Type == EAshlarChartType::SingleStackedBar ? LegendTop * 2.f + 1.f : LegendTop;
-	return Top + Rows * 18.f + (Rows - 1) * 6.f;
+	Layout.Height = Top + Layout.Rows.Num() * LegendRowHeight + (Layout.Rows.Num() - 1) * LegendRowGap;
+	return Layout;
+}
+
+float SAshlarChart::LegendHeight(float Width) const
+{
+	return LayoutLegend(Width).Height;
+}
+
+TArray<int32> SAshlarChart::SliceOrder() const
+{
+	// Pie slices (and their colors) descend by value, as in the reference.
+	TArray<int32> Order;
+	const TArray<double>& Values = Data.Series.Num() > 0 ? Data.Series[0].Values : TArray<double>();
+	for (int32 I = 0; I < Values.Num(); ++I)
+	{
+		Order.Add(I);
+	}
+	Order.StableSort([&Values](int32 A, int32 B) { return Values[A] > Values[B]; });
+	return Order;
 }
 
 FVector2D SAshlarChart::ComputeDesiredSize(float) const
@@ -272,14 +339,16 @@ void SAshlarChart::PaintCartesian(FPaintContext& Ctx) const
 	const double Lo = Scale.Min;
 	const double Hi = Scale.Max;
 
+	// Y tick labels share a gutter of at most a third of the width; longer ones are cut.
+	const float MaxGutter = FMath::Clamp(Ctx.Size.X * MaxGutterShare, 20.f, 200.f);
 	float Gutter = 0.f;
 	TArray<FString> TickLabels;
 	for (double Tick : Scale.Ticks)
 	{
-		TickLabels.Add(AshlarChart::FormatValue(Tick, Data.ValueFormat));
+		TickLabels.Add(AshlarPaint::FitText(AshlarChart::FormatValue(Tick, Data.ValueFormat), Ctx.TickFont, MaxGutter));
 		Gutter = FMath::Max(Gutter, AshlarPaint::MeasureText(TickLabels.Last(), Ctx.TickFont).X);
 	}
-	const float PlotLeft = FMath::Clamp(Gutter, 20.f, 200.f) + TickGap;
+	const float PlotLeft = FMath::Clamp(Gutter, 20.f, MaxGutter) + TickGap;
 	const float PlotRight = Ctx.Size.X - 4.f;
 	const float PlotW = FMath::Max(1.f, PlotRight - PlotLeft);
 	auto Y = [&](double V) { return PlotBottom - static_cast<float>((V - Lo) / (Hi - Lo)) * (PlotBottom - PlotTop); };
@@ -301,13 +370,15 @@ void SAshlarChart::PaintCartesian(FPaintContext& Ctx) const
 			}
 		}
 		const FVector2f LabelSize = AshlarPaint::MeasureText(TickLabels[Index], Ctx.TickFont);
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(PlotLeft - TickGap - LabelSize.X, TickY - LabelSize.Y * 0.5f),
+		const float LabelY = FMath::Clamp(TickY - LabelSize.Y * 0.5f, 0.f, Ctx.Size.Y - LabelSize.Y);
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(PlotLeft - TickGap - LabelSize.X, LabelY),
 			TickLabels[Index], Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 	}
 
 	if (!Data.YLabel.IsEmpty())
 	{
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(0.f, 0.f), Data.YLabel, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(0.f, 0.f), AshlarPaint::FitText(Data.YLabel, Ctx.TickFont, Ctx.Size.X),
+			Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 	}
 
 	// Band layout: d3.scaleBand with 0.2 inner and 0.1 outer padding.
@@ -316,9 +387,10 @@ void SAshlarChart::PaintCartesian(FPaintContext& Ctx) const
 	auto BandStart = [&](int32 I) { return PlotLeft + I * Step + Step * 0.1f; };
 	auto BandCenter = [&](int32 I) { return BandStart(I) + Band * 0.5f; };
 
-	// Hover band.
+	// Hover: the plot, and the label band under it (a cut label shows in full in the tooltip).
+	const float LabelBandBottom = PlotBottom + XLabelGap + XLabelHeight;
 	int32 HoverIndex = INDEX_NONE;
-	if (MouseLocal.IsSet() && MouseLocal->X >= PlotLeft && MouseLocal->X <= PlotRight && MouseLocal->Y >= PlotTop && MouseLocal->Y <= PlotBottom)
+	if (MouseLocal.IsSet() && MouseLocal->X >= PlotLeft && MouseLocal->X <= PlotRight && MouseLocal->Y >= PlotTop && MouseLocal->Y <= LabelBandBottom)
 	{
 		HoverIndex = FMath::Clamp(FMath::FloorToInt((MouseLocal->X - PlotLeft) / Step), 0, N - 1);
 		const FLinearColor Hover = AshlarPaint::WithAlpha(FAshlarStyle::ToLinear(Ctx.P.TextNeutralPrimary), 0.04f * Ctx.Opacity);
@@ -333,24 +405,30 @@ void SAshlarChart::PaintCartesian(FPaintContext& Ctx) const
 		}
 	}
 
-	// X labels, thinned when they would collide.
+	// Category labels: thinned to every n-th when categories are narrow, each truncated to the
+	// room up to its neighbour and kept inside the plot.
 	float WidestLabel = 0.f;
 	for (const FString& Category : Data.Categories)
 	{
 		WidestLabel = FMath::Max(WidestLabel, AshlarPaint::MeasureText(Category, Ctx.TickFont).X);
 	}
-	const int32 Every = FMath::Max(1, FMath::CeilToInt((WidestLabel + 8.f) / FMath::Max(1.f, Step)));
-	for (int32 I = 0; I < N; I += Every)
+	const FAshlarCategoryLabelLayout Labels = AshlarChart::LayoutCategoryLabels(N, Step, WidestLabel);
+	for (int32 I = 0; I < N; I += Labels.Interval)
 	{
-		const FVector2f LabelSize = AshlarPaint::MeasureText(Data.Categories[I], Ctx.TickFont);
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(BandCenter(I) - LabelSize.X * 0.5f, PlotBottom + XLabelGap),
-			Data.Categories[I], Ctx.TickFont, Ctx.L(I == HoverIndex ? Ctx.P.TextNeutralPrimary : Ctx.P.TextNeutralSecondary));
+		float Left = 0.f, Right = 0.f;
+		AshlarChart::CategoryLabelSpan(BandCenter(I), Labels.LabelWidth, PlotLeft, PlotRight, Left, Right);
+		const FString Text = AshlarPaint::FitText(Data.Categories[I], Ctx.TickFont, Right - Left);
+		const float Half = AshlarPaint::MeasureText(Text, Ctx.TickFont).X * 0.5f;
+		const float X = FMath::Clamp(BandCenter(I), Left + Half, FMath::Max(Left + Half, Right - Half));
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(X - Half, PlotBottom + XLabelGap),
+			Text, Ctx.TickFont, Ctx.L(I == HoverIndex ? Ctx.P.TextNeutralPrimary : Ctx.P.TextNeutralSecondary));
 	}
 	if (!Data.XLabel.IsEmpty())
 	{
-		const FVector2f TitleSize = AshlarPaint::MeasureText(Data.XLabel, Ctx.TickFont);
+		const FString Title = AshlarPaint::FitText(Data.XLabel, Ctx.TickFont, PlotW);
+		const FVector2f TitleSize = AshlarPaint::MeasureText(Title, Ctx.TickFont);
 		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(PlotLeft + (PlotW - TitleSize.X) * 0.5f, PlotBottom + XLabelGap + XLabelHeight + 6.f),
-			Data.XLabel, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+			Title, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 	}
 
 	const float Zero = Y(0.0);
@@ -486,7 +564,7 @@ void SAshlarChart::PaintCartesian(FPaintContext& Ctx) const
 
 	if (Data.bShowLegend && S > 0)
 	{
-		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X, false);
+		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X);
 	}
 
 	if (HoverIndex != INDEX_NONE)
@@ -532,9 +610,9 @@ void SAshlarChart::PaintHorizontalBar(FPaintContext& Ctx) const
 		{
 			AshlarPaint::DashedLine(Ctx.Out, Ctx.Layer, Ctx.Geometry, FVector2f(TickX, 0.f), FVector2f(TickX, AxisTop), Ctx.L(Ctx.P.BorderDefault), 1.f, 3.f, 3.f);
 		}
-		const FString Label = AshlarChart::FormatValue(Tick, Data.ValueFormat);
+		const FString Label = AshlarPaint::FitText(AshlarChart::FormatValue(Tick, Data.ValueFormat), Ctx.TickFont, Ctx.Size.X);
 		const FVector2f Size = AshlarPaint::MeasureText(Label, Ctx.TickFont);
-		const float LabelX = FMath::Clamp(TickX - Size.X * 0.5f, 0.f, Ctx.Size.X - Size.X);
+		const float LabelX = FMath::Clamp(TickX - Size.X * 0.5f, 0.f, FMath::Max(0.f, Ctx.Size.X - Size.X));
 		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(LabelX, AxisTop + 6.f), Label, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 	}
 	AshlarPaint::Rect(Ctx.Out, Ctx.Layer, Ctx.Geometry, FVector2f(0.f, AxisTop), FVector2f(Ctx.Size.X, 1.f), Ctx.L(Ctx.P.BorderDefault));
@@ -554,10 +632,11 @@ void SAshlarChart::PaintHorizontalBar(FPaintContext& Ctx) const
 		const float RowTop = I * (RowHeight + HBarGroupGap);
 		if (I == HoverIndex)
 		{
-			AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer, Ctx.Geometry, FVector2f(-6.f, RowTop - 6.f), FVector2f(Ctx.Size.X + 6.f, RowHeight + 12.f),
+			AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer, Ctx.Geometry, FVector2f(0.f, FMath::Max(0.f, RowTop - 4.f)), FVector2f(Ctx.Size.X, RowHeight + 8.f),
 				AshlarPaint::WithAlpha(FAshlarStyle::ToLinear(Ctx.P.TextNeutralPrimary), 0.04f * Ctx.Opacity), AshlarTokens::RadiusM);
 		}
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(0.f, RowTop), Data.Categories[I], Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(0.f, RowTop), AshlarPaint::FitText(Data.Categories[I], Ctx.TickFont, Ctx.Size.X),
+			Ctx.TickFont, Ctx.L(I == HoverIndex ? Ctx.P.TextNeutralPrimary : Ctx.P.TextNeutralSecondary));
 
 		double Base = 0.0;
 		int32 LastPositive = INDEX_NONE;
@@ -591,7 +670,7 @@ void SAshlarChart::PaintHorizontalBar(FPaintContext& Ctx) const
 
 	if (Data.bShowLegend && S > 1)
 	{
-		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X, false);
+		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X);
 	}
 
 	if (HoverIndex != INDEX_NONE)
@@ -610,7 +689,6 @@ void SAshlarChart::PaintHorizontalBar(FPaintContext& Ctx) const
 
 void SAshlarChart::PaintPie(FPaintContext& Ctx) const
 {
-	const int32 N = Data.Categories.Num();
 	const bool bSide = UsesSideLegend(Ctx.Size.X);
 	const float Legend = LegendHeight(Ctx.Size.X);
 	const float AreaW = bSide ? Ctx.Size.X - AshlarChartPaint::SideLegendWidth - 20.f : Ctx.Size.X;
@@ -622,9 +700,7 @@ void SAshlarChart::PaintPie(FPaintContext& Ctx) const
 
 	// Slices descend by value, as in the reference.
 	const TArray<double>& Values = Data.Series[0].Values;
-	TArray<int32> Order;
-	for (int32 I = 0; I < N; ++I) Order.Add(I);
-	Order.Sort([&Values](int32 A, int32 B) { return Values[A] > Values[B]; });
+	const TArray<int32> Order = SliceOrder();
 	const TArray<double> Share = AshlarChart::Shares(Values);
 
 	const float StartAngle = bHalf ? -HALF_PI : 0.f;
@@ -709,11 +785,11 @@ void SAshlarChart::PaintPie(FPaintContext& Ctx) const
 	{
 		if (bSide)
 		{
-			PaintSideLegend(Ctx, FVector2f(AreaW + 20.f, 0.f), AshlarChartPaint::SideLegendWidth);
+			PaintSideLegend(Ctx);
 		}
 		else
 		{
-			PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X, false);
+			PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X);
 		}
 	}
 
@@ -790,11 +866,11 @@ void SAshlarChart::PaintRadial(FPaintContext& Ctx) const
 	{
 		if (bSide)
 		{
-			PaintSideLegend(Ctx, FVector2f(AreaW + 20.f, 0.f), AshlarChartPaint::SideLegendWidth);
+			PaintSideLegend(Ctx);
 		}
 		else
 		{
-			PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X, false);
+			PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X);
 		}
 	}
 
@@ -809,12 +885,17 @@ void SAshlarChart::PaintRadial(FPaintContext& Ctx) const
 
 void SAshlarChart::PaintRadar(FPaintContext& Ctx) const
 {
+	using namespace AshlarChartPaint;
 	const int32 N = Data.Categories.Num();
 	const int32 S = Data.Series.Num();
 	const float Legend = LegendHeight(Ctx.Size.X);
 	const float AreaH = Ctx.Size.Y - Legend;
 	const float SizeBox = FMath::Min(Ctx.Size.X, AreaH);
-	const float R = 0.38f * SizeBox;
+	// react-ui radarLabelPadding: the gap to the labels shrinks (16 to 6px) so a one-line label
+	// above or below the chart always fits inside it.
+	const float LineH = AshlarPaint::MeasureText(TEXT("Ag"), Ctx.TickFont).Y;
+	const float LabelPad = FMath::Clamp(0.15f * SizeBox - LineH, 6.f, 16.f);
+	const float R = FMath::Max(8.f, FMath::Min(0.38f * SizeBox, 0.5f * SizeBox - LabelPad - LineH));
 	const FVector2f Center(Ctx.Size.X * 0.5f, AreaH * 0.5f);
 
 	double MaxValue = 0.0;
@@ -853,13 +934,24 @@ void SAshlarChart::PaintRadar(FPaintContext& Ctx) const
 	}
 	for (int32 I = 0; I < N; ++I)
 	{
-		const FVector2f Anchor = AshlarPaint::PolarPoint(Center, R + 12.f, Angle(I));
-		const FVector2f Size = AshlarPaint::MeasureText(Data.Categories[I], Ctx.TickFont);
+		// Each label gets the room between its anchor and the chart's edge on the side it
+		// grows towards (react-ui radarLabelLayout); a label with almost none is left out.
+		const FVector2f Anchor = AshlarPaint::PolarPoint(Center, R + LabelPad, Angle(I));
 		const float Sx = FMath::Sin(Angle(I));
 		const float Cy = -FMath::Cos(Angle(I));
-		const FVector2f Pos(Anchor.X - Size.X * (0.5f - 0.5f * FMath::Sign(Sx) * (FMath::Abs(Sx) > 0.1f ? 1.f : 0.f)),
-			Anchor.Y - Size.Y * (0.5f - 0.5f * (FMath::Abs(Cy) > 0.1f ? FMath::Sign(Cy) : 0.f)));
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, Pos, Data.Categories[I], Ctx.TickFont,
+		const int32 HAlign = FMath::Abs(Sx) <= 0.1f ? 0 : (Sx > 0.f ? 1 : -1);
+		const float Room = HAlign > 0 ? Ctx.Size.X - Anchor.X - 4.f
+			: HAlign < 0 ? Anchor.X - 4.f
+			: 2.f * (FMath::Min(Anchor.X, Ctx.Size.X - Anchor.X) - 4.f);
+		if (Room < MinRadarLabelWidth)
+		{
+			continue;
+		}
+		const FString Label = AshlarPaint::FitText(Data.Categories[I], Ctx.TickFont, Room);
+		const FVector2f Size = AshlarPaint::MeasureText(Label, Ctx.TickFont);
+		const float X = HAlign > 0 ? Anchor.X : HAlign < 0 ? Anchor.X - Size.X : Anchor.X - Size.X * 0.5f;
+		const float Y = Cy < -0.3f ? Anchor.Y - Size.Y : Cy > 0.3f ? Anchor.Y : Anchor.Y - Size.Y * 0.5f;
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(X, FMath::Clamp(Y, 0.f, FMath::Max(0.f, AreaH - Size.Y))), Label, Ctx.TickFont,
 			Ctx.L(I == HoverAxis ? Ctx.P.TextNeutralPrimary : Ctx.P.TextNeutralSecondary));
 	}
 
@@ -892,7 +984,7 @@ void SAshlarChart::PaintRadar(FPaintContext& Ctx) const
 
 	if (Data.bShowLegend && S > 0)
 	{
-		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X, false);
+		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X);
 	}
 
 	if (HoverAxis != INDEX_NONE)
@@ -929,12 +1021,13 @@ void SAshlarChart::PaintScatter(FPaintContext& Ctx) const
 	const float PlotBottom = Ctx.Size.Y - Legend - XLabelHeight - XLabelGap - (Data.XLabel.IsEmpty() ? 0.f : XLabelHeight + 6.f);
 	const FAshlarAxisScale YScale = AshlarChart::NiceScale(MinY, MaxY, FMath::Max(2, FMath::FloorToInt((PlotBottom - PlotTop) / 40.f) + 1), false);
 
+	const float MaxGutter = FMath::Clamp(Ctx.Size.X * MaxGutterShare, 20.f, 200.f);
 	float Gutter = 0.f;
 	for (double Tick : YScale.Ticks)
 	{
 		Gutter = FMath::Max(Gutter, AshlarPaint::MeasureText(AshlarChart::FormatValue(Tick, Data.ValueFormat), Ctx.TickFont).X);
 	}
-	const float PlotLeft = FMath::Clamp(Gutter, 20.f, 200.f) + TickGap;
+	const float PlotLeft = FMath::Clamp(Gutter, 20.f, MaxGutter) + TickGap;
 	const float PlotRight = Ctx.Size.X - 8.f;
 	const FAshlarAxisScale XScale = AshlarChart::NiceScale(MinX, MaxX, FMath::Max(2, FMath::FloorToInt((PlotRight - PlotLeft) / 80.f)), false);
 	auto X = [&](double V) { return PlotLeft + static_cast<float>((V - XScale.Min) / (XScale.Max - XScale.Min)) * (PlotRight - PlotLeft); };
@@ -944,9 +1037,10 @@ void SAshlarChart::PaintScatter(FPaintContext& Ctx) const
 	{
 		const float TickY = FMath::RoundToFloat(Y(Tick)) + 0.5f;
 		AshlarPaint::DashedLine(Ctx.Out, Ctx.Layer, Ctx.Geometry, FVector2f(PlotLeft, TickY), FVector2f(PlotRight, TickY), Ctx.L(Ctx.P.BorderDefault), 1.f, 3.f, 3.f);
-		const FString Label = AshlarChart::FormatValue(Tick, Data.ValueFormat);
+		const FString Label = AshlarPaint::FitText(AshlarChart::FormatValue(Tick, Data.ValueFormat), Ctx.TickFont, MaxGutter);
 		const FVector2f Size = AshlarPaint::MeasureText(Label, Ctx.TickFont);
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(PlotLeft - TickGap - Size.X, TickY - Size.Y * 0.5f), Label, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(PlotLeft - TickGap - Size.X, FMath::Clamp(TickY - Size.Y * 0.5f, 0.f, Ctx.Size.Y - Size.Y)),
+			Label, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 	}
 	for (double Tick : XScale.Ticks)
 	{
@@ -954,13 +1048,15 @@ void SAshlarChart::PaintScatter(FPaintContext& Ctx) const
 		AshlarPaint::DashedLine(Ctx.Out, Ctx.Layer, Ctx.Geometry, FVector2f(TickX, PlotTop), FVector2f(TickX, PlotBottom), Ctx.L(Ctx.P.BorderDefault), 1.f, 3.f, 3.f);
 		const FString Label = AshlarChart::FormatCompact(Tick);
 		const FVector2f Size = AshlarPaint::MeasureText(Label, Ctx.TickFont);
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(TickX - Size.X * 0.5f, PlotBottom + XLabelGap), Label, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+		const float LabelX = FMath::Clamp(TickX - Size.X * 0.5f, 0.f, FMath::Max(0.f, Ctx.Size.X - Size.X));
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(LabelX, PlotBottom + XLabelGap), Label, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 	}
 	if (!Data.XLabel.IsEmpty())
 	{
-		const FVector2f Size = AshlarPaint::MeasureText(Data.XLabel, Ctx.TickFont);
+		const FString Title = AshlarPaint::FitText(Data.XLabel, Ctx.TickFont, PlotRight - PlotLeft);
+		const FVector2f Size = AshlarPaint::MeasureText(Title, Ctx.TickFont);
 		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(PlotLeft + (PlotRight - PlotLeft - Size.X) * 0.5f, PlotBottom + XLabelGap + XLabelHeight + 6.f),
-			Data.XLabel, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+			Title, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 	}
 
 	// Nearest point under the cursor.
@@ -1002,7 +1098,7 @@ void SAshlarChart::PaintScatter(FPaintContext& Ctx) const
 
 	if (Data.bShowLegend && Data.ScatterSeries.Num() > 0)
 	{
-		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X, false);
+		PaintLegend(Ctx, FVector2f(0.f, Ctx.Size.Y - Legend), Ctx.Size.X);
 	}
 
 	if (HotSeries != INDEX_NONE)
@@ -1077,7 +1173,7 @@ void SAshlarChart::PaintStackedBar(FPaintContext& Ctx) const
 	{
 		const float LegendTopY = TrackH + AshlarChartPaint::LegendTop;
 		AshlarPaint::Rect(Ctx.Out, Ctx.Layer, Ctx.Geometry, FVector2f(0.f, LegendTopY), FVector2f(Ctx.Size.X, 1.f), Ctx.L(Ctx.P.BorderDefault));
-		PaintLegend(Ctx, FVector2f(0.f, LegendTopY + 1.f), Ctx.Size.X, true);
+		PaintLegend(Ctx, FVector2f(0.f, LegendTopY + 1.f), Ctx.Size.X);
 	}
 
 	if (HoverIndex != INDEX_NONE)
@@ -1091,90 +1187,115 @@ void SAshlarChart::PaintStackedBar(FPaintContext& Ctx) const
 // ---------------------------------------------------------------------------------------------
 // Legends and tooltip
 
-void SAshlarChart::PaintLegend(FPaintContext& Ctx, const FVector2f& Origin, float Width, bool bWithValues) const
+void SAshlarChart::PaintLegend(FPaintContext& Ctx, const FVector2f& Origin, float Width) const
 {
 	using namespace AshlarChartPaint;
-	struct FItem { FString Label; FLinearColor Color; float Width; };
-	TArray<FItem> Items;
-
-	const bool bSlices = Data.Type == EAshlarChartType::Pie || Data.Type == EAshlarChartType::Radial || Data.Type == EAshlarChartType::SingleStackedBar;
-	TArray<int32> ColorOrder;
-	if (Data.Type == EAshlarChartType::Pie)
-	{
-		// Pie colors follow the descending slice order.
-		const TArray<double>& Values = Data.Series[0].Values;
-		for (int32 I = 0; I < Values.Num(); ++I) ColorOrder.Add(I);
-		ColorOrder.Sort([&Values](int32 A, int32 B) { return Values[A] > Values[B]; });
-	}
-	const int32 Count = bSlices ? Data.Categories.Num() : Data.Type == EAshlarChartType::Scatter ? Data.ScatterSeries.Num() : Data.Series.Num();
-	for (int32 I = 0; I < Count; ++I)
-	{
-		FString Label = bSlices ? Data.Categories[I] : Data.Type == EAshlarChartType::Scatter ? Data.ScatterSeries[I].Name : Data.Series[I].Name;
-		if (bWithValues)
-		{
-			Label += TEXT("  ") + AshlarChart::FormatValue(Data.Series[0].Values[I], Data.ValueFormat);
-		}
-		const int32 ColorIndex = ColorOrder.Num() > 0 ? ColorOrder.IndexOfByKey(I) : I;
-		Items.Add({ Label, Ctx.Series(ColorIndex), LegendSwatch + 6.f + AshlarPaint::MeasureText(Label, Ctx.TickFont).X });
-	}
-
-	// Center each row.
-	const float RowHeight = 18.f;
+	const FLegendLayout Layout = LayoutLegend(Width);
 	float Y = Origin.Y + LegendTop;
-	int32 Start = 0;
-	while (Start < Items.Num())
+	for (const FLegendRow& Row : Layout.Rows)
 	{
-		float RowWidth = 0.f;
-		int32 End = Start;
-		while (End < Items.Num() && (End == Start || RowWidth + LegendGap + Items[End].Width <= Width))
+		float X = Origin.X + (Width - Row.Width) * 0.5f;
+		for (int32 I = Row.First; I < Row.End; ++I)
 		{
-			RowWidth += (End == Start ? 0.f : LegendGap) + Items[End].Width;
-			++End;
+			const FLegendItem& Item = Layout.Items[I];
+			const FVector2f TextSize = AshlarPaint::MeasureText(Item.Label, Ctx.TickFont);
+			AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(X, Y + (LegendRowHeight - LegendSwatch) * 0.5f), FVector2f(LegendSwatch),
+				Ctx.Series(Item.ColorIndex), AshlarTokens::Radius2xs);
+			AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(X + LegendSwatch + 6.f, Y + (LegendRowHeight - TextSize.Y) * 0.5f), Item.Label,
+				Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralPrimary));
+			X += Item.Width + LegendGap;
 		}
-		float X = Origin.X + (Width - RowWidth) * 0.5f;
-		for (int32 I = Start; I < End; ++I)
-		{
-			const FVector2f TextSize = AshlarPaint::MeasureText(Items[I].Label, Ctx.TickFont);
-			AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(X, Y + (RowHeight - LegendSwatch) * 0.5f), FVector2f(LegendSwatch), Items[I].Color, AshlarTokens::Radius2xs);
-			AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(X + LegendSwatch + 6.f, Y + (RowHeight - TextSize.Y) * 0.5f), Items[I].Label, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralPrimary));
-			X += Items[I].Width + LegendGap;
-		}
-		Y += RowHeight + 6.f;
-		Start = End;
+		Y += LegendRowHeight + LegendRowGap;
 	}
 }
 
-void SAshlarChart::PaintSideLegend(FPaintContext& Ctx, const FVector2f& Origin, float Width) const
+void SAshlarChart::SideLegendBox(const FVector2f& Size, FVector2f& OutOrigin, FVector2f& OutSize, float& OutContentHeight) const
 {
-	// Stacked legend (pie/radial): 32px rows, swatch, label and value; hover row sunk.
+	using namespace AshlarChartPaint;
+	OutOrigin = FVector2f(Size.X - SideLegendWidth, 0.f);
+	OutSize = FVector2f(SideLegendWidth, Size.Y);
+	OutContentHeight = Data.Categories.Num() * SideLegendRowHeight;
+}
+
+FReply SAshlarChart::OnMouseWheel(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	const FVector2f Size(MyGeometry.GetLocalSize());
+	if (!UsesSideLegend(Size.X))
+	{
+		return FReply::Unhandled();
+	}
+	FVector2f Origin, Box;
+	float Content = 0.f;
+	SideLegendBox(Size, Origin, Box, Content);
+	const FVector2f Local(MyGeometry.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition()));
+	const float MaxScroll = FMath::Max(0.f, Content - Box.Y);
+	if (MaxScroll <= 0.f || Local.X < Origin.X)
+	{
+		return FReply::Unhandled();
+	}
+	const float Next = FMath::Clamp(SideLegendScroll - MouseEvent.GetWheelDelta() * AshlarChartPaint::SideLegendRowHeight, 0.f, MaxScroll);
+	if (FMath::IsNearlyEqual(Next, SideLegendScroll))
+	{
+		// At an end: the page scrolls instead.
+		return FReply::Unhandled();
+	}
+	SideLegendScroll = Next;
+	Invalidate(EInvalidateWidgetReason::Paint);
+	return FReply::Handled();
+}
+
+void SAshlarChart::PaintSideLegend(FPaintContext& Ctx) const
+{
+	// Stacked legend (pie/radial): 32px rows of swatch, label and value; the hovered row is
+	// sunk. Rows centre beside the chart and scroll when there are more than fit.
+	using namespace AshlarChartPaint;
 	const int32 N = Data.Categories.Num();
 	const TArray<double>& Values = Data.Series[0].Values;
-	TArray<int32> Order;
-	for (int32 I = 0; I < N; ++I) Order.Add(I);
-	if (Data.Type == EAshlarChartType::Pie)
-	{
-		Order.Sort([&Values](int32 A, int32 B) { return Values[A] > Values[B]; });
-	}
-	const float RowH = 32.f;
-	const float TotalH = N * RowH;
-	float Y = Origin.Y + FMath::Max(0.f, (Ctx.Size.Y - LegendHeight(Ctx.Size.X) - TotalH) * 0.5f);
+	const TArray<int32> Order = Data.Type == EAshlarChartType::Pie ? SliceOrder() : [N]() { TArray<int32> Same; for (int32 I = 0; I < N; ++I) Same.Add(I); return Same; }();
+	FVector2f Origin, Box;
+	float Content = 0.f;
+	SideLegendBox(Ctx.Size, Origin, Box, Content);
+	const float MaxScroll = FMath::Max(0.f, Content - Box.Y);
+	const float Scroll = FMath::Clamp(SideLegendScroll, 0.f, MaxScroll);
+	float Y = Origin.Y + FMath::Max(0.f, (Box.Y - Content) * 0.5f) - Scroll;
 	const TArray<double> Share = AshlarChart::Shares(Values);
+	const float Width = Box.X;
+
+	Ctx.Out.PushClip(FSlateClippingZone(Ctx.Geometry.ToPaintGeometry(Box, FSlateLayoutTransform(Origin))));
 	for (int32 Row = 0; Row < N; ++Row)
 	{
+		if (Y + SideLegendRowHeight < Origin.Y || Y > Origin.Y + Box.Y)
+		{
+			Y += SideLegendRowHeight;
+			continue;
+		}
 		const int32 I = Order[Row];
-		const bool bHot = MouseLocal.IsSet() && MouseLocal->X >= Origin.X && MouseLocal->Y >= Y && MouseLocal->Y < Y + RowH;
+		const bool bHot = MouseLocal.IsSet() && MouseLocal->X >= Origin.X && MouseLocal->Y >= FMath::Max(Y, Origin.Y) && MouseLocal->Y < Y + SideLegendRowHeight;
 		if (bHot)
 		{
-			AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer + 3, Ctx.Geometry, FVector2f(Origin.X, Y), FVector2f(Width, RowH), Ctx.L(Ctx.P.Sunk), AshlarTokens::RadiusM);
+			AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer + 3, Ctx.Geometry, FVector2f(Origin.X, Y), FVector2f(Width, SideLegendRowHeight), Ctx.L(Ctx.P.Sunk), AshlarTokens::RadiusM);
 		}
-		const FLinearColor Color = Ctx.Series(Data.Type == EAshlarChartType::Pie ? Row : I);
-		AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(Origin.X + 8.f, Y + (RowH - 10.f) * 0.5f), FVector2f(10.f), Color, AshlarTokens::Radius2xs);
-		const FVector2f LabelSize = AshlarPaint::MeasureText(Data.Categories[I], Ctx.LabelFont);
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(Origin.X + 26.f, Y + (RowH - LabelSize.Y) * 0.5f), Data.Categories[I], Ctx.LabelFont, Ctx.L(Ctx.P.TextNeutralPrimary));
+		AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(Origin.X + 8.f, Y + (SideLegendRowHeight - LegendSwatch) * 0.5f), FVector2f(LegendSwatch),
+			Ctx.Series(Data.Type == EAshlarChartType::Pie ? Row : I), AshlarTokens::Radius2xs);
 		const FString Value = Data.Type == EAshlarChartType::Pie ? FString::Printf(TEXT("%.0f%%"), Share[I] * 100.0) : AshlarChart::FormatValue(Values[I], Data.ValueFormat);
 		const FVector2f ValueSize = AshlarPaint::MeasureText(Value, Ctx.LabelFont);
-		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(Origin.X + Width - 8.f - ValueSize.X, Y + (RowH - ValueSize.Y) * 0.5f), Value, Ctx.LabelFont, Ctx.L(Ctx.P.TextNeutralSecondary));
-		Y += RowH;
+		const FString Label = AshlarPaint::FitText(Data.Categories[I], Ctx.LabelFont, Width - 26.f - 10.f - ValueSize.X - 8.f);
+		const FVector2f LabelSize = AshlarPaint::MeasureText(Label, Ctx.LabelFont);
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(Origin.X + 26.f, Y + (SideLegendRowHeight - LabelSize.Y) * 0.5f), Label, Ctx.LabelFont,
+			Ctx.L(Ctx.P.TextNeutralPrimary));
+		AshlarPaint::Text(Ctx.Out, Ctx.Layer + 4, Ctx.Geometry, FVector2f(Origin.X + Width - 8.f - ValueSize.X, Y + (SideLegendRowHeight - ValueSize.Y) * 0.5f), Value,
+			Ctx.LabelFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+		Y += SideLegendRowHeight;
+	}
+	Ctx.Out.PopClip();
+
+	if (MaxScroll > 0.f)
+	{
+		// A thin thumb on the legend's edge says there is more.
+		const float Track = Box.Y - 8.f;
+		const float Thumb = FMath::Max(16.f, Track * Box.Y / Content);
+		const float ThumbY = Origin.Y + 4.f + (Track - Thumb) * (Scroll / MaxScroll);
+		AshlarPaint::RoundedBox(Ctx.Out, Ctx.Layer + 5, Ctx.Geometry, FVector2f(Origin.X + Width - 3.f, ThumbY), FVector2f(3.f, Thumb), Ctx.L(Ctx.P.BorderInteractive), 1.5f);
 	}
 }
 
@@ -1186,33 +1307,60 @@ void SAshlarChart::PaintTooltip(FPaintContext& Ctx, const FString& Header, const
 	}
 	const float Pad = 8.f;
 	const float RowH = 18.f;
-	const FVector2f HeaderSize = AshlarPaint::MeasureText(Header, Ctx.LabelHeavyFont);
-	float NameW = 0.f, ValueW = 0.f;
+	const float MaxWidth = FMath::Min(AshlarChartPaint::TooltipMaxWidth, Ctx.Size.X);
+	const float Inner = FMath::Max(0.f, MaxWidth - 2.f * Pad);
+
+	// The header is the full category name: wrapped onto up to three lines, never cut short
+	// the way an axis label is.
+	const TArray<FString> HeaderLines = AshlarPaint::WrapText(Header, Ctx.LabelHeavyFont, Inner, 3);
+	const float LineH = AshlarPaint::MeasureText(TEXT("Ag"), Ctx.LabelHeavyFont).Y;
+	float HeaderW = 0.f;
+	for (const FString& Line : HeaderLines)
+	{
+		HeaderW = FMath::Max(HeaderW, AshlarPaint::MeasureText(Line, Ctx.LabelHeavyFont).X);
+	}
+	float ValueW = 0.f;
+	float NameW = 0.f;
 	for (const FTooltipRow& Row : Rows)
 	{
-		NameW = FMath::Max(NameW, AshlarPaint::MeasureText(Row.Name, Ctx.TickFont).X);
 		ValueW = FMath::Max(ValueW, AshlarPaint::MeasureText(Row.Value, Ctx.LabelHeavyFont).X);
+		NameW = FMath::Max(NameW, AshlarPaint::MeasureText(Row.Name, Ctx.TickFont).X);
 	}
-	const float Width = FMath::Clamp(FMath::Max(HeaderSize.X, 10.f + 6.f + NameW + 16.f + ValueW) + 2.f * Pad, 128.f, 260.f);
-	const float Height = Pad + HeaderSize.Y + 6.f + 1.f + 6.f + Rows.Num() * RowH + Pad - 2.f;
+	const float NameRoom = FMath::Max(0.f, Inner - 16.f - 16.f - ValueW);
+	NameW = FMath::Min(NameW, NameRoom);
+	const float Width = FMath::Clamp(FMath::Max(HeaderW, Rows.Num() > 0 ? 16.f + NameW + 16.f + ValueW : 0.f) + 2.f * Pad, FMath::Min(128.f, MaxWidth), MaxWidth);
+	const float Height = Pad + HeaderLines.Num() * LineH + (Rows.Num() > 0 ? 6.f + 1.f + 6.f + Rows.Num() * RowH - 2.f : 0.f) + Pad;
 
+	// Beside the pointer, flipped and then clamped so the card stays inside the chart.
 	FVector2f Pos = *MouseLocal + FVector2f(20.f, 20.f);
 	if (Pos.X + Width > Ctx.Size.X) Pos.X = MouseLocal->X - 20.f - Width;
-	if (Pos.Y + Height > Ctx.Size.Y) Pos.Y = FMath::Max(0.f, MouseLocal->Y - 20.f - Height);
+	if (Pos.Y + Height > Ctx.Size.Y) Pos.Y = MouseLocal->Y - 20.f - Height;
+	Pos.X = FMath::Clamp(Pos.X, 0.f, FMath::Max(0.f, Ctx.Size.X - Width));
+	Pos.Y = FMath::Clamp(Pos.Y, 0.f, FMath::Max(0.f, Ctx.Size.Y - Height));
 
 	const int32 Layer = Ctx.Layer + 10;
 	AshlarPaint::ShadowSmall(Ctx.Out, Layer, Ctx.Geometry, Pos, FVector2f(Width, Height), AshlarTokens::RadiusL);
 	AshlarPaint::RoundedBox(Ctx.Out, Layer + 1, Ctx.Geometry, Pos, FVector2f(Width, Height), Ctx.L(Ctx.P.Foreground), AshlarTokens::RadiusL, Ctx.L(Ctx.P.BorderDefault), 1.f);
-	AshlarPaint::Text(Ctx.Out, Layer + 2, Ctx.Geometry, Pos + FVector2f(Pad, Pad), Header, Ctx.LabelHeavyFont, Ctx.L(Ctx.P.TextNeutralPrimary));
-	const float SepY = Pos.Y + Pad + HeaderSize.Y + 6.f;
+	float Y = Pos.Y + Pad;
+	for (const FString& Line : HeaderLines)
+	{
+		AshlarPaint::Text(Ctx.Out, Layer + 2, Ctx.Geometry, FVector2f(Pos.X + Pad, Y), Line, Ctx.LabelHeavyFont, Ctx.L(Ctx.P.TextNeutralPrimary));
+		Y += LineH;
+	}
+	if (Rows.Num() == 0)
+	{
+		return;
+	}
+	const float SepY = Y + 6.f;
 	AshlarPaint::Rect(Ctx.Out, Layer + 2, Ctx.Geometry, FVector2f(Pos.X + Pad, SepY), FVector2f(Width - 2.f * Pad, 1.f), Ctx.L(Ctx.P.BorderDefault));
 
-	float Y = SepY + 7.f;
+	Y = SepY + 7.f;
 	for (const FTooltipRow& Row : Rows)
 	{
 		AshlarPaint::RoundedBox(Ctx.Out, Layer + 2, Ctx.Geometry, FVector2f(Pos.X + Pad, Y + (RowH - 10.f) * 0.5f), FVector2f(10.f), Row.Color, AshlarTokens::Radius2xs);
-		const FVector2f NameSize = AshlarPaint::MeasureText(Row.Name, Ctx.TickFont);
-		AshlarPaint::Text(Ctx.Out, Layer + 2, Ctx.Geometry, FVector2f(Pos.X + Pad + 16.f, Y + (RowH - NameSize.Y) * 0.5f), Row.Name, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
+		const FString Name = AshlarPaint::FitText(Row.Name, Ctx.TickFont, NameW + 0.5f);
+		const FVector2f NameSize = AshlarPaint::MeasureText(Name, Ctx.TickFont);
+		AshlarPaint::Text(Ctx.Out, Layer + 2, Ctx.Geometry, FVector2f(Pos.X + Pad + 16.f, Y + (RowH - NameSize.Y) * 0.5f), Name, Ctx.TickFont, Ctx.L(Ctx.P.TextNeutralSecondary));
 		const FVector2f ValueSize = AshlarPaint::MeasureText(Row.Value, Ctx.LabelHeavyFont);
 		AshlarPaint::Text(Ctx.Out, Layer + 2, Ctx.Geometry, FVector2f(Pos.X + Width - Pad - ValueSize.X, Y + (RowH - ValueSize.Y) * 0.5f), Row.Value, Ctx.LabelHeavyFont, Ctx.L(Ctx.P.TextNeutralPrimary));
 		Y += RowH;

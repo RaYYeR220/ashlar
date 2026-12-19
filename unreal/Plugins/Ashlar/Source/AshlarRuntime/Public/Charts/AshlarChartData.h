@@ -81,8 +81,35 @@ struct FAshlarAxisScale
 	TArray<double> Ticks;
 };
 
+/** Which category labels an axis draws and how wide each may be (react-ui layoutXAxisLabels). */
+struct FAshlarCategoryLabelLayout
+{
+	/** Draw every Interval-th label, starting with the first. */
+	int32 Interval = 1;
+	/** Width a drawn label is truncated to; its box is centred on the category. */
+	float LabelWidth = 0.f;
+};
+
 namespace AshlarChart
 {
+	/** Space kept between neighbouring category labels. */
+	inline constexpr float CategoryLabelGap = 8.f;
+	/** The narrowest box a category label is truncated into before labels are thinned out. */
+	inline constexpr float MinCategoryLabelWidth = 40.f;
+
+	/**
+	 * The condensed single-line category axis: when a category is narrower than its label
+	 * needs (at least MinCategoryLabelWidth), only every n-th label is drawn, and each drawn
+	 * label truncates to the room up to its neighbour, so labels never overlap.
+	 */
+	ASHLARRUNTIME_API FAshlarCategoryLabelLayout LayoutCategoryLabels(int32 Count, float SlotWidth, float WidestLabel);
+
+	/**
+	 * The span a category label at Center may use: a box LabelWidth wide around it, cut at the
+	 * plot's edges [Min, Max] so the first and last labels never leave the chart.
+	 */
+	ASHLARRUNTIME_API void CategoryLabelSpan(float Center, float LabelWidth, float Min, float Max, float& OutLeft, float& OutRight);
+
 	/**
 	 * Cleans data from a model: NaN and infinities become 0, series are padded or trimmed to
 	 * the category count, empty series are dropped, and parts of a whole (pie, radial, stacked

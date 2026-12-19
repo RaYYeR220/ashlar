@@ -229,6 +229,102 @@ namespace AshlarPaint
 		return FVector2f(Measure->Measure(InText, Font));
 	}
 
+	static const TCHAR* const Ellipsis = TEXT("\u2026");
+
+	FString FitText(const FString& InText, const FSlateFontInfo& Font, float MaxWidth)
+	{
+		if (InText.IsEmpty() || MeasureText(InText, Font).X <= MaxWidth)
+		{
+			return InText;
+		}
+		if (MeasureText(Ellipsis, Font).X > MaxWidth)
+		{
+			return FString();
+		}
+		// The longest prefix that still fits with the ellipsis.
+		int32 Low = 0;
+		int32 High = InText.Len() - 1;
+		while (Low < High)
+		{
+			const int32 Mid = (Low + High + 1) / 2;
+			if (MeasureText(InText.Left(Mid).TrimEnd() + Ellipsis, Font).X <= MaxWidth)
+			{
+				Low = Mid;
+			}
+			else
+			{
+				High = Mid - 1;
+			}
+		}
+		return InText.Left(Low).TrimEnd() + Ellipsis;
+	}
+
+	TArray<FString> WrapText(const FString& InText, const FSlateFontInfo& Font, float MaxWidth, int32 MaxLines)
+	{
+		TArray<FString> Lines;
+		if (InText.IsEmpty() || MaxWidth <= 0.f)
+		{
+			Lines.Add(InText);
+			return Lines;
+		}
+
+		TArray<FString> Words;
+		InText.ParseIntoArrayWS(Words);
+		FString Line;
+		auto Fits = [&](const FString& Candidate) { return MeasureText(Candidate, Font).X <= MaxWidth; };
+		for (const FString& Word : Words)
+		{
+			if (!Fits(Word))
+			{
+				// Longer than a line: break it character by character.
+				for (const TCHAR Char : Word)
+				{
+					const FString Next = Line + Char;
+					if (!Line.IsEmpty() && !Fits(Next))
+					{
+						Lines.Add(Line);
+						Line = FString::Chr(Char);
+					}
+					else
+					{
+						Line = Next;
+					}
+				}
+				continue;
+			}
+			const FString Candidate = Line.IsEmpty() ? Word : Line + TEXT(" ") + Word;
+			if (!Line.IsEmpty() && !Fits(Candidate))
+			{
+				Lines.Add(Line);
+				Line = Word;
+			}
+			else
+			{
+				Line = Candidate;
+			}
+		}
+		if (!Line.IsEmpty())
+		{
+			Lines.Add(Line);
+		}
+		if (Lines.Num() == 0)
+		{
+			Lines.Add(InText);
+		}
+		if (MaxLines > 0 && Lines.Num() > MaxLines)
+		{
+			Lines.SetNum(MaxLines);
+			// Force the ellipsis on the last kept line: drop characters until it fits with one.
+			FString& Last = Lines.Last();
+			while (!Last.IsEmpty() && !Fits(Last + Ellipsis))
+			{
+				Last.LeftChopInline(1);
+			}
+			Last = Last.TrimEnd() + Ellipsis;
+		}
+		return Lines;
+	}
+
 	float CubicBezier(float X1, float Y1, float X2, float Y2, float T)
 	{
 		T = FMath::Clamp(T, 0.f, 1.f);
