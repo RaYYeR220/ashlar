@@ -1,4 +1,4 @@
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
 
 #include "Theme/AshlarPaint.h"
 #include "Widgets/AshlarText.h"
@@ -6,9 +6,9 @@
 #include "Widgets/SBoxPanel.h"
 
 // ---------------------------------------------------------------------------------------------
-// SAshlarSurface
+// SAshlarPanel
 
-void SAshlarSurface::Construct(const FArguments& InArgs)
+void SAshlarPanel::Construct(const FArguments& InArgs)
 {
 	Fill = InArgs._Fill;
 	Border = InArgs._Border;
@@ -25,17 +25,17 @@ void SAshlarSurface::Construct(const FArguments& InArgs)
 	];
 }
 
-void SAshlarSurface::SetContent(const TSharedRef<SWidget>& InContent)
+void SAshlarPanel::SetContent(const TSharedRef<SWidget>& InContent)
 {
 	ChildSlot[InContent];
 }
 
-void SAshlarSurface::SetPadding(TAttribute<FMargin> InPadding)
+void SAshlarPanel::SetPadding(TAttribute<FMargin> InPadding)
 {
 	ChildSlot.Padding(MoveTemp(InPadding));
 }
 
-int32 SAshlarSurface::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+int32 SAshlarPanel::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
 	const FVector2f Size = FVector2f(AllottedGeometry.GetLocalSize());
@@ -67,7 +67,7 @@ void SAshlarCard::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SAshlarSurface)
+		SNew(SAshlarPanel)
 		.Fill_Lambda([this]()
 		{
 			FLinearColor F, B;

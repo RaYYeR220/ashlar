@@ -36,6 +36,13 @@ void SAshlarButton::Construct(const FArguments& InArgs)
 				.AutoWidth()
 				.VAlign(VAlign_Center)
 				[
+					SAssignNew(CustomIcon, SBox)
+					.Visibility(EVisibility::Collapsed)
+				]
+				+ SHorizontalBox::Slot()
+				.AutoWidth()
+				.VAlign(VAlign_Center)
+				[
 					SAssignNew(LeadingIcon, SAshlarIcon)
 					.Icon_Lambda([this]() { return Icon; })
 					.Visibility_Lambda([this]() { return Icon == EAshlarIcon::None ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
@@ -153,4 +160,10 @@ int32 SAshlarButton::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGe
 		AshlarPaint::Shadow(OutDrawElements, LayerId, AllottedGeometry, FVector2f::ZeroVector, Size2, Radius, { 2.f, 2.f, -2.f, FLinearColor(0, 0, 0, 0.05f * Boost) });
 	}
 	return SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId + 1, InWidgetStyle, bParentEnabled);
+}
+
+void SAshlarButton::SetCustomIcon(const TSharedPtr<SWidget>& InIcon)
+{
+	CustomIcon->SetContent(InIcon.IsValid() ? InIcon.ToSharedRef() : SNullWidget::NullWidget);
+	CustomIcon->SetVisibility(InIcon.IsValid() ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 }

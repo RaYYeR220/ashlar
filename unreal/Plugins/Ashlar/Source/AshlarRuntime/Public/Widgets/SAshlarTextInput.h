@@ -69,6 +69,8 @@ class ASHLARRUNTIME_API SAshlarEditableText : public SEditableText
 {
 public:
 	FTextLocation GetCaretLocation() const { return SlateEditableTextLayout.GetCursorLocation(); }
+	/** Inserts text at the caret as typing does (change notifications included). */
+	void TypeAtCaret(const FString& Text) { SlateEditableTextLayout.InsertTextAtCursor(Text); }
 };
 
 class ASHLARRUNTIME_API SAshlarTextInput : public SCompoundWidget

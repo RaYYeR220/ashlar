@@ -1,4 +1,4 @@
-// Painted containers: SAshlarSurface (rounded fill, hairline border, optional soft shadow),
+// Painted containers: SAshlarPanel (rounded fill, hairline border, optional soft shadow),
 // SAshlarCard (react-ui Card + CardHeader) and SAshlarSeparator.
 #pragma once
 
@@ -20,10 +20,10 @@ enum class EAshlarShadow : uint8
 	Popover,
 };
 
-class ASHLARRUNTIME_API SAshlarSurface : public SCompoundWidget
+class ASHLARRUNTIME_API SAshlarPanel : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SAshlarSurface)
+	SLATE_BEGIN_ARGS(SAshlarPanel)
 		: _Fill(FLinearColor::Transparent)
 		, _Border(FLinearColor::Transparent)
 		, _BorderWidth(1.f)

@@ -84,6 +84,9 @@ struct FAshlarAccordionItem
 	TSharedPtr<SWidget> Content;
 };
 
+/** The user opened or closed an item (not fired for SetOpen). */
+DECLARE_DELEGATE_TwoParams(FOnAshlarAccordionToggled, const FString& /*Id*/, bool /*bOpen*/);
+
 class ASHLARRUNTIME_API SAshlarAccordion : public SCompoundWidget
 {
 public:
@@ -92,6 +95,7 @@ public:
 		SLATE_ARGUMENT(TArray<FString>, Open)
 		SLATE_ARGUMENT(EAshlarSurfaceVariant, Variant)
 		SLATE_ARGUMENT(bool, AllowMultiple)
+		SLATE_EVENT(FOnAshlarAccordionToggled, OnToggled)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -100,6 +104,8 @@ public:
 	void SetItem(const FString& Id, const FText& Title, const TSharedPtr<SWidget>& Content);
 	void SetOpen(const FString& Id, bool bOpen);
 	bool IsOpen(const FString& Id) const { return OpenIds.Contains(Id); }
+	void RemoveItem(const FString& Id);
+	int32 Num() const { return Entries.Num(); }
 
 private:
 	struct FEntry
@@ -108,6 +114,8 @@ private:
 		TSharedPtr<STextBlock> TitleText;
 		TSharedPtr<SBox> Body;
 		TSharedPtr<class SAshlarCollapsible> Collapsible;
+		TSharedPtr<SWidget> Row;
+		TSharedPtr<SWidget> Divider;
 	};
 
 	void AddEntry(const FAshlarAccordionItem& Item);
@@ -117,6 +125,7 @@ private:
 	EAshlarSurfaceVariant Variant = EAshlarSurfaceVariant::Clear;
 	bool bAllowMultiple = false;
 	TSharedPtr<SVerticalBox> List;
+	FOnAshlarAccordionToggled OnToggled;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -163,6 +172,8 @@ public:
 
 	void AddItem(const TSharedRef<SWidget>& Content);
 	void ClearItems();
+	int32 Num() const { return Count; }
+	void SetVariant(EAshlarSurfaceVariant InVariant) { Variant = InVariant; }
 	/** Smoothly scrolls one card left (-1) or right (+1). */
 	void ScrollBy(int32 Direction);
 

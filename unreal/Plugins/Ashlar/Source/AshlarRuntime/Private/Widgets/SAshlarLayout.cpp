@@ -7,7 +7,7 @@
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/SAshlarButton.h"
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
@@ -364,10 +364,11 @@ void SAshlarAccordion::Construct(const FArguments& InArgs)
 	Variant = InArgs._Variant;
 	bAllowMultiple = InArgs._AllowMultiple;
 	OpenIds = TSet<FString>(InArgs._Open);
+	OnToggled = InArgs._OnToggled;
 
 	ChildSlot
 	[
-		SNew(SAshlarSurface)
+		SNew(SAshlarPanel)
 		.Fill_Lambda([this]()
 		{
 			return Variant == EAshlarSurfaceVariant::Sunk ? FAshlarStyle::Color(&FAshlarPalette::HighlightSubtle) : FLinearColor::Transparent;
@@ -404,7 +405,12 @@ void SAshlarAccordion::AddEntry(const FAshlarAccordionItem& Item)
 		.AutoHeight()
 		[
 			SAssignNew(Trigger, AshlarLayout::SClickable)
-			.OnClicked(FSimpleDelegate::CreateSPLambda(this, [this, Id]() { SetOpen(Id, !IsOpen(Id)); }))
+			.OnClicked(FSimpleDelegate::CreateSPLambda(this, [this, Id]()
+			{
+				const bool bOpen = !IsOpen(Id);
+				SetOpen(Id, bOpen);
+				OnToggled.ExecuteIfBound(Id, bOpen);
+			}))
 			[
 				SNew(SBox)
 				.Padding(0.f, bFirst && Variant == EAshlarSurfaceVariant::Clear ? 0.f : AshlarTokens::SpaceL, 0.f, AshlarTokens::SpaceL)
@@ -456,9 +462,33 @@ void SAshlarAccordion::AddEntry(const FAshlarAccordionItem& Item)
 	// Divider between items (border-bottom on every item but the last).
 	if (Entries.Num() > 1)
 	{
-		List->AddSlot().AutoHeight()[SNew(SAshlarSeparator)];
+		Entry.Divider = SNew(SAshlarSeparator);
+		List->AddSlot().AutoHeight()[Entry.Divider.ToSharedRef()];
 	}
+	Entry.Row = Row;
 	List->AddSlot().AutoHeight()[Row];
+}
+
+void SAshlarAccordion::RemoveItem(const FString& Id)
+{
+	const int32 Index = Entries.IndexOfByPredicate([&Id](const FEntry& E) { return E.Item.Id == Id; });
+	if (Index == INDEX_NONE)
+	{
+		return;
+	}
+	if (Entries[Index].Divider.IsValid())
+	{
+		List->RemoveSlot(Entries[Index].Divider.ToSharedRef());
+	}
+	else if (Entries.IsValidIndex(Index + 1) && Entries[Index + 1].Divider.IsValid())
+	{
+		// The first item has no divider; the next one becomes first.
+		List->RemoveSlot(Entries[Index + 1].Divider.ToSharedRef());
+		Entries[Index + 1].Divider.Reset();
+	}
+	List->RemoveSlot(Entries[Index].Row.ToSharedRef());
+	OpenIds.Remove(Id);
+	Entries.RemoveAt(Index);
 }
 
 void SAshlarAccordion::SetItem(const FString& Id, const FText& Title, const TSharedPtr<SWidget>& Content)
@@ -644,7 +674,7 @@ void SAshlarCarousel::Construct(const FArguments& InArgs)
 	auto NavButton = [this](int32 Direction)
 	{
 		// Secondary icon button on a solid foreground chip so it reads over images.
-		return SNew(SAshlarSurface)
+		return SNew(SAshlarPanel)
 			.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Foreground))
 			.Radius(AshlarTokens::RadiusS + 1.f)
 			.Shadow(EAshlarShadow::Small)
@@ -712,7 +742,7 @@ void SAshlarCarousel::AddItem(const TSharedRef<SWidget>& Content)
 		SNew(SBox)
 		.WidthOverride(CardWidth)
 		[
-			SNew(SAshlarSurface)
+			SNew(SAshlarPanel)
 			.Fill_Lambda([this]() { return FAshlarStyle::Color(Variant == EAshlarSurfaceVariant::Sunk ? &FAshlarPalette::HighlightSubtle : &FAshlarPalette::Foreground); })
 			.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderDefault))
 			.Radius(AshlarTokens::Radius2xl)
@@ -783,7 +813,7 @@ void SAshlarModal::Construct(const FArguments& InArgs)
 	OnClosed = InArgs._OnClosed;
 
 	TSharedPtr<AshlarLayout::SClickable> CloseButton;
-	SAssignNew(Panel, SAshlarSurface)
+	SAssignNew(Panel, SAshlarPanel)
 	.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Foreground))
 	.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderDefault))
 	.Radius(12.f)

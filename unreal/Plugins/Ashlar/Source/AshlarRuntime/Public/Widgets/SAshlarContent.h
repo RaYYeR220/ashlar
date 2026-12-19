@@ -9,7 +9,7 @@
 
 class SAshlarButton;
 class SAshlarIcon;
-class SAshlarSurface;
+class SAshlarPanel;
 class STextBlock;
 
 enum class EAshlarTagSize : uint8
@@ -35,6 +35,8 @@ public:
 	void SetTone(EAshlarTone InTone) { Tone = InTone; }
 	void SetSize(EAshlarTagSize InSize);
 	void SetIcon(EAshlarIcon InIcon) { Icon = InIcon; }
+	/** A widget before the text (an icon component); it draws in the tag's text color as foreground. */
+	void SetLeading(const TSharedPtr<SWidget>& InLeading);
 
 private:
 	void ApplySize();
@@ -42,8 +44,9 @@ private:
 	EAshlarTone Tone = EAshlarTone::Neutral;
 	EAshlarTagSize Size = EAshlarTagSize::Medium;
 	EAshlarIcon Icon = EAshlarIcon::None;
-	TSharedPtr<SAshlarSurface> Surface;
+	TSharedPtr<SAshlarPanel> Surface;
 	TSharedPtr<STextBlock> Label;
+	TSharedPtr<class SBox> Leading;
 };
 
 class ASHLARRUNTIME_API SAshlarCallout : public SCompoundWidget

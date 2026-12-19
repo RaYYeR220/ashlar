@@ -6,7 +6,9 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Styling/CoreStyle.h"
 #include "Widgets/SOverlay.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -44,7 +46,7 @@ void SAshlarTag::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SAssignNew(Surface, SAshlarSurface)
+		SAssignNew(Surface, SAshlarPanel)
 		.Fill_Lambda([this]() { return AshlarWidgetStyles::ToneColors(FAshlarStyle::Palette(), Tone).Background; })
 		.Radius_Lambda([this]() { return AshlarTag::Metrics(Size).Radius; })
 		.Padding_Lambda([this]() { return AshlarTag::Metrics(Size).Padding; })
@@ -54,7 +56,20 @@ void SAshlarTag::Construct(const FArguments& InArgs)
 			.MinDesiredHeight_Lambda([this]() { return AshlarTag::Metrics(Size).Height; })
 			.VAlign(VAlign_Center)
 			[
+				SNew(SBorder)
+				.BorderImage(FCoreStyle::Get().GetBrush("NoBorder"))
+				.Padding(0.f)
+				.ForegroundColor_Lambda(ToneText)
+				[
 				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot()
+				.AutoWidth()
+				.VAlign(VAlign_Center)
+				.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(0.f, 0.f, Leading.IsValid() && Leading->GetVisibility() != EVisibility::Collapsed ? AshlarTag::Metrics(Size).Gap : 0.f, 0.f); }))
+				[
+					SAssignNew(Leading, SBox)
+					.Visibility(EVisibility::Collapsed)
+				]
 				+ SHorizontalBox::Slot()
 				.AutoWidth()
 				.VAlign(VAlign_Center)
@@ -76,9 +91,16 @@ void SAshlarTag::Construct(const FArguments& InArgs)
 					.Font(FAshlarStyle::Font(EAshlarText::LabelSm))
 					.ColorAndOpacity_Lambda(ToneText)
 				]
+				]
 			]
 		]
 	];
+}
+
+void SAshlarTag::SetLeading(const TSharedPtr<SWidget>& InLeading)
+{
+	Leading->SetContent(InLeading.IsValid() ? InLeading.ToSharedRef() : SNullWidget::NullWidget);
+	Leading->SetVisibility(InLeading.IsValid() ? EVisibility::Visible : EVisibility::Collapsed);
 }
 
 void SAshlarTag::SetText(TAttribute<FText> InText)
@@ -158,7 +180,7 @@ void SAshlarCodeBlock::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SAshlarSurface)
+		SNew(SAshlarPanel)
 		.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Sunk))
 		.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderDefault))
 		.Radius(AshlarTokens::RadiusM)

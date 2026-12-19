@@ -11,7 +11,7 @@
 #include "Theme/AshlarStyle.h"
 #include "Widgets/AshlarText.h"
 #include "Widgets/SAshlarContent.h"
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/SRichTextBlock.h"
@@ -23,7 +23,7 @@ namespace AshlarMarkdownWidget
 	{
 		const FSlateFontInfo Font = FAshlarStyle::Font(EAshlarText::CodeSm);
 		const TSharedRef<SWidget> Widget =
-			SNew(SAshlarSurface)
+			SNew(SAshlarPanel)
 			.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Sunk))
 			.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderDefault))
 			.Radius(AshlarTokens::RadiusXs)
@@ -47,6 +47,7 @@ namespace AshlarMarkdownWidget
 void SAshlarMarkdown::Construct(const FArguments& InArgs)
 {
 	OnLinkClicked = InArgs._OnLinkClicked;
+	BodyStyle = InArgs._BodyStyle;
 
 	ChildSlot
 	[
@@ -87,7 +88,12 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 
 	auto MakeRich = [this](const FString& Inline, const FName& StyleName, EAshlarText LineStyle) -> TSharedRef<SRichTextBlock>
 	{
-		return SNew(SRichTextBlock)
+		const bool bBody = StyleName == FName("Ashlar.Markdown.Body") && BodyStyle != EAshlarText::Body;
+		if (bBody)
+		{
+			LineStyle = BodyStyle;
+		}
+		TSharedRef<SRichTextBlock> Rich = SNew(SRichTextBlock)
 			.Text(FText::FromString(AshlarMarkdown::ToRichText(Inline)))
 			.TextStyle(&FAshlarStyle::Get().GetWidgetStyle<FTextBlockStyle>(StyleName))
 			.DecoratorStyleSet(&FAshlarStyle::Get())
@@ -96,6 +102,13 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 			.ApplyLineHeightToBottomLine(false)
 			+ SRichTextBlock::HyperlinkDecorator(TEXT("a"), FSlateHyperlinkRun::FOnClick::CreateSP(this, &SAshlarMarkdown::HandleLink))
 			+ SRichTextBlock::WidgetDecorator(TEXT("code"), FWidgetDecorator::FCreateWidget::CreateStatic(&AshlarMarkdownWidget::MakeCodeSpan));
+		if (bBody)
+		{
+			FTextBlockStyle Style = FAshlarStyle::Get().GetWidgetStyle<FTextBlockStyle>(StyleName);
+			Style.SetFont(FAshlarStyle::Font(BodyStyle));
+			Rich->SetTextStyle(Style);
+		}
+		return Rich;
 	};
 
 	switch (Block.Type)
@@ -174,7 +187,7 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 			+ SHorizontalBox::Slot()
 			.AutoWidth()
 			[
-				SNew(SAshlarSurface)
+				SNew(SAshlarPanel)
 				.Fill_Lambda([]() { return AshlarPaint::WithAlpha(FAshlarStyle::Color(&FAshlarPalette::TextNeutralPrimary), 0.7f); })
 				.Radius(0.f)
 				[
@@ -240,6 +253,18 @@ void SAshlarMarkdown::SetMarkdown(const FString& InMarkdown)
 		}
 	}
 	Rebuild(FirstChanged);
+}
+
+void SAshlarMarkdown::SetBodyStyle(EAshlarText InStyle)
+{
+	if (BodyStyle == InStyle)
+	{
+		return;
+	}
+	BodyStyle = InStyle;
+	BlockWidgets.Reset();
+	Container->ClearChildren();
+	Rebuild(0);
 }
 
 void SAshlarMarkdown::Rebuild(int32 FirstChanged)

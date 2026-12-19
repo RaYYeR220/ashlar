@@ -126,7 +126,7 @@ update the existing widget, so a reconciler can apply streamed props without rec
 | Steps | `SAshlarSteps` | `SetSteps` |
 | Carousel | `SAshlarCarousel` | `AddItem`, `ClearItems`, `ScrollBy` |
 | Modal | `SAshlarModal` | `SetOpen`, `SetTitle`, `SetContent`, `SetSize` |
-| Card, CardHeader | `SAshlarCard`, `SAshlarSurface` | `SetTitle`, `SetSubtitle`, `SetContent`, `SetVariant` |
+| Card, CardHeader | `SAshlarCard`, `SAshlarPanel` | `SetTitle`, `SetSubtitle`, `SetContent`, `SetVariant` |
 
 Text fields are controlled the way streaming needs: `SetValue` with the value it last received is
 a no-op even if the user has typed since, so re-applying unchanged props never touches text, caret,

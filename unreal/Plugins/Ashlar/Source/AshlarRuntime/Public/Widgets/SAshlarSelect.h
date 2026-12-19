@@ -5,7 +5,7 @@
 #include "Theme/AshlarWidgetStyles.h"
 #include "Widgets/SCompoundWidget.h"
 
-class SAshlarSurface;
+class SAshlarPanel;
 class SMenuAnchor;
 class SVerticalBox;
 class STextBlock;
@@ -62,6 +62,6 @@ private:
 
 	TSharedPtr<SMenuAnchor> Anchor;
 	TSharedPtr<SVerticalBox> MenuList;
-	TSharedPtr<SAshlarSurface> MenuSurface;
+	TSharedPtr<SAshlarPanel> MenuSurface;
 	FOnAshlarSelectionChanged OnSelectionChanged;
 };

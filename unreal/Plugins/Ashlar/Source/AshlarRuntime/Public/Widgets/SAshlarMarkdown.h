@@ -7,6 +7,7 @@
 
 #include "CoreMinimal.h"
 #include "Markdown/AshlarMarkdown.h"
+#include "Theme/AshlarStyle.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SVerticalBox;
@@ -16,14 +17,18 @@ DECLARE_DELEGATE_OneParam(FOnAshlarLinkClicked, const FString& /*Url*/);
 class ASHLARRUNTIME_API SAshlarMarkdown : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SAshlarMarkdown) {}
+	SLATE_BEGIN_ARGS(SAshlarMarkdown) : _BodyStyle(EAshlarText::Body) {}
 		SLATE_ARGUMENT(FString, Markdown)
+		/** Type style of paragraphs and list items (TextContent sizes: body-sm, body-lg, heavy). */
+		SLATE_ARGUMENT(EAshlarText, BodyStyle)
 		SLATE_EVENT(FOnAshlarLinkClicked, OnLinkClicked)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
 
 	void SetMarkdown(const FString& InMarkdown);
+	/** Rebuilds the blocks only when the style changes. */
+	void SetBodyStyle(EAshlarText InStyle);
 	const FString& GetMarkdown() const { return Markdown; }
 	const TArray<FAshlarMdBlock>& GetBlocks() const { return Blocks; }
 	/** Widgets created since construction; stays flat while text streams into existing blocks. */
@@ -49,5 +54,6 @@ private:
 	TArray<FBlockWidget> BlockWidgets;
 	TSharedPtr<SVerticalBox> Container;
 	FOnAshlarLinkClicked OnLinkClicked;
+	EAshlarText BodyStyle = EAshlarText::Body;
 	int32 BlockWidgetsCreated = 0;
 };

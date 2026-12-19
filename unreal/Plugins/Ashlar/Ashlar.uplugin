@@ -23,6 +23,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "AshlarRenderer",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "AshlarEditor",
 			"Type": "Editor",
 			"LoadingPhase": "PostEngineInit"

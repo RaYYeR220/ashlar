@@ -8,7 +8,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SMenuAnchor.h"
 #include "Widgets/Layout/SBox.h"
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
 #include "Widgets/SAshlarTextInput.h"
 #include "Widgets/SBoxPanel.h"
 
@@ -339,7 +339,7 @@ void SAshlarDatePicker::Construct(const FArguments& InArgs)
 		SNew(SBox)
 		.Padding(FMargin(0.f, 4.f, 0.f, 0.f))
 		[
-			SNew(SAshlarSurface)
+			SNew(SAshlarPanel)
 			.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Foreground))
 			.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderInteractive))
 			.Radius(AshlarTokens::Radius2xl)

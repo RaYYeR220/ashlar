@@ -1,5 +1,7 @@
 #include "Widgets/AshlarText.h"
 
+#include "Theme/AshlarIconFont.h"
+
 namespace Ashlar
 {
 	TSharedRef<STextBlock> Text(const TAttribute<FText>& InText, EAshlarText Style, FAshlarColorToken Color, bool bWrap)
@@ -11,6 +13,14 @@ namespace Ashlar
 			.AutoWrapText(bWrap)
 			.LineHeightPercentage(bWrap ? FAshlarStyle::LineHeightPercentage(Style) : 1.f)
 			.ApplyLineHeightToBottomLine(false);
+	}
+
+	TSharedRef<STextBlock> Glyph(const FString& IconName, float SizePx, const TAttribute<FSlateColor>& Color)
+	{
+		return SNew(STextBlock)
+			.Text(FText::FromString(AshlarIconFont::Glyph(IconName)))
+			.Font(AshlarIconFont::Font(SizePx))
+			.ColorAndOpacity(Color);
 	}
 
 	TSharedRef<STextBlock> ForegroundText(const TAttribute<FText>& InText, EAshlarText Style)

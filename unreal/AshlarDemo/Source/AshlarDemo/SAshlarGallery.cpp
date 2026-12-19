@@ -18,7 +18,7 @@
 #include "Widgets/SAshlarMarkdown.h"
 #include "Widgets/SAshlarSelect.h"
 #include "Widgets/SAshlarSlider.h"
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
 #include "Widgets/SAshlarTextInput.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -451,7 +451,7 @@ TSharedRef<SWidget> SAshlarGallery::MakeFormsPage()
 		SNew(SBox)
 		.HAlign(HAlign_Left)
 		[
-		SNew(SAshlarSurface)
+		SNew(SAshlarPanel)
 		.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Foreground))
 		.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderInteractive))
 		.Radius(AshlarTokens::Radius3xl)
@@ -653,7 +653,7 @@ TSharedRef<SWidget> SAshlarGallery::MakeLayoutPage()
 			SNew(SOverlay)
 			+ SOverlay::Slot()
 			[
-				SNew(SAshlarSurface)
+				SNew(SAshlarPanel)
 				.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::Background))
 				.Radius(AshlarTokens::RadiusXl)
 				.Padding(AshlarTokens::SpaceL)

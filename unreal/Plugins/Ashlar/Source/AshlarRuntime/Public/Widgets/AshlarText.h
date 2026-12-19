@@ -18,6 +18,10 @@ namespace Ashlar
 
 	/** Text that takes its color from the parent's foreground (buttons, tabs). */
 	ASHLARRUNTIME_API TSharedRef<STextBlock> ForegroundText(const TAttribute<FText>& InText, EAshlarText Style);
+
+	/** A Lucide icon by name (any case style), drawn from the icon font; unknown names get a placeholder glyph. */
+	ASHLARRUNTIME_API TSharedRef<STextBlock> Glyph(const FString& IconName, float SizePx,
+		const TAttribute<FSlateColor>& Color = FSlateColor::UseForeground());
 }
 
 /** Vector icon from the Lucide subset in AshlarPaint. */

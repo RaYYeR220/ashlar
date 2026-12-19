@@ -42,6 +42,8 @@ public:
 	void SetDestructive(bool bInDestructive);
 	void SetIcon(EAshlarIcon InIcon);
 	void SetTrailingIcon(EAshlarIcon InIcon);
+	/** Any widget as the leading icon (an icon-font glyph); drawn in the button's text color. */
+	void SetCustomIcon(const TSharedPtr<SWidget>& InIcon);
 	void SetOnClicked(FSimpleDelegate InOnClicked) { OnClicked = MoveTemp(InOnClicked); }
 
 	EAshlarButtonVariant GetVariant() const { return Variant; }
@@ -57,6 +59,7 @@ private:
 	TSharedPtr<SButton> Button;
 	TSharedPtr<SBox> SizeBox;
 	TSharedPtr<STextBlock> Label;
+	TSharedPtr<SBox> CustomIcon;
 	TSharedPtr<SAshlarIcon> LeadingIcon;
 	TSharedPtr<SAshlarIcon> TrailingIconWidget;
 

@@ -3,7 +3,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Theme/AshlarPaint.h"
 #include "Widgets/AshlarText.h"
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SLeafWidget.h"
 
@@ -221,7 +221,7 @@ void SAshlarChoiceGroup::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SAshlarSurface)
+		SNew(SAshlarPanel)
 		.Fill_Lambda([this]()
 		{
 			FLinearColor F, B;

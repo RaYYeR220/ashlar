@@ -8,7 +8,7 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
-#include "Widgets/SAshlarSurface.h"
+#include "Widgets/SAshlarPanel.h"
 #include "Widgets/SAshlarTextInput.h"
 #include "Widgets/SBoxPanel.h"
 
@@ -124,7 +124,7 @@ void SAshlarSelect::Construct(const FArguments& InArgs)
 		SNew(SBox)
 		.Padding(FMargin(0.f, 2.f, 0.f, 0.f))
 		[
-			SAssignNew(MenuSurface, SAshlarSurface)
+			SAssignNew(MenuSurface, SAshlarPanel)
 			.Fill(FAshlarStyle::LinearColorAttr(&FAshlarPalette::PopoverBackground))
 			.Border(FAshlarStyle::LinearColorAttr(&FAshlarPalette::BorderDefault))
 			.Radius(AshlarTokens::Radius2xl)
