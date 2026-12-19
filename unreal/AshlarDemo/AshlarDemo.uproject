@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "Gallery and test bed for the Ashlar OpenUI renderer.",
+	"Modules": [
+		{
+			"Name": "AshlarDemo",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "Ashlar",
+			"Enabled": true
+		}
+	],
+	"AdditionalPluginDirectories": [
+		"../Plugins"
+	]
+}

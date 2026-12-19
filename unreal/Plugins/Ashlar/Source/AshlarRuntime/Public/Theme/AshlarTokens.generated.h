@@ -2,6 +2,7 @@
 // 76 light colors, 76 dark colors (oklch converted to sRGB).
 #pragma once
 
+#include "CoreTypes.h"
 #include "Math/Color.h"
 
 namespace AshlarTokens
@@ -251,45 +252,93 @@ namespace AshlarTokens
 	}
 
 	// Spacing (px)
-	constexpr float Space3xs = 2f;
-	constexpr float Space2xs = 4f;
-	constexpr float SpaceXs = 6f;
-	constexpr float SpaceS = 8f;
-	constexpr float SpaceSM = 10f;
-	constexpr float SpaceM = 12f;
-	constexpr float SpaceML = 16f;
-	constexpr float SpaceL = 18f;
-	constexpr float SpaceXl = 24f;
-	constexpr float Space2xl = 36f;
-	constexpr float Space3xl = 48f;
+	constexpr float Space3xs = 2.f;
+	constexpr float Space2xs = 4.f;
+	constexpr float SpaceXs = 6.f;
+	constexpr float SpaceS = 8.f;
+	constexpr float SpaceSM = 10.f;
+	constexpr float SpaceM = 12.f;
+	constexpr float SpaceML = 16.f;
+	constexpr float SpaceL = 18.f;
+	constexpr float SpaceXl = 24.f;
+	constexpr float Space2xl = 36.f;
+	constexpr float Space3xl = 48.f;
 
 	// Corner radius (px)
-	constexpr float Radius3xs = 1f;
-	constexpr float Radius2xs = 2f;
-	constexpr float RadiusXs = 4f;
-	constexpr float RadiusS = 6f;
-	constexpr float RadiusM = 8f;
-	constexpr float RadiusL = 10f;
-	constexpr float RadiusXl = 12f;
-	constexpr float Radius2xl = 14f;
-	constexpr float Radius3xl = 16f;
-	constexpr float Radius4xl = 20f;
-	constexpr float Radius5xl = 24f;
-	constexpr float Radius6xl = 28f;
-	constexpr float Radius7xl = 32f;
-	constexpr float Radius8xl = 40f;
-	constexpr float Radius9xl = 48f;
-	constexpr float RadiusFull = 9999f;
+	constexpr float Radius3xs = 1.f;
+	constexpr float Radius2xs = 2.f;
+	constexpr float RadiusXs = 4.f;
+	constexpr float RadiusS = 6.f;
+	constexpr float RadiusM = 8.f;
+	constexpr float RadiusL = 10.f;
+	constexpr float RadiusXl = 12.f;
+	constexpr float Radius2xl = 14.f;
+	constexpr float Radius3xl = 16.f;
+	constexpr float Radius4xl = 20.f;
+	constexpr float Radius5xl = 24.f;
+	constexpr float Radius6xl = 28.f;
+	constexpr float Radius7xl = 32.f;
+	constexpr float Radius8xl = 40.f;
+	constexpr float Radius9xl = 48.f;
+	constexpr float RadiusFull = 9999.f;
 
 	// Type scale (px)
-	constexpr float FontSize2xs = 10f;
-	constexpr float FontSizeXs = 12f;
-	constexpr float FontSizeSm = 14f;
-	constexpr float FontSizeMd = 16f;
-	constexpr float FontSizeLg = 18f;
-	constexpr float FontSizeXl = 20f;
-	constexpr float FontSize2xl = 24f;
-	constexpr float FontSize3xl = 28f;
-	constexpr float FontSize4xl = 32f;
-	constexpr float FontSize5xl = 36f;
+	constexpr float FontSize2xs = 10.f;
+	constexpr float FontSizeXs = 12.f;
+	constexpr float FontSizeSm = 14.f;
+	constexpr float FontSizeMd = 16.f;
+	constexpr float FontSizeLg = 18.f;
+	constexpr float FontSizeXl = 20.f;
+	constexpr float FontSize2xl = 24.f;
+	constexpr float FontSize3xl = 28.f;
+	constexpr float FontSize4xl = 32.f;
+	constexpr float FontSize5xl = 36.f;
+
+	// Text styles: CSS font weight, size (px), line height (multiple of size), letter spacing (em).
+	struct FTextToken
+	{
+		int32 Weight;
+		float SizePx;
+		float LineHeight;
+		float LetterSpacingEm;
+		bool bMonospace;
+	};
+
+	constexpr FTextToken TextBodyXs = { 400, 12.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextBodyXsHeavy = { 560, 12.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextBodySm = { 400, 14.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextBodySmHeavy = { 560, 14.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextBodyDefault = { 400, 16.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextBodyDefaultHeavy = { 560, 16.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextBodyLg = { 400, 18.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextBodyLgHeavy = { 560, 18.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextHeadingXs = { 600, 16.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextHeadingSm = { 600, 18.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextHeadingMd = { 600, 24.f, 1.1f, -0.01f, false };
+	constexpr FTextToken TextHeadingLg = { 600, 28.f, 1.1f, -0.0036f, false };
+	constexpr FTextToken TextHeadingXl = { 700, 32.f, 1.1f, -0.0031f, false };
+	constexpr FTextToken TextLabelXs = { 400, 12.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextLabelXsHeavy = { 560, 12.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextLabelSm = { 400, 14.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextLabelSmHeavy = { 560, 14.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextLabelDefault = { 400, 16.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextLabelDefaultHeavy = { 560, 16.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextLabelLg = { 400, 18.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextLabelLgHeavy = { 560, 18.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextNumbersXs = { 400, 12.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersXsHeavy = { 560, 12.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersSm = { 400, 14.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersSmHeavy = { 560, 14.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersDefault = { 400, 16.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersDefaultHeavy = { 560, 16.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersLg = { 400, 18.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersLgHeavy = { 560, 18.f, 1.5f, -0.01f, false };
+	constexpr FTextToken TextNumbersHeadingSm = { 600, 18.f, 1.25f, -0.01f, false };
+	constexpr FTextToken TextNumbersHeadingMd = { 600, 24.f, 1.1f, -0.01f, false };
+	constexpr FTextToken TextNumbersHeadingLg = { 600, 28.f, 1.1f, -0.01f, false };
+	constexpr FTextToken TextNumbersHeadingXl = { 600, 32.f, 1.1f, -0.01f, false };
+	constexpr FTextToken TextCodeSm = { 400, 12.f, 1.5f, 0.f, true };
+	constexpr FTextToken TextCodeSmHeavy = { 700, 12.f, 1.5f, 0.f, true };
+	constexpr FTextToken TextCodeDefault = { 400, 14.f, 1.5f, 0.f, true };
+	constexpr FTextToken TextCodeDefaultHeavy = { 700, 14.f, 1.5f, 0.f, true };
 }
