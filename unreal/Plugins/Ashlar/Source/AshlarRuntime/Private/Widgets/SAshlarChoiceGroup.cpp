@@ -158,6 +158,8 @@ namespace AshlarChoice
 						.Font(FAshlarStyle::Font(EAshlarText::Body))
 						.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralPrimary))
 						.AutoWrapText(true)
+						// An item with only a description lines it up with its control.
+						.Visibility_Lambda([this]() { return Label->GetText().IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })
 					]
 					+ SVerticalBox::Slot()
 					.AutoHeight()
