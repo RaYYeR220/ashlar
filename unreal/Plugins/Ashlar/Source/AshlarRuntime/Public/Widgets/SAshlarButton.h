@@ -22,6 +22,7 @@ public:
 		, _Icon(EAshlarIcon::None)
 		, _TrailingIcon(EAshlarIcon::None)
 		, _IconOnly(false)
+		, _Circle(false)
 	{}
 		SLATE_ATTRIBUTE(FText, Text)
 		SLATE_ARGUMENT(EAshlarButtonVariant, Variant)
@@ -31,6 +32,8 @@ public:
 		SLATE_ARGUMENT(EAshlarIcon, TrailingIcon)
 		/** Square icon button (react-ui IconButton); Text becomes the tooltip. */
 		SLATE_ARGUMENT(bool, IconOnly)
+		/** Fully rounded ends (react-ui IconButton shape "circle"). */
+		SLATE_ARGUMENT(bool, Circle)
 		SLATE_EVENT(FSimpleDelegate, OnClicked)
 	SLATE_END_ARGS()
 
@@ -40,6 +43,7 @@ public:
 	void SetVariant(EAshlarButtonVariant InVariant);
 	void SetSize(EAshlarButtonSize InSize);
 	void SetDestructive(bool bInDestructive);
+	void SetCircle(bool bInCircle);
 	void SetIcon(EAshlarIcon InIcon);
 	void SetTrailingIcon(EAshlarIcon InIcon);
 	/** Any widget as the leading icon (an icon-font glyph); drawn in the button's text color. */
@@ -67,6 +71,9 @@ private:
 	EAshlarButtonSize Size = EAshlarButtonSize::Medium;
 	bool bDestructive = false;
 	bool bIconOnly = false;
+	bool bCircle = false;
+	/** The variant's style with half-height corners, when Circle is set. */
+	FButtonStyle CircleStyle;
 	EAshlarIcon Icon = EAshlarIcon::None;
 	EAshlarIcon TrailingIcon = EAshlarIcon::None;
 	FSimpleDelegate OnClicked;

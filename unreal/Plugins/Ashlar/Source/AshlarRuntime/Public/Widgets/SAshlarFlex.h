@@ -1,6 +1,7 @@
 // A flexbox panel: the layout of OpenUI's Stack, Card and Buttons (direction, gap, align,
-// justify, wrap). Items can grow (CSS `flex: 1`, basis 0) or keep their desired size; in a row
-// that does not fit, items shrink in proportion to their size, as CSS flex-shrink does.
+// justify, wrap). Items can grow (CSS `flex: 1`, basis 0; `flex: auto` in a wrapping row) or
+// keep their desired size; in a row that does not fit, items shrink in proportion to their size,
+// as CSS flex-shrink does, except content that cannot wrap (icons, buttons, tags).
 //
 // SetItems keeps every slot whose widget is unchanged, so children keep their state, focus and
 // caret when siblings arrive while a stream is running.
@@ -43,6 +44,11 @@ struct FAshlarFlexItem
 	TSharedRef<SWidget> Widget;
 	/** 0 keeps the desired size; > 0 shares free main-axis space (CSS flex-grow with basis 0). */
 	float Grow = 0.f;
+	/**
+	 * Whether the item gives up width when a row is too narrow. Items whose content cannot wrap
+	 * (icons, buttons, tags) keep theirs, as their CSS min-content width would.
+	 */
+	bool bShrink = true;
 };
 
 class ASHLARRUNTIME_API SAshlarFlex : public SPanel
@@ -60,6 +66,7 @@ public:
 		}
 
 		float Grow = 0.f;
+		bool bShrink = true;
 	};
 
 	SLATE_BEGIN_ARGS(SAshlarFlex)

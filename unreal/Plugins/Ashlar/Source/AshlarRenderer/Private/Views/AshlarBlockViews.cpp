@@ -124,7 +124,7 @@ namespace
 	};
 
 	// -----------------------------------------------------------------------------------------
-	// IconButton: a square icon-only button; `name` is its label and tooltip.
+	// IconButton: an icon-only button, square or circle; `name` is its label and tooltip.
 
 	class FAshlarIconButtonView : public FAshlarView
 	{
@@ -145,7 +145,9 @@ namespace
 		virtual void SetChildren(TConstArrayView<FAshlarChildSlot> Children, FAshlarViewContext&) override
 		{
 			const FAshlarChildSlot* Icon = AshlarViewUtil::SlotOf(Children, TEXT("icon"));
-			Button->SetCustomIcon(Icon ? AshlarViewUtil::SizedIcon(Icon->Widget.ToSharedRef(), 14.f, FSlateColor::UseForeground()) : TSharedPtr<SWidget>());
+			// react-ui iconButton.scss: a 14px icon in the extra-small button, 16px otherwise.
+			const float IconSize = Button->GetSize() == EAshlarButtonSize::ExtraSmall ? 14.f : 16.f;
+			Button->SetCustomIcon(Icon ? AshlarViewUtil::SizedIcon(Icon->Widget.ToSharedRef(), IconSize, FSlateColor::UseForeground()) : TSharedPtr<SWidget>());
 		}
 
 		virtual void OnStreamingChanged(bool bIsStreaming, FAshlarViewContext&) override
@@ -173,6 +175,7 @@ namespace
 			Button->SetToolTipText(Props().Text("name"));
 			Button->SetVariant(Variants[Props().Enum("variant", { "primary", "secondary", "tertiary" }, 1)]);
 			Button->SetSize(Sizes[Props().Enum("size", { "extra-small", "small", "medium", "large" }, 2)]);
+			Button->SetCircle(Props().Enum("shape", { "square", "circle" }, 0) == 1);
 			Button->SetEnabled(!Context.IsStreaming());
 		}
 

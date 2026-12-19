@@ -4,8 +4,9 @@
 // two-step path (`items[i]` then the prop). A CompositeCardItem's footer is an object, which
 // the render tree does not index, so its price and button are embedded views.
 //
-// Layout follows react-ui's CardBlockLayout: rows of up to two (snippet, composite) or three
-// (overview, context, visual) cards, or a horizontal carousel. With an action, every card is a
+// Layout follows react-ui's CardBlockLayout (SAshlarCardGrid): rows of up to two (snippet,
+// composite) or three (overview, context, visual) equal-height cards that drop to two columns
+// and then one as the block gets narrower, or a horizontal carousel. With an action, every card is a
 // button that sends the action with the card's details as context ("Selected item: {...}").
 
 #include "Views/AshlarStandardViews.h"
@@ -17,6 +18,7 @@
 #include "Widgets/AshlarText.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/SAshlarCardGrid.h"
 #include "Widgets/SAshlarImage.h"
 #include "Widgets/SAshlarPanel.h"
 #include "Widgets/SBoxPanel.h"
@@ -28,44 +30,6 @@
 namespace
 {
 	enum class EBlockKind : uint8 { Snippet, Overview, Context, Composite, Visual };
-
-	/** react-ui getRowConfiguration: how many cards go on each row. */
-	TArray<int32> RowConfiguration(int32 Count, int32 MaxPerRow)
-	{
-		TArray<int32> Rows;
-		if (Count <= 0)
-		{
-			return Rows;
-		}
-		if (MaxPerRow <= 2)
-		{
-			for (int32 Left = Count; Left > 0; Left -= 2)
-			{
-				Rows.Add(FMath::Min(2, Left));
-			}
-			return Rows;
-		}
-		if (Count == 1)
-		{
-			Rows.Add(1);
-		}
-		else if (Count % 3 == 0)
-		{
-			Rows.Init(3, Count / 3);
-		}
-		else if (Count % 3 == 2)
-		{
-			Rows.Init(3, Count / 3);
-			Rows.Insert(2, FMath::DivideAndRoundUp(Rows.Num(), 2));
-		}
-		else
-		{
-			Rows.Init(3, (Count - 4) / 3);
-			Rows.Add(2);
-			Rows.Add(2);
-		}
-		return Rows;
-	}
 
 	/** react-ui withItemContext: ToAssistant steps carry the card's details as context. */
 	ashlar::Value WithItemContext(const ashlar::Value* Action, const ashlar::Object& ItemContext)
@@ -208,9 +172,20 @@ namespace
 
 		int32 MaxPerRow() const { return Kind == EBlockKind::Snippet || Kind == EBlockKind::Composite ? 2 : 3; }
 
+		/** react-ui carousel item widths (15, 20 or 17.5rem), one step narrower in a block of 30rem or less. */
 		float CarouselWidth() const
 		{
-			return Kind == EBlockKind::Overview ? 240.f : (Kind == EBlockKind::Composite || Kind == EBlockKind::Visual ? 320.f : 280.f);
+			const bool bNarrow = Root.IsValid() && Root->GetCachedGeometry().GetLocalSize().X > 0.f
+				&& Root->GetCachedGeometry().GetLocalSize().X <= AshlarCardGrid::OneColumnWidth;
+			if (Kind == EBlockKind::Overview)
+			{
+				return bNarrow ? 200.f : 240.f;
+			}
+			if (Kind == EBlockKind::Composite || Kind == EBlockKind::Visual)
+			{
+				return bNarrow ? 280.f : 320.f;
+			}
+			return bNarrow ? 240.f : 280.f;
 		}
 
 		/** The widgets of item `Index`'s element props, by prop name (lists in order). */
@@ -275,28 +250,26 @@ namespace
 				{
 					Scroll->AddSlot().Padding(Index == 0 ? 0.f : Gap, 4.f, 0.f, 4.f)
 					[
-						SNew(SBox).WidthOverride(CarouselWidth())[Cards[Index].Pressable.ToSharedRef()]
+						SNew(SBox).WidthOverride_Lambda([this]() { return FOptionalSize(CarouselWidth()); })[Cards[Index].Pressable.ToSharedRef()]
 					];
 				}
+				Grid.Reset();
 				Root->SetContent(Scroll);
 				return;
 			}
-			TSharedRef<SAshlarFlex> Column = SNew(SAshlarFlex).Gap(Gap);
-			TArray<FAshlarFlexItem> RowItems;
-			int32 Next = 0;
-			for (const int32 InRow : RowConfiguration(Cards.Num(), MaxPerRow()))
+			if (!Grid.IsValid())
 			{
-				TArray<FAshlarFlexItem> Row;
-				for (int32 Offset = 0; Offset < InRow && Next < Cards.Num(); ++Offset, ++Next)
-				{
-					Row.Add({ Cards[Next].Pressable.ToSharedRef(), 1.f });
-				}
-				TSharedRef<SAshlarFlex> RowFlex = SNew(SAshlarFlex).Direction(EAshlarFlexDirection::Row).Gap(Gap).Align(EAshlarFlexAlign::Stretch);
-				RowFlex->SetItems(Row);
-				RowItems.Add({ RowFlex, 0.f });
+				SAssignNew(Grid, SAshlarCardGrid);
+				Root->SetContent(Grid.ToSharedRef());
 			}
-			Column->SetItems(RowItems);
-			Root->SetContent(Column);
+			Grid->SetMaxPerRow(MaxPerRow());
+			Grid->SetGap(Gap);
+			TArray<TSharedRef<SWidget>> GridItems;
+			for (const FCard& Card : Cards)
+			{
+				GridItems.Add(Card.Pressable.ToSharedRef());
+			}
+			Grid->SetItems(GridItems);
 		}
 
 		/** A cover image that fills the card without making it taller (it asks for no size). */
@@ -602,6 +575,7 @@ namespace
 
 		EBlockKind Kind;
 		TSharedPtr<SBox> Root;
+		TSharedPtr<SAshlarCardGrid> Grid;
 		TArray<FCard> Cards;
 		TArray<FAshlarChildSlot> Slots;
 	};

@@ -12,6 +12,7 @@ void SAshlarButton::Construct(const FArguments& InArgs)
 	Size = InArgs._Size;
 	bDestructive = InArgs._Destructive;
 	bIconOnly = InArgs._IconOnly;
+	bCircle = InArgs._Circle;
 	Icon = InArgs._Icon;
 	TrailingIcon = InArgs._TrailingIcon;
 	OnClicked = InArgs._OnClicked;
@@ -80,7 +81,19 @@ void SAshlarButton::ApplyStyle()
 {
 	const FAshlarButtonMetrics Metrics = AshlarWidgetStyles::ButtonMetrics(Size);
 	const FButtonStyle& Style = FAshlarStyle::Get().GetWidgetStyle<FButtonStyle>(AshlarWidgetStyles::ButtonStyleName(Variant, bDestructive, Size));
-	Button->SetButtonStyle(&Style);
+	if (bCircle)
+	{
+		CircleStyle = Style;
+		for (FSlateBrush* Brush : { &CircleStyle.Normal, &CircleStyle.Hovered, &CircleStyle.Pressed, &CircleStyle.Disabled })
+		{
+			Brush->OutlineSettings.RoundingType = ESlateBrushRoundingType::HalfHeightRadius;
+		}
+		Button->SetButtonStyle(&CircleStyle);
+	}
+	else
+	{
+		Button->SetButtonStyle(&Style);
+	}
 	if (bIconOnly)
 	{
 		Button->SetContentPadding(FMargin(0.f));
@@ -123,6 +136,15 @@ void SAshlarButton::SetDestructive(bool bInDestructive)
 	}
 }
 
+void SAshlarButton::SetCircle(bool bInCircle)
+{
+	if (bCircle != bInCircle)
+	{
+		bCircle = bInCircle;
+		ApplyStyle();
+	}
+}
+
 void SAshlarButton::SetIcon(EAshlarIcon InIcon)
 {
 	Icon = InIcon;
@@ -154,7 +176,7 @@ int32 SAshlarButton::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGe
 	if (Colors.bShadow && !bDestructive)
 	{
 		const FVector2f Size2 = FVector2f(Button->GetTickSpaceGeometry().GetLocalSize());
-		const float Radius = AshlarWidgetStyles::ButtonMetrics(Size).Radius;
+		const float Radius = bCircle ? Size2.Y * 0.5f : AshlarWidgetStyles::ButtonMetrics(Size).Radius;
 		const float Boost = FAshlarStyle::GetTheme() == EAshlarTheme::Dark ? 3.f : 1.f;
 		AshlarPaint::Shadow(OutDrawElements, LayerId, AllottedGeometry, FVector2f::ZeroVector, Size2, Radius, { 4.f, 6.f, -2.f, FLinearColor(0, 0, 0, 0.025f * Boost) });
 		AshlarPaint::Shadow(OutDrawElements, LayerId, AllottedGeometry, FVector2f::ZeroVector, Size2, Radius, { 2.f, 2.f, -2.f, FLinearColor(0, 0, 0, 0.05f * Boost) });

@@ -81,12 +81,15 @@ namespace AshlarViewUtil
 			TEXT("TextContent"), TEXT("MarkDownRenderer"), TEXT("Callout"), TEXT("TextCallout"), TEXT("CodeBlock"),
 			TEXT("ImageBlock"), TEXT("ImageGallery"), TEXT("Steps"), TEXT("ListBlock"), TEXT("SectionBlock"),
 			TEXT("Carousel"), TEXT("FormControl"), TEXT("Input"), TEXT("TextArea"), TEXT("Select"), TEXT("Slider") };
+		// Content that cannot wrap keeps its width when a row is short of space (CSS min-content).
+		static const TSet<FString> Rigid = {
+			TEXT("Icon"), TEXT("IconButton"), TEXT("Button"), TEXT("Buttons"), TEXT("Tag"), TEXT("Image"), TEXT("Separator") };
 		TArray<FAshlarFlexItem> Items;
 		for (const FAshlarChildSlot& Slot : Slots)
 		{
 			if (Slot.Widget.IsValid())
 			{
-				Items.Add({ Slot.Widget.ToSharedRef(), bRow && Growing.Contains(Slot.Type) ? 1.f : 0.f });
+				Items.Add({ Slot.Widget.ToSharedRef(), bRow && Growing.Contains(Slot.Type) ? 1.f : 0.f, !Rigid.Contains(Slot.Type) });
 			}
 		}
 		return Items;

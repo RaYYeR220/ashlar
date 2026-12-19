@@ -130,6 +130,7 @@ void SAshlarFlex::SetItems(TConstArrayView<FAshlarFlexItem> Items)
 	while (Keep < Items.Num() && Keep < Children.Num() && Children[Keep].GetWidget() == Items[Keep].Widget)
 	{
 		Children[Keep].Grow = Items[Keep].Grow;
+		Children[Keep].bShrink = Items[Keep].bShrink;
 		++Keep;
 	}
 	while (Children.Num() > Keep)
@@ -142,6 +143,7 @@ void SAshlarFlex::SetItems(TConstArrayView<FAshlarFlexItem> Items)
 		Arguments[Items[Index].Widget];
 		const int32 Added = Children.AddSlot(MoveTemp(Arguments));
 		Children[Added].Grow = Items[Index].Grow;
+		Children[Added].bShrink = Items[Index].bShrink;
 	}
 	Invalidate(EInvalidateWidgetReason::Layout | EInvalidateWidgetReason::ChildOrder);
 }
@@ -274,20 +276,31 @@ void SAshlarFlex::ArrangeRow(const FGeometry& AllottedGeometry, const TArray<int
 	const float Width = AllottedGeometry.GetLocalSize().X;
 	const float Gaps = Gap * static_cast<float>(FMath::Max(0, Line.Count - 1));
 
-	// Basis: growing items start from 0 (flex: 1), the rest from their desired width.
+	// Basis: growing items start from 0 (flex: 1), the rest from their desired width. In a
+	// wrapping row growing items start from their content (flex: auto): a line only holds what
+	// fits, so each item gets at least its content's width and the rest is shared.
 	TArray<float, TInlineAllocator<16>> Basis;
+	TArray<bool, TInlineAllocator<16>> Shrinks;
 	float BasisTotal = 0.f;
 	float ShrinkTotal = 0.f;
+	float RigidTotal = 0.f;
 	float TotalGrow = 0.f;
 	for (int32 Offset = 0; Offset < Line.Count; ++Offset)
 	{
 		const FSlot& Slot = Children[Visible[Line.First + Offset]];
 		const float Desired = static_cast<float>(Slot.GetWidget()->GetDesiredSize().X);
-		const float ItemBasis = Slot.Grow > 0.f ? 0.f : Desired;
+		const float ItemBasis = Slot.Grow > 0.f && !bWrap ? 0.f : Desired;
 		Basis.Add(ItemBasis);
+		Shrinks.Add(Slot.bShrink);
 		BasisTotal += ItemBasis;
-		ShrinkTotal += ItemBasis;
+		(Slot.bShrink ? ShrinkTotal : RigidTotal) += ItemBasis;
 		TotalGrow += Slot.Grow;
+	}
+	// A row of rigid items only still has to fit: then they all shrink.
+	const bool bAllRigid = ShrinkTotal <= 0.f;
+	if (bAllRigid)
+	{
+		ShrinkTotal = RigidTotal;
 	}
 
 	const float Free = Width - Gaps - BasisTotal;
@@ -310,7 +323,7 @@ void SAshlarFlex::ArrangeRow(const FGeometry& AllottedGeometry, const TArray<int
 				ItemWidth += Free * Slot.Grow / TotalGrow;
 			}
 		}
-		else if (ShrinkTotal > 0.f)
+		else if (ShrinkTotal > 0.f && (Shrinks[Offset] || bAllRigid))
 		{
 			ItemWidth = FMath::Max(0.f, ItemWidth + Free * Basis[Offset] / ShrinkTotal);
 		}
