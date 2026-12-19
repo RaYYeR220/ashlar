@@ -136,7 +136,7 @@ Checked validateObjectValue(const Value& value, const Value& s, std::string_view
     if (!ctx.partial) {
         for (const std::string& key : required) {
             const Value* present = obj.find(key);
-            if (!present || present->isNull()) {
+            if (!present || present->isNullish()) {
                 const Value* sub = props.find(key);
                 if (std::optional<Value> fallback = sub ? schemaDefault(*sub) : std::nullopt) {
                     if (!out) out = obj;
@@ -308,7 +308,7 @@ Checked resolveInvalidValue(bool required, const std::optional<Value>& defaultVa
 Checked validateSchemaValue(const Value& value, const Value& schema, std::string_view component, const std::string& path,
                             CheckContext& ctx) {
     if (!schema.isObject()) return Checked::same();
-    if (value.isNull() || value.isExpr()) return Checked::same();
+    if (value.isNullish() || value.isExpr()) return Checked::same();
     if (value.isElement()) {
         return validateElementPosition(value.asElement(), schema, component, path, ctx) ? Checked::invalid() : Checked::same();
     }

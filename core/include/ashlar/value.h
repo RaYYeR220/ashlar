@@ -41,7 +41,12 @@ enum class Kind : std::uint8_t {
     Action,
     Binding,
     Expr,
+    /// JavaScript `undefined`: a missing field read in an expression. It behaves like null,
+    /// except that JSON leaves it out of objects (state defaults, event payloads).
+    Undefined,
 };
+
+struct UndefinedTag {};
 
 class Value {
 public:
@@ -59,6 +64,9 @@ public:
     Value(ActionPlan p);
     Value(Binding b);
     Value(AstPtr expr);
+    Value(UndefinedTag) noexcept : data_(UndefinedTag{}) {}
+
+    static Value undefined() noexcept { return Value(UndefinedTag{}); }
 
     Kind kind() const noexcept { return static_cast<Kind>(data_.index()); }
     bool isNull() const noexcept { return kind() == Kind::Null; }
@@ -71,6 +79,9 @@ public:
     bool isAction() const noexcept { return kind() == Kind::Action; }
     bool isBinding() const noexcept { return kind() == Kind::Binding; }
     bool isExpr() const noexcept { return kind() == Kind::Expr; }
+    bool isUndefined() const noexcept { return kind() == Kind::Undefined; }
+    /// null or undefined (JavaScript `v == null`).
+    bool isNullish() const noexcept { return isNull() || isUndefined(); }
 
     // Accessors require the matching kind.
     bool asBool() const { return std::get<bool>(data_); }
@@ -103,7 +114,8 @@ private:
                                  std::shared_ptr<const Element>,
                                  std::shared_ptr<const ActionPlan>,
                                  std::shared_ptr<const Binding>,
-                                 AstPtr>;
+                                 AstPtr,
+                                 UndefinedTag>;
     Storage data_;
 };
 
@@ -150,7 +162,9 @@ struct Element {
 
 enum class RefType : std::uint8_t { Query, Mutation };
 
-enum class StepKind : std::uint8_t { Run, ToAssistant, OpenUrl, Set, Reset, Custom };
+/// Data: an object with a `type` key listed in `Action([...])` (a legacy step written as data);
+/// it is kept as it is, in `data`.
+enum class StepKind : std::uint8_t { Run, ToAssistant, OpenUrl, Set, Reset, Custom, Data };
 
 /// One step of an action plan. Which fields are used depends on `kind`.
 struct ActionStep {
@@ -169,6 +183,8 @@ struct ActionStep {
     std::vector<std::string> targets;
     /// Custom: the arguments keyed by the action's param names.
     Object params;
+    /// Data: the object as written.
+    Value data;
 };
 
 /// What an action prop holds: steps run in order when the component triggers it.

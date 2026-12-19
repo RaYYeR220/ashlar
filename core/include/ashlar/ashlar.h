@@ -9,7 +9,14 @@
 #include <ashlar/json.h>
 #include <ashlar/library.h>
 #include <ashlar/merge.h>
+#include <ashlar/message.h>
 #include <ashlar/parser.h>
+#include <ashlar/query_manager.h>
+#include <ashlar/render_tree.h>
+#include <ashlar/runtime.h>
 #include <ashlar/serialize.h>
+#include <ashlar/store.h>
 #include <ashlar/summary.h>
+#include <ashlar/tools.h>
 #include <ashlar/validation.h>
+#include <ashlar/value.h>

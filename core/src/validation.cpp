@@ -8,7 +8,8 @@ namespace ashlar {
 
 bool isEmptyValue(const Value& value) {
     switch (value.kind()) {
-        case Kind::Null: return true;
+        case Kind::Null:
+        case Kind::Undefined: return true;
         case Kind::String: return value.asString().empty();
         case Kind::Array: return value.asArray().empty();
         case Kind::Object: {
@@ -120,7 +121,7 @@ std::vector<ValidationRule> parseStructuredRules(const Value& rules) {
     std::vector<ValidationRule> out;
     if (!rules.isObject()) return out;
     for (const auto& [key, val] : rules.asObject()) {
-        if (val.isNull() || (val.isBool() && !val.asBool())) continue;
+        if (val.isNullish() || (val.isBool() && !val.asBool())) continue;
         if (val.isBool()) out.push_back({key, Value()});
         else out.push_back({key, val});
     }

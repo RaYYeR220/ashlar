@@ -134,6 +134,7 @@ std::string_view trim(std::string_view s) { return trimEnd(trimStart(s)); }
 
 const char* typeOf(const Value& v) {
     switch (v.kind()) {
+        case Kind::Undefined: return "undefined";
         case Kind::Bool: return "boolean";
         case Kind::Number: return "number";
         case Kind::String: return "string";
@@ -143,7 +144,8 @@ const char* typeOf(const Value& v) {
 
 bool truthy(const Value& v) {
     switch (v.kind()) {
-        case Kind::Null: return false;
+        case Kind::Null:
+        case Kind::Undefined: return false;
         case Kind::Bool: return v.asBool();
         case Kind::Number: return v.asNumber() != 0 && !std::isnan(v.asNumber());
         case Kind::String: return !v.asString().empty();
@@ -154,6 +156,7 @@ bool truthy(const Value& v) {
 std::string toString(const Value& v) {
     switch (v.kind()) {
         case Kind::Null: return "null";
+        case Kind::Undefined: return "undefined";
         case Kind::Bool: return v.asBool() ? "true" : "false";
         case Kind::Number: return numberToString(v.asNumber());
         case Kind::String: return v.asString();
@@ -163,7 +166,7 @@ std::string toString(const Value& v) {
             for (const Value& item : v.asArray()) {
                 if (!first) out.push_back(',');
                 first = false;
-                if (!item.isNull()) out += toString(item);
+                if (!item.isNullish()) out += toString(item);
             }
             return out;
         }
@@ -197,7 +200,7 @@ double toNumberStrict(const Value& v) {
 namespace {
 
 bool isPrimitive(const Value& v) {
-    return v.isNull() || v.isBool() || v.isNumber() || v.isString();
+    return v.isNullish() || v.isBool() || v.isNumber() || v.isString();
 }
 
 }  // namespace
@@ -207,7 +210,7 @@ bool looselyEqual(const Value& a, const Value& b) {
         if (a.isNumber()) return a.asNumber() == b.asNumber();
         return a.sameRef(b);
     }
-    if (a.isNull() || b.isNull()) return false;
+    if (a.isNullish() || b.isNullish()) return a.isNullish() && b.isNullish();
     if (a.isNumber() && b.isString()) return a.asNumber() == stringToNumber(b.asString());
     if (a.isString() && b.isNumber()) return stringToNumber(a.asString()) == b.asNumber();
     if (a.isBool()) return looselyEqual(Value(a.asBool() ? 1.0 : 0.0), b);

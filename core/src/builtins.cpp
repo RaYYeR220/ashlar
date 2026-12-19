@@ -23,16 +23,16 @@ std::size_t indexValue(std::string_view key) {
 Value propertyOf(const Value& v, std::string_view key) {
     if (v.isObject()) {
         const Value* found = v.asObject().find(key);
-        return found ? *found : Value();
+        return found ? *found : Value::undefined();
     }
     if (v.isArray()) {
         const Array& a = v.asArray();
         if (key == "length") return Value(static_cast<double>(a.size()));
         if (isArrayIndexKey(key)) {
             const std::size_t i = indexValue(key);
-            return i < a.size() ? a[i] : Value();
+            return i < a.size() ? a[i] : Value::undefined();
         }
-        return Value();
+        return Value::undefined();
     }
     if (v.isString()) {
         if (key == "length") return Value(static_cast<double>(js::utf16Length(v.asString())));
@@ -40,11 +40,11 @@ Value propertyOf(const Value& v, std::string_view key) {
             std::string ch;
             if (js::utf16At(v.asString(), indexValue(key), ch)) return Value(std::move(ch));
         }
-        return Value();
+        return Value::undefined();
     }
     // A component instance, plan or binding reads as the object lang-core gives it.
     if (v.isElement() || v.isAction() || v.isBinding() || v.isExpr()) return propertyOf(json::shape(v), key);
-    return Value();
+    return Value::undefined();
 }
 
 namespace {
@@ -56,12 +56,12 @@ Value arg(const Object& args, std::string_view name) {
 
 // Field path on an element; dot paths walk nested objects ("customer.name").
 Value resolveField(const Value& obj, std::string_view path) {
-    if (path.empty() || obj.isNull()) return Value();
+    if (path.empty() || obj.isNullish()) return Value::undefined();
     if (path.find('.') == std::string_view::npos) return propertyOf(obj, path);
     Value cur = obj;
     std::size_t start = 0;
     for (;;) {
-        if (cur.isNull()) return Value();
+        if (cur.isNullish()) return Value::undefined();
         const std::size_t dot = path.find('.', start);
         cur = propertyOf(cur, path.substr(start, dot == std::string_view::npos ? std::string_view::npos : dot - start));
         if (dot == std::string_view::npos) return cur;
@@ -143,14 +143,14 @@ bool isNumericForSort(const Value& v) {
     return v.isString() && !v.asString().empty() && !std::isnan(js::stringToNumber(v.asString()));
 }
 
-std::string stringOrEmpty(const Value& v) { return v.isNull() ? std::string() : js::toString(v); }
+std::string stringOrEmpty(const Value& v) { return v.isNullish() ? std::string() : js::toString(v); }
 
 Value sortBuiltin(const Object& args) {
     const Value array = arg(args, "array");
     if (!array.isArray()) return array;
     const std::string field = stringOrEmpty(arg(args, "field"));
     const Value direction = arg(args, "direction");
-    const bool desc = (direction.isNull() ? std::string("asc") : js::toString(direction)) == "desc";
+    const bool desc = (direction.isNullish() ? std::string("asc") : js::toString(direction)) == "desc";
     std::vector<Value> work = array.asArray();
     v8Sort(work, [&](const Value& a, const Value& b) {
         const Value av = field.empty() ? a : resolveField(a, field);
@@ -170,7 +170,7 @@ Value filterBuiltin(const Object& args) {
     if (!array.isArray()) return Value(Array());
     const std::string field = stringOrEmpty(arg(args, "field"));
     const Value op = arg(args, "operator");
-    const std::string o = op.isNull() ? std::string("==") : js::toString(op);
+    const std::string o = op.isNullish() ? std::string("==") : js::toString(op);
     const Value value = arg(args, "value");
     Array out;
     for (const Value& item : array.asArray()) {
@@ -198,7 +198,8 @@ Value callBuiltinFunction(std::string_view name, const Object& args) {
     if (name == "First" || name == "Last") {
         const Value a = arg(args, "array");
         if (!a.isArray() || a.asArray().empty()) return Value();
-        return name == "First" ? a.asArray().front() : a.asArray().back();
+        const Value& item = name == "First" ? a.asArray().front() : a.asArray().back();
+        return item.isNullish() ? Value() : item;
     }
     if (name == "Sum") {
         const Value a = arg(args, "numbers");
@@ -221,7 +222,7 @@ Value callBuiltinFunction(std::string_view name, const Object& args) {
     if (name == "Filter") return filterBuiltin(args);
     if (name == "Round") {
         const Value decimals = arg(args, "decimals");
-        const double factor = std::pow(10.0, decimals.isNull() ? 0.0 : js::toNumber(decimals));
+        const double factor = std::pow(10.0, decimals.isNullish() ? 0.0 : js::toNumber(decimals));
         return elementwise(arg(args, "number"), [factor](double x) { return js::round(x * factor) / factor; });
     }
     if (name == "Abs") return elementwise(arg(args, "number"), [](double x) { return std::fabs(x); });

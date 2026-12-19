@@ -34,6 +34,7 @@ bool Value::sameRef(const Value& other) const noexcept {
         case Kind::Action: return &asAction() == &other.asAction();
         case Kind::Binding: return &asBinding() == &other.asBinding();
         case Kind::Expr: return asExpr() == other.asExpr();
+        case Kind::Undefined: return true;
     }
     return false;
 }
@@ -52,7 +53,7 @@ bool objectsEqual(const Object& a, const Object& b) {
 bool stepsEqual(const ActionStep& a, const ActionStep& b) {
     return a.kind == b.kind && a.name == b.name && a.refType == b.refType && a.text == b.text &&
            a.context == b.context && a.valueAst == b.valueAst && a.targets == b.targets &&
-           objectsEqual(a.params, b.params);
+           objectsEqual(a.params, b.params) && a.data == b.data;
 }
 
 }  // namespace
@@ -97,6 +98,7 @@ bool operator==(const Value& a, const Value& b) {
             return a.asBinding().target == b.asBinding().target &&
                    a.asBinding().expr == b.asBinding().expr;
         case Kind::Expr: return a.asExpr() == b.asExpr();
+        case Kind::Undefined: return true;
     }
     return false;
 }

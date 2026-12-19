@@ -1,6 +1,7 @@
 #include <ashlar/evaluator.h>
 
 #include <ashlar/js.h>
+#include <ashlar/json.h>
 #include <ashlar/parser.h>
 
 #include "builtin_table.h"
@@ -38,7 +39,7 @@ struct ReportTarget {
 // each element it visits; the inline pass (inside an expression) reports on the outer one.
 enum class Flavor : unsigned char { Tree, Inline };
 
-bool isObjectLike(const Value& v) { return !v.isNull() && !v.isBool() && !v.isNumber() && !v.isString(); }
+bool isObjectLike(const Value& v) { return !v.isNullish() && !v.isBool() && !v.isNumber() && !v.isString(); }
 
 AstPtr valueStateRef() { return ast::stateRef("$value"); }
 
@@ -65,37 +66,17 @@ Value ownSteps(const Value& v) {
     return Value(std::move(copy));
 }
 
-// A data object passed where a step is expected (`Action([{type: "open_url", url}])`).
-std::optional<ActionStep> stepFromData(const Value& v) {
+// An object with a `type` key listed in Action([...]) is a step written as data. Only real
+// calls make custom steps, so data cannot pose as one.
+// A component instance counts too: lang-core sees its `type: "element"` field.
+std::optional<ActionStep> stepFromData(const Value& item) {
+    const Value v = json::shape(item);
     const Value* type = v.find("type");
-    if (!type || !type->isString()) return std::nullopt;
-    const std::string& t = type->asString();
-    const auto text = [&](const char* key) {
-        const Value* f = v.find(key);
-        return f && !f->isNull() ? js::toString(*f) : std::string();
-    };
+    if (!type) return std::nullopt;
+    if (type->isString() && type->asString() == "custom_action") return std::nullopt;
     ActionStep step;
-    if (t == "continue_conversation") {
-        step.kind = StepKind::ToAssistant;
-        step.text = text("message");
-        if (const Value* c = v.find("context")) step.context = *c;
-    } else if (t == "open_url") {
-        step.kind = StepKind::OpenUrl;
-        step.text = text("url");
-    } else if (t == "run") {
-        step.kind = StepKind::Run;
-        step.name = text("statementId");
-        step.refType = text("refType") == "mutation" ? RefType::Mutation : RefType::Query;
-    } else if (t == "reset") {
-        step.kind = StepKind::Reset;
-        if (const Value* targets = v.find("targets"); targets && targets->isArray()) {
-            for (const Value& target : targets->asArray()) {
-                if (target.isString()) step.targets.push_back(target.asString());
-            }
-        }
-    } else {
-        return std::nullopt;  // custom steps only come from real calls
-    }
+    step.kind = StepKind::Data;
+    step.data = v;
     return step;
 }
 
@@ -153,7 +134,7 @@ public:
             case AstKind::StateRef: {
                 if (env_.extraScope) {
                     const Value* extra = env_.extraScope->find(node.text);
-                    if (extra && !extra->isNull()) return *extra;
+                    if (extra && !extra->isNullish()) return *extra;
                 }
                 return state(node.text);
             }
@@ -182,13 +163,16 @@ public:
                                                                          : evaluateNode(*node.children[2], scope, false);
             case AstKind::Member: {
                 const Value obj = evaluateNode(*node.children[0], scope, false);
-                if (obj.isNull()) return Value();
+                if (obj.isNullish()) return Value();
                 if (obj.isArray()) {
-                    // Pluck the field from every element; `.length` counts.
+                    // Pluck the field from every element (null where missing); `.length` counts.
                     if (node.text == "length") return Value(static_cast<double>(obj.asArray().size()));
                     Array out;
                     out.reserve(obj.asArray().size());
-                    for (const Value& item : obj.asArray()) out.push_back(detail::propertyOf(item, node.text));
+                    for (const Value& item : obj.asArray()) {
+                        Value field = item.isNullish() ? Value() : detail::propertyOf(item, node.text);
+                        out.push_back(field.isNullish() ? Value() : std::move(field));
+                    }
                     return Value(std::move(out));
                 }
                 return detail::propertyOf(obj, node.text);
@@ -196,12 +180,12 @@ public:
             case AstKind::Index: {
                 const Value obj = evaluateNode(*node.children[0], scope, false);
                 const Value idx = evaluateNode(*node.children[1], scope, false);
-                if (obj.isNull() || idx.isNull()) return Value();
+                if (obj.isNullish() || idx.isNullish()) return Value();
                 if (obj.isArray()) {
                     const double i = js::toNumber(idx);
                     const Array& a = obj.asArray();
                     if (i >= 0 && i == std::floor(i) && i < static_cast<double>(a.size())) return a[static_cast<std::size_t>(i)];
-                    return Value();
+                    return Value::undefined();
                 }
                 return detail::propertyOf(obj, js::toString(idx));
             }
@@ -338,8 +322,8 @@ private:
             case Op::Add:
                 if (left.isString() || right.isString()) {
                     // null joins as "", not "null"
-                    return Value((left.isNull() ? std::string() : js::toString(left)) +
-                                 (right.isNull() ? std::string() : js::toString(right)));
+                    return Value((left.isNullish() ? std::string() : js::toString(left)) +
+                                 (right.isNullish() ? std::string() : js::toString(right)));
                 }
                 return Value(js::toNumber(left) + js::toNumber(right));
             case Op::Sub: return Value(js::toNumber(left) - js::toNumber(right));
@@ -417,7 +401,7 @@ private:
         for (const Value& r : req->asArray()) {
             if (!r.isString()) continue;
             const Value* v = args.find(r.asString());
-            if (v && !v->isNull()) continue;
+            if (v && !v->isNullish()) continue;
             const Value* sub = props ? props->find(r.asString()) : nullptr;
             if (!sub || !sub->find("default")) return true;
         }
@@ -536,8 +520,8 @@ private:
             for (const Value& item : list.asArray()) {
                 if (item.isAction()) {
                     for (const ActionStep& s : item.asAction().steps) plan.steps.push_back(s);
-                } else if (item.isObject()) {
-                    if (auto s = stepFromData(item)) plan.steps.push_back(std::move(*s));
+                } else if (item.isObject() || item.isElement()) {
+                    if (auto dataStep = stepFromData(item)) plan.steps.push_back(std::move(*dataStep));
                 }
             }
             return plan;
@@ -547,12 +531,13 @@ private:
             const Object a = namedArgs(node, scope, builtinParams(*detail::findBuiltin(name)));
             const auto text = [&](const char* key) {
                 const Value* v = a.find(key);
-                return v && !v->isNull() ? js::toString(*v) : std::string();
+                return v && !v->isNullish() ? js::toString(*v) : std::string();
             };
             if (name == "ToAssistant") {
                 step.kind = StepKind::ToAssistant;
                 step.text = text("message");
-                if (const Value* c = a.find("context")) step.context = *c;
+                // The context may be any value and passes through; null or undefined means none.
+                if (const Value* c = a.find("context"); c && !c->isNullish()) step.context = *c;
             } else {
                 step.kind = StepKind::OpenUrl;
                 step.text = text("url");

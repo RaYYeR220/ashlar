@@ -202,13 +202,15 @@ void writeIndent(std::string& out, const WriteOptions& o, int depth) {
 void writeValue(std::string& out, const Value& v, const WriteOptions& o, int depth);
 
 void writeObject(std::string& out, const Object& obj, const WriteOptions& o, int depth) {
-    if (obj.empty()) {
+    std::vector<const Object::Entry*> entries;
+    entries.reserve(obj.size());
+    for (const auto& e : obj) {
+        if (!e.second.isUndefined()) entries.push_back(&e);  // JSON leaves undefined members out
+    }
+    if (entries.empty()) {
         out += "{}";
         return;
     }
-    std::vector<const Object::Entry*> entries;
-    entries.reserve(obj.size());
-    for (const auto& e : obj) entries.push_back(&e);
     if (o.sortKeys) {
         std::sort(entries.begin(), entries.end(), [](const auto* a, const auto* b) { return a->first < b->first; });
     }
@@ -260,6 +262,7 @@ Value stepShape(const ActionStep& step) {
             o.set("name", step.name);
             o.set("params", Value(step.params));
             break;
+        case StepKind::Data: return step.data;
     }
     return Value(std::move(o));
 }
@@ -300,7 +303,8 @@ Value shapeOf(const Value& v) {
 
 void writeValue(std::string& out, const Value& v, const WriteOptions& o, int depth) {
     switch (v.kind()) {
-        case Kind::Null: out += "null"; return;
+        case Kind::Null:
+        case Kind::Undefined: out += "null"; return;  // in an array, undefined writes as null
         case Kind::Bool: out += v.asBool() ? "true" : "false"; return;
         case Kind::Number:
             out += std::isfinite(v.asNumber()) ? js::numberToString(v.asNumber()) : "null";
@@ -421,6 +425,7 @@ std::string write(const Value& value, const WriteOptions& options) {
 Value shape(const Value& v) { return shapeOf(v); }
 
 Value roundTrip(const Value& v) {
+    if (v.isUndefined()) return v;
     std::optional<Value> parsed = parse(write(v));
     return parsed ? *parsed : Value();
 }

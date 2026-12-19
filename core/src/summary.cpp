@@ -9,6 +9,8 @@
 namespace ashlar {
 namespace {
 
+Value summarizeDataStep(const Value& s, const std::function<Value(const Ast&)>& ev, const Library& library);
+
 Value summarizeStep(const ActionStep& step, const std::function<Value(const Ast&)>& ev, const Library& library) {
     Object o;
     Array args;
@@ -16,7 +18,7 @@ Value summarizeStep(const ActionStep& step, const std::function<Value(const Ast&
         case StepKind::ToAssistant:
             o.set("action", "ToAssistant");
             args.emplace_back(step.text);
-            if (!step.context.isNull()) args.push_back(step.context);
+            if (!step.context.isNullish()) args.push_back(step.context);
             break;
         case StepKind::OpenUrl:
             o.set("action", "OpenUrl");
@@ -35,6 +37,7 @@ Value summarizeStep(const ActionStep& step, const std::function<Value(const Ast&
             o.set("action", "Run");
             args.emplace_back(step.name);
             break;
+        case StepKind::Data: return summarizeDataStep(step.data, ev, library);
         case StepKind::Custom: {
             o.set("action", step.name);
             // Arguments in the key order of the action's params.
@@ -57,20 +60,21 @@ Value summarizeStep(const ActionStep& step, const std::function<Value(const Ast&
     return Value(std::move(o));
 }
 
-// A plan written as data (`{steps: [...]}`), summarized by each step's `type`.
+// A step written as data, summarized by its `type` as lang-core's runner does: raw fields for
+// the built-in shapes, the params in the action's key order otherwise.
 Value summarizeDataStep(const Value& s, const std::function<Value(const Ast&)>& ev, const Library& library) {
-    const Value* type = s.find("type");
-    const std::string t = type && type->isString() ? type->asString() : std::string();
     const auto field = [&](const char* key) {
         const Value* f = s.find(key);
-        return f ? *f : Value();
+        return f ? *f : Value::undefined();
     };
+    const Value type = field("type");
+    const std::string t = type.isString() ? type.asString() : std::string();
     Object o;
     Array args;
     if (t == "continue_conversation") {
         o.set("action", "ToAssistant");
         args.push_back(field("message"));
-        if (!field("context").isNull()) args.push_back(field("context"));
+        if (!field("context").isNullish()) args.push_back(field("context"));
     } else if (t == "open_url") {
         o.set("action", "OpenUrl");
         args.push_back(field("url"));
@@ -80,17 +84,26 @@ Value summarizeDataStep(const Value& s, const std::function<Value(const Ast&)>& 
         args.emplace_back();
     } else if (t == "reset") {
         o.set("action", "Reset");
-        const Value targets = field("targets");
-        if (targets.isArray()) args = targets.asArray();
+        o.set("args", field("targets"));
+        return Value(std::move(o));
     } else if (t == "run") {
         o.set("action", "Run");
         args.push_back(field("statementId"));
     } else {
         const Value name = field("name");
-        if (!name.isNull()) o.set("action", name);
+        o.set("action", name);
         const Value params = field("params");
-        if (params.isObject()) {
-            for (const auto& entry : params.asObject()) args.push_back(summarize(entry.second, ev, library));
+        std::vector<std::string> keys;
+        const Value* schema = name.isString() ? library.actionSchema(name.asString()) : nullptr;
+        const Value* props = schema && schema->find("params") ? schema->find("params")->find("properties") : nullptr;
+        if (props && props->isObject()) {
+            for (const auto& entry : props->asObject()) keys.push_back(entry.first);
+        } else if (params.isObject()) {
+            for (const auto& entry : params.asObject()) keys.push_back(entry.first);
+        }
+        for (const auto& k : keys) {
+            const Value* v = params.isObject() ? params.find(k) : nullptr;
+            args.push_back(v ? summarize(*v, ev, library) : Value());
         }
     }
     o.set("args", Value(std::move(args)));
@@ -101,6 +114,7 @@ Value summarizeDataStep(const Value& s, const std::function<Value(const Ast&)>& 
 
 Value summarize(const Value& v, const std::function<Value(const Ast&)>& ev, const Library& library) {
     switch (v.kind()) {
+        case Kind::Undefined: return Value();
         case Kind::Null:
         case Kind::Bool:
         case Kind::Number:
@@ -160,7 +174,7 @@ CanonicalResult canonicalResult(const ParseResult& result, const Library& librar
     env.library = &library;
     env.getState = [&state](std::string_view name) {
         const Value* v = state.find(name);
-        return v ? *v : Value();
+        return v && !v->isUndefined() ? *v : Value();
     };
     // At stream end no fetch has returned: a query reads its defaults, a mutation is idle.
     env.resolveRef = [&](std::string_view name) -> Value {
