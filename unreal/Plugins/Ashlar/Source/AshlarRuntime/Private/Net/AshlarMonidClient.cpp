@@ -459,7 +459,14 @@ void FAshlarMonidClient::Run(const FAshlarMonidRunRequest& Request, TFunction<vo
 	{
 		Body->SetObjectField(TEXT("input"), Input);
 	}
-	Body->SetNumberField(TEXT("maxCost"), Receipt.MaxCostUsd);
+	// "At most 6 decimals": written as a plain decimal, not a binary float's 17 digits.
+	FString MaxCost = FString::Printf(TEXT("%.6f"), FMath::Max(0.0, Receipt.MaxCostUsd));
+	while (MaxCost.EndsWith(TEXT("0")))
+	{
+		MaxCost.LeftChopInline(1);
+	}
+	MaxCost.RemoveFromEnd(TEXT("."));
+	Body->SetField(TEXT("maxCost"), MakeShared<FJsonValueNumberString>(MaxCost));
 	if (!Request.Tag.IsEmpty())
 	{
 		Body->SetStringField(TEXT("tag"), Request.Tag);

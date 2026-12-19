@@ -47,7 +47,7 @@ struct FAshlarToolCallContext
 	int32 TurnIndex = INDEX_NONE;
 };
 
-struct FAshlarToolOutcome
+struct ASHLARCHAT_API FAshlarToolOutcome
 {
 	bool bOk = false;
 	TSharedPtr<FJsonValue> Data;

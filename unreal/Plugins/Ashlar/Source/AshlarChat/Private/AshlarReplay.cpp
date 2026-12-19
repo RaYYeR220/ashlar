@@ -338,7 +338,8 @@ const FAshlarReplayRecord* FAshlarReplayLibrary::Match(const FString& UserText, 
 	{
 		for (const FAshlarReplayRecord& Record : Records)
 		{
-			const bool bRightTurn = bFollowUp ? (!PreviousId.IsEmpty() && Record.After == PreviousId) : true;
+			// A follow-up only answers right after the answer it follows.
+			const bool bRightTurn = bFollowUp ? (!PreviousId.IsEmpty() && Record.After == PreviousId) : Record.After.IsEmpty();
 			if (bRightTurn && InLibrary(Record) && Normalize(Record.User) == Wanted)
 			{
 				if (OutScore) *OutScore = 1.f;

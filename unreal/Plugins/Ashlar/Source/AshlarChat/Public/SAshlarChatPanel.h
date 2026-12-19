@@ -50,6 +50,9 @@ public:
 	/** Writes the transcript to Saved/Ashlar/Transcripts and returns the path. */
 	FString ExportTranscript() const;
 
+	/** The panel created last (console commands drive it: Ashlar.Ask, Ashlar.Capture). */
+	static TSharedPtr<SAshlarChatPanel> GetLastPanel() { return LastPanel.Pin(); }
+
 private:
 	struct FTurnView
 	{
@@ -91,4 +94,6 @@ private:
 	bool bCompact = false;
 	bool bAllowLaunchUrl = true;
 	TArray<FDelegateHandle> Handles;
+
+	static TWeakPtr<SAshlarChatPanel> LastPanel;
 };

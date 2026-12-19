@@ -106,6 +106,8 @@ namespace
 	}
 }
 
+TWeakPtr<SAshlarChatPanel> SAshlarChatPanel::LastPanel;
+
 SAshlarChatPanel::~SAshlarChatPanel()
 {
 	if (Conversation.IsValid())
@@ -256,6 +258,7 @@ void SAshlarChatPanel::Construct(const FArguments& InArgs)
 	}
 	RefreshSuggestions();
 	RefreshChrome();
+	LastPanel = SharedThis(this);
 }
 
 TSharedRef<SWidget> SAshlarChatPanel::MakeHeader(const FText& Title)

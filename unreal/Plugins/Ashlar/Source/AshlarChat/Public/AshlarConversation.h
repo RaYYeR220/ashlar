@@ -115,6 +115,11 @@ struct ASHLARCHAT_API FAshlarConversationConfig
 	TSharedPtr<FJsonObject> ExtraBody;
 	/** Gateway cloud mode: the ]]>openui:config system message instead of a written prompt. */
 	bool bCloudMode = false;
+	/**
+	 * Tests: answers chat requests instead of the network (call the callbacks like a stream
+	 * would: deltas, then OnCompleted once). Empty: FAshlarChatClient.
+	 */
+	TFunction<void(const FAshlarChatRequest&, FAshlarChatCallbacks)> StreamOverride;
 
 	// Replay --------------------------------------------------------------------------------
 	TSharedPtr<FAshlarReplayLibrary> Replays;

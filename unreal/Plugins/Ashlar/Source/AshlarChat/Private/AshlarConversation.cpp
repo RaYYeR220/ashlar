@@ -485,6 +485,11 @@ void FAshlarConversation::StartLiveRound(int32 TurnIndex)
 			This->HandleLiveCompleted(TurnIndex, Result);
 		}
 	});
+	if (Config.StreamOverride)
+	{
+		Config.StreamOverride(Request, MoveTemp(Callbacks));
+		return;
+	}
 	ActiveStream = FAshlarChatClient(Config.Chat).Stream(Request, MoveTemp(Callbacks));
 }
 
