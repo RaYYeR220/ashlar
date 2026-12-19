@@ -3,7 +3,7 @@
 // batch parsers and compares every summary with the reference's, byte for byte after
 // canonicalization (keys in code point order, errors sorted, sets sorted).
 //
-//   ashlar-diff [--corpus <file.jsonl|dir>] [--large] [--out <report.json>]
+//   ashlar-diff [--corpus <file.jsonl|dir>[,<file.jsonl|dir>...]] [--large] [--out <report.json>]
 //               [--limit N] [--show N] [--expect N]
 //
 // Exits 0 when the mismatched-state count is 0 (or exactly N with --expect, which the smoke
@@ -24,6 +24,18 @@
 using namespace ashlar;
 
 namespace {
+
+// A corpus path as the report shows it: forward slashes, relative to the repository root when it
+// lies under it, otherwise as given.
+std::string displayPath(std::string root, std::string file) {
+    for (char& c : root) c = c == '\\' ? '/' : c;
+    for (char& c : file) c = c == '\\' ? '/' : c;
+    while (!root.empty() && root.back() == '/') root.pop_back();
+    if (file.size() > root.size() + 1 && file.compare(0, root.size(), root) == 0 && file[root.size()] == '/')
+        return file.substr(root.size() + 1);
+    while (file.rfind("./", 0) == 0) file.erase(0, 2);
+    return file;
+}
 
 // Reads a file line by line; lines may be megabytes long.
 class LineReader {
@@ -106,11 +118,19 @@ int main(int argc, char** argv) {
     const std::size_t expected = static_cast<std::size_t>(std::atol(tools::flag(argc, argv, "--expect", "0").c_str()));
 
     std::vector<std::string> files;
-    if (corpus.size() > 6 && corpus.substr(corpus.size() - 6) == ".jsonl") {
-        files.push_back(corpus);
-    } else {
-        for (const std::string& f : tools::listFiles(corpus)) {
-            if (f.size() > 6 && f.substr(f.size() - 6) == ".jsonl") files.push_back(tools::join(corpus, f));
+    const auto isJsonl = [](const std::string& f) { return f.size() > 6 && f.substr(f.size() - 6) == ".jsonl"; };
+    for (std::size_t start = 0; start <= corpus.size();) {
+        std::size_t end = corpus.find(',', start);
+        if (end == std::string::npos) end = corpus.size();
+        const std::string path = corpus.substr(start, end - start);
+        start = end + 1;
+        if (path.empty()) continue;
+        if (isJsonl(path)) {
+            files.push_back(path);
+        } else {
+            for (const std::string& f : tools::listFiles(path)) {
+                if (isJsonl(f)) files.push_back(tools::join(path, f));
+            }
         }
     }
     if (files.empty()) {
@@ -218,7 +238,7 @@ int main(int argc, char** argv) {
     Array corpusFiles;
     for (const auto& [file, count] : perFile) {
         Object f;
-        f.set("file", file.size() > root.size() ? file.substr(root.size() + 1) : file);
+        f.set("file", displayPath(root, file));
         f.set("records", static_cast<double>(count));
         corpusFiles.emplace_back(std::move(f));
     }
