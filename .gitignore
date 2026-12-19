@@ -27,3 +27,7 @@ node_modules/
 .env.*
 !.env.example
 
+
+# reference oracle: the sample corpus and manifest are committed, the large corpus is not
+!tools/reference/out/
+tools/reference/out/large/

@@ -1,0 +1,4 @@
+# Program text and corpus records must keep their exact bytes (CRLF cases are intentional).
+*.oui -text
+*.jsonl -text
+data/*.json -text
