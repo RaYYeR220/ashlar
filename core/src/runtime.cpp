@@ -596,7 +596,8 @@ void Runtime::setFieldValue(const std::optional<std::string>& formName, const st
 }
 
 void Runtime::applyDefault(const DefaultValueRequest& r) {
-    if (isStreaming() || r.existingValue) return;
+    const bool hasValue = r.existingValue && !r.existingValue->isUndefined();
+    if (isStreaming() || hasValue || r.defaultValue.isUndefined()) return;
     setFieldValue(r.formName, r.componentType, r.name, r.defaultValue, r.notifyStateUpdate);
 }
 

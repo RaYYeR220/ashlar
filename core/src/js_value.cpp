@@ -120,12 +120,19 @@ std::string_view trimStart(std::string_view s) {
 }
 
 std::string_view trimEnd(std::string_view s) {
-    // Walk forward, remembering where the last non-space character ended.
-    std::size_t end = 0;
-    std::size_t pos = 0;
-    while (pos < s.size()) {
+    std::size_t end = s.size();
+    while (end > 0) {
+        // Step back to the start of the last character, then decode it.
+        std::size_t start = end - 1;
+        while (start > 0 && end - start < 4 && (static_cast<unsigned char>(s[start]) & 0xC0) == 0x80) --start;
+        std::size_t pos = start;
         const char32_t c = decodeUtf8(s, pos);
-        if (!isSpace(c)) end = pos;
+        if (pos != end) {
+            // Not a whole character ending here: an invalid byte, never whitespace.
+            break;
+        }
+        if (!isSpace(c)) break;
+        end = start;
     }
     return s.substr(0, end);
 }

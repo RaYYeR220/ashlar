@@ -47,6 +47,44 @@ Issue noRoot(std::string_view rootComponent, NoRoot reason);
 
 void pushIssue(CheckContext& ctx, std::string_view component, std::string_view path, Issue issue);
 
+/// A JSON pointer built lazily: segments link to their parent and the text is made only when
+/// an issue is reported. Keys must outlive the path (they come from the schema being checked).
+class JsonPath {
+public:
+    JsonPath() = default;
+    explicit JsonPath(std::string_view base) : base_(base) {}
+
+    JsonPath child(std::string_view key) const {
+        JsonPath p;
+        p.parent_ = this;
+        p.key_ = key;
+        p.isIndex_ = false;
+        return p;
+    }
+    JsonPath child(std::size_t index) const {
+        JsonPath p;
+        p.parent_ = this;
+        p.index_ = index;
+        p.isIndex_ = true;
+        return p;
+    }
+    std::string str() const {
+        std::string out = parent_ ? parent_->str() : std::string(base_);
+        if (!parent_) return out;
+        out.push_back('/');
+        if (isIndex_) out += std::to_string(index_);
+        else out.append(key_);
+        return out;
+    }
+
+private:
+    const JsonPath* parent_ = nullptr;
+    std::string_view base_;
+    std::string_view key_;
+    std::size_t index_ = 0;
+    bool isIndex_ = false;
+};
+
 /// The outcome of a check: the value unchanged, a cleaned copy, invalid (already reported),
 /// or omitted (an invalid optional value with no default).
 struct Checked {
@@ -66,7 +104,7 @@ Checked resolveInvalidValue(bool required, const std::optional<Value>& defaultVa
 
 /// Validates a materialized value against a schema fragment, reporting every violation.
 Checked validateSchemaValue(const Value& value, const Value& schema, std::string_view component,
-                            const std::string& path, CheckContext& ctx);
+                            const JsonPath& path, CheckContext& ctx);
 
 /// `Card(title*: string, children: Stack|Card|...)`: the typed signature used in messages.
 std::string paramsSignature(std::string_view component, const std::vector<ParamDef>& params);

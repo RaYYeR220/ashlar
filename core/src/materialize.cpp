@@ -102,7 +102,7 @@ AstPtr resolveRefExpr(const std::string& name, MaterializeContext& ctx) {
 
 Value resolveRefValue(const std::string& name, MaterializeContext& ctx) {
     return resolveRef<Value>(name, ctx, ctx.valueMemo, Value(), [&](const AstPtr& target) {
-        Value v = materializeValue(target, ctx);
+        Value v = materializeValue(target, ctx, &name);
         return v.isElement() ? withStatementId(v, name) : v;
     });
 }
@@ -143,7 +143,8 @@ std::optional<NamedArgs> mapCallArgs(const std::string& name, const std::vector<
             invalid = true;
             continue;
         }
-        Checked next = validateSchemaValue(*lit, p.schema, name, "/" + p.name, ctx.check);
+        const JsonPath root;
+        Checked next = validateSchemaValue(*lit, p.schema, name, root.child(p.name), ctx.check);
         if (next.state == Checked::State::Invalid) next = resolveInvalidValue(p.required, p.defaultValue);
         if (next.state == Checked::State::Invalid) {
             invalid = true;
@@ -250,7 +251,7 @@ bool isRuntimeExpr(AstKind k) {
     }
 }
 
-Value materializeComponent(const Ast& node, MaterializeContext& ctx) {
+Value materializeComponent(const Ast& node, MaterializeContext& ctx, const std::string* statementId) {
     const std::string& name = node.text;
     const ComponentDef* def = ctx.library ? ctx.library->component(name) : nullptr;
     if (!def) {
@@ -264,7 +265,8 @@ Value materializeComponent(const Ast& node, MaterializeContext& ctx) {
     for (std::size_t i = 0; i < def->params.size() && i < args.size(); ++i) {
         const ParamDef& param = def->params[i];
         Value value = materializeValue(args[i], ctx);
-        Checked next = validateSchemaValue(value, param.schema, name, "/" + param.name, ctx.check);
+        const JsonPath root;
+        Checked next = validateSchemaValue(value, param.schema, name, root.child(param.name), ctx.check);
         if (next.state == Checked::State::Invalid) next = resolveInvalidValue(param.required, param.defaultValue);
         switch (next.state) {
             case Checked::State::Invalid: dropComponent = true; props.set(param.name, std::move(value)); break;
@@ -296,6 +298,7 @@ Value materializeComponent(const Ast& node, MaterializeContext& ctx) {
     Element el;
     el.typeName = name;
     el.componentId = node.componentId;
+    if (statementId) el.statementId = *statementId;
     el.partial = ctx.check.partial;
     el.hasDynamicProps = false;
     for (const auto& entry : props) el.hasDynamicProps = el.hasDynamicProps || containsDynamicValue(entry.second);
@@ -310,7 +313,7 @@ AstPtr materializeExpr(const AstPtr& node, MaterializeContext& ctx) {
     return materializeExprIn(node, ctx, none);
 }
 
-Value materializeValue(const AstPtr& nodePtr, MaterializeContext& ctx) {
+Value materializeValue(const AstPtr& nodePtr, MaterializeContext& ctx, const std::string* statementId) {
     const Ast& node = *nodePtr;
     switch (node.kind) {
         case AstKind::Ref: return resolveRefValue(node.text, ctx);
@@ -350,7 +353,7 @@ Value materializeValue(const AstPtr& nodePtr, MaterializeContext& ctx) {
                 if (AstPtr lazy = materializeLazyBuiltin(node, ctx, none)) return Value(lazy);
                 return Value(materializeCall(node, ctx, [&](const AstPtr& a) { return materializeExpr(a, ctx); }));
             }
-            return materializeComponent(node, ctx);
+            return materializeComponent(node, ctx, statementId);
         }
         default:
             if (isRuntimeExpr(node.kind)) return Value(materializeExpr(nodePtr, ctx));

@@ -288,7 +288,7 @@ ParseResult buildResult(const StatementMap& stmts, bool wasIncomplete, std::size
     ctx.unreached = &unreached;
 
     if (entry) {
-        const Value materialized = detail::materializeValue(syms.at(entry->id), ctx);
+        const Value materialized = detail::materializeValue(syms.at(entry->id), ctx, &entry->id);
         if (materialized.isElement()) {
             out.root = detail::withStatementId(materialized, entry->id);
         } else if (materialized.isExpr() && containsComponent(*materialized.asExpr())) {

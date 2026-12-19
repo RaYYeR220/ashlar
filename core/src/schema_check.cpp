@@ -21,17 +21,20 @@ std::optional<std::string> refName(const Value& s) {
 
 struct ScalarInfo {
     const char* expectedType = nullptr;  // "string", "number" or "boolean"
-    std::optional<Array> enumValues;     // `enum`, or a `const` read as a one-value enum
+    const Array* enumValues = nullptr;   // `enum`, or a `const` read as a one-value enum
+    Array constValue;
 };
 
+// The schema's scalar type or allowed values. Read `allowed()` for the enum: a `const` lives
+// in the info itself.
 ScalarInfo scalarInfo(const Value& s) {
     ScalarInfo info;
     if (const Value* e = s.find("enum"); e && e->isArray()) {
-        info.enumValues = e->asArray();
+        info.enumValues = &e->asArray();
         return info;
     }
     if (const Value* c = s.find("const")) {
-        info.enumValues = Array{*c};
+        info.constValue.push_back(*c);
         return info;
     }
     const Value* type = s.find("type");
@@ -43,6 +46,8 @@ ScalarInfo scalarInfo(const Value& s) {
     }
     return info;
 }
+
+const Array* allowed(const ScalarInfo& info) { return info.enumValues ? info.enumValues : info.constValue.empty() ? nullptr : &info.constValue; }
 
 const char* jsType(const Value& v) { return v.isArray() ? "array" : js::typeOf(v); }
 
@@ -62,7 +67,7 @@ std::optional<std::string> typeFromSchema(const Value& p) {
     if (!p.isObject()) return std::nullopt;
     if (auto ref = refName(p)) return ref;
     ScalarInfo leaf = scalarInfo(p);
-    if (leaf.enumValues) return joinJson(*leaf.enumValues, "|");
+    if (const Array* values = allowed(leaf)) return joinJson(*values, "|");
     if (leaf.expectedType) return std::string(leaf.expectedType);
     if (const Value* t = p.find("type"); t && t->isString()) return t->asString();
     return std::nullopt;
@@ -94,24 +99,24 @@ std::optional<Value> schemaDefault(const Value& s) {
     return std::nullopt;
 }
 
-bool validateElementPosition(const Element& el, const Value& s, std::string_view component, const std::string& path,
+bool validateElementPosition(const Element& el, const Value& s, std::string_view component, const JsonPath& path,
                              CheckContext& ctx) {
     if (isComposite(s)) return false;
     const Value* type = s.find("type");
     if ((type && type->isString()) || (s.find("enum") && s.find("enum")->isArray()) || s.find("const")) {
-        pushIssue(ctx, component, path,
-                  issue::typeMismatch(component, path, type && type->isString() ? type->asString() : "a literal value",
+        pushIssue(ctx, component, path.str(),
+                  issue::typeMismatch(component, path.str(), type && type->isString() ? type->asString() : "a literal value",
                                       "component \"" + el.typeName + "\""));
         return true;
     }
     return false;
 }
 
-Checked validateObjectValue(const Value& value, const Value& s, std::string_view component, const std::string& path,
+Checked validateObjectValue(const Value& value, const Value& s, std::string_view component, const JsonPath& path,
                             CheckContext& ctx) {
     if (!value.isObject()) {
         if (value.isAction() || value.isBinding()) return Checked::same();
-        pushIssue(ctx, component, path, issue::typeMismatch(component, path, "object", jsType(value)));
+        pushIssue(ctx, component, path.str(), issue::typeMismatch(component, path.str(), "object", jsType(value)));
         return Checked::invalid();
     }
     const Object& obj = value.asObject();
@@ -143,7 +148,7 @@ Checked validateObjectValue(const Value& value, const Value& s, std::string_view
                     out->set(key, *fallback);
                     continue;
                 }
-                const std::string keyPath = path + "/" + key;
+                const std::string keyPath = path.child(key).str();
                 pushIssue(ctx, component, keyPath,
                           present ? issue::nullRequired(keyPath, {}) : issue::missingRequired(keyPath, {}));
                 invalid = true;
@@ -153,7 +158,7 @@ Checked validateObjectValue(const Value& value, const Value& s, std::string_view
     for (const auto& [key, sub] : props) {
         const Value* current = obj.find(key);
         if (!current) continue;
-        Checked next = validateSchemaValue(*current, sub, component, path + "/" + key, ctx);
+        Checked next = validateSchemaValue(*current, sub, component, path.child(key), ctx);
         if (next.state == Checked::State::Invalid) {
             next = resolveInvalidValue(isRequired(key), schemaDefault(sub));
             if (next.state == Checked::State::Invalid) {
@@ -170,10 +175,10 @@ Checked validateObjectValue(const Value& value, const Value& s, std::string_view
     return out ? Checked::replaced(Value(std::move(*out))) : Checked::same();
 }
 
-Checked validateArrayValue(const Value& value, const Value& s, std::string_view component, const std::string& path,
+Checked validateArrayValue(const Value& value, const Value& s, std::string_view component, const JsonPath& path,
                            CheckContext& ctx) {
     if (!value.isArray()) {
-        pushIssue(ctx, component, path, issue::typeMismatch(component, path, "array", jsType(value)));
+        pushIssue(ctx, component, path.str(), issue::typeMismatch(component, path.str(), "array", jsType(value)));
         return Checked::invalid();
     }
     const Value* items = s.find("items");
@@ -181,7 +186,7 @@ Checked validateArrayValue(const Value& value, const Value& s, std::string_view 
     const Array& arr = value.asArray();
     std::optional<Array> out;
     for (std::size_t i = 0; i < arr.size(); ++i) {
-        Checked next = validateSchemaValue(arr[i], *items, component, path + "/" + std::to_string(i), ctx);
+        Checked next = validateSchemaValue(arr[i], *items, component, path.child(i), ctx);
         if (next.state != Checked::State::Same && !out) out = Array(arr.begin(), arr.begin() + static_cast<std::ptrdiff_t>(i));
         if (!out) continue;
         if (next.state == Checked::State::Same) out->push_back(arr[i]);
@@ -191,23 +196,23 @@ Checked validateArrayValue(const Value& value, const Value& s, std::string_view 
 }
 
 // Enum membership waits for the stream end; scalar type checks do not (a wrong type stays wrong).
-bool validateLeafValue(const Value& value, const Value& s, std::string_view component, const std::string& path,
+bool validateLeafValue(const Value& value, const Value& s, std::string_view component, const JsonPath& path,
                        CheckContext& ctx) {
     const ScalarInfo leaf = scalarInfo(s);
-    if (!leaf.expectedType && !leaf.enumValues) return false;
-    if (leaf.enumValues && ctx.partial) return false;
-    if (leaf.enumValues) {
+    const Array* values = allowed(leaf);
+    if (!leaf.expectedType && !values) return false;
+    if (values && ctx.partial) return false;
+    if (values) {
         if (!isScalar(value)) return false;
-        for (const Value& allowed : *leaf.enumValues) {
-            if (js::sameValueZero(allowed, value)) return false;
+        for (const Value& option : *values) {
+            if (js::sameValueZero(option, value)) return false;
         }
-        pushIssue(ctx, component, path,
-                  issue::typeMismatch(component, path, "one of [" + joinJson(*leaf.enumValues, ", ") + "]",
-                                      json::write(value)));
+        pushIssue(ctx, component, path.str(),
+                  issue::typeMismatch(component, path.str(), "one of [" + joinJson(*values, ", ") + "]", json::write(value)));
         return true;
     }
     if (std::string_view(leaf.expectedType) != js::typeOf(value)) {
-        pushIssue(ctx, component, path, issue::typeMismatch(component, path, leaf.expectedType, jsType(value)));
+        pushIssue(ctx, component, path.str(), issue::typeMismatch(component, path.str(), leaf.expectedType, jsType(value)));
         return true;
     }
     return false;
@@ -305,7 +310,7 @@ Checked resolveInvalidValue(bool required, const std::optional<Value>& defaultVa
     return required ? Checked::invalid() : Checked::omit();
 }
 
-Checked validateSchemaValue(const Value& value, const Value& schema, std::string_view component, const std::string& path,
+Checked validateSchemaValue(const Value& value, const Value& schema, std::string_view component, const JsonPath& path,
                             CheckContext& ctx) {
     if (!schema.isObject()) return Checked::same();
     if (value.isNullish() || value.isExpr()) return Checked::same();
@@ -321,7 +326,7 @@ Checked validateSchemaValue(const Value& value, const Value& schema, std::string
             expected += n.value_or("undefined");
         }
         const char* actual = value.isArray() ? "array" : value.isObject() || value.isAction() || value.isBinding() ? "plain object" : js::typeOf(value);
-        pushIssue(ctx, component, path, issue::typeMismatch(component, path, expected, actual));
+        pushIssue(ctx, component, path.str(), issue::typeMismatch(component, path.str(), expected, actual));
         return Checked::invalid();
     }
     const Value* type = schema.find("type");

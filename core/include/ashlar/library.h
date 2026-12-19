@@ -66,6 +66,15 @@ struct FunctionResult {
 /// Must be pure and synchronous (language.md, section 3.6).
 using LibraryFunction = std::function<FunctionResult(const Object& args)>;
 
+/// Hashing for maps keyed by std::string that look up by std::string_view without copying.
+struct StringHash {
+    using is_transparent = void;
+    std::size_t operator()(std::string_view s) const noexcept { return std::hash<std::string_view>{}(s); }
+};
+
+template <typename T>
+using StringMap = std::unordered_map<std::string, T, StringHash, std::equal_to<>>;
+
 class Library {
 public:
     struct LoadResult {
@@ -104,13 +113,13 @@ public:
 private:
     std::string root_;
     std::vector<ComponentDef> components_;
-    std::unordered_map<std::string, std::size_t> componentIndex_;
-    std::unordered_map<std::string, CallDef> callDefs_;
+    StringMap<std::size_t> componentIndex_;
+    StringMap<CallDef> callDefs_;
     Value functions_;
     Value actions_;
     Value defs_;
     std::vector<std::string> actionNames_;
-    std::unordered_map<std::string, LibraryFunction> implementations_;
+    StringMap<LibraryFunction> implementations_;
 };
 
 /// The built-in call names: functions, action steps and `Action`.

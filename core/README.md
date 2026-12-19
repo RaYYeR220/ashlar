@@ -19,7 +19,7 @@ against lang-core itself on a corpus of 1.6 million streamed states.
 | Conformance, Level 2 (`interactions.json` replayed on a mounted runtime) | **12 / 12** | `results/conformance.json` |
 | Validation sub-cases (`state/005-validation-rules`) | **19 / 19** | `results/conformance.json` |
 | Differential vs lang-core 1.3.1: 10,573 streams, 1,645,173 summaries (every streamed state, `final`, `batch`) | **0 mismatches** | `results/differential.json` |
-| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, reference behaviours) | 117 / 117 | `ashlar-unit-tests` |
+| Unit tests (JS number/string semantics, loose equality, collation incl. 4,000 ICU-sorted pairs, lexer, JSON, memoization, node keys, query and mutation lifecycle, reference behaviours) | 141 / 141 | `ashlar-unit-tests` |
 
 Every Level 1 program case is checked as a batch parse and again streamed one character at a
 time (streaming must equal parsing); streaming cases also run their own `chunks.json`.
@@ -29,13 +29,14 @@ order, errors sorted by statement id, code, source, component, path, severity; `
 and `orphans` as sorted sets), exactly the form `tools/reference/src/summary.mjs` writes. No
 mismatch is attributed to collation: none of the corpus programs sorts non-ASCII text.
 
-Benchmark (`results/bench.json`, Release, chat library, one code point per chunk, 5 runs):
+Benchmark (`results/bench.json`, Release, chat library, one code point per chunk; each
+chunk's fastest time over 7 streams, since the build machine was shared and loaded):
 
-| Program | Chunks | Parse µs/chunk (median / p99) | Render µs/chunk (median / p99) | Whole stream, render |
-| --- | ---: | ---: | ---: | ---: |
-| `dashboard.oui` | 1,877 | 35 / 157 | 88 / 294 | 174 ms |
-| `signup.oui` | 1,617 | 35 / 115 | 43 / 221 | 103 ms |
-| `tickets.oui` | 1,245 | 31 / 121 | 62 / 188 | 77 ms |
+| Program | Chunks | Parse µs/chunk (median / p99) | Render µs/chunk (median / p99) | Whole stream, parse | Whole stream, render |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `dashboard.oui` | 1,877 | 40 / 80 | 110 / 252 | 74 ms | 209 ms |
+| `signup.oui` | 1,617 | 37 / 68 | 48 / 164 | 56 ms | 113 ms |
+| `tickets.oui` | 1,245 | 35 / 64 | 76 / 133 | 40 ms | 85 ms |
 
 "Parse" is `StreamingParser::push`; "render" is `Runtime::render` (parse, evaluate, and the
 keyed node index with change flags), what a renderer pays per chunk. Each push re-parses only
@@ -256,3 +257,7 @@ listed so they can be reported upstream.
 6. **The `url` rule** follows `new URL()`, which accepts any absolute URL with a scheme
    (`mailto:x`, `a:b`) - section 5.4 asks for a scheme and a host. Ashlar approximates the
    WHATWG parser: special schemes (`http`, `https`, `ws`, `wss`, `ftp`) need a valid host.
+7. **The previous query result is not always kept while refetching** (section 6.1). When the
+   arguments change twice while the first refetch is in flight, the result shown before the
+   changes is forgotten (lang-core overwrites its previous cache key), so the query shows its
+   defaults until the newest fetch lands.

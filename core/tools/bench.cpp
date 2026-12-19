@@ -37,7 +37,7 @@ Stats stats(std::vector<double> us) {
     for (double u : us) total += u;
     std::sort(us.begin(), us.end());
     s.medianUs = us[us.size() / 2];
-    s.p99Us = us[std::min(us.size() - 1, static_cast<std::size_t>(static_cast<double>(us.size()) * 0.99))];
+    s.p99Us = us[(std::min)(us.size() - 1, static_cast<std::size_t>(static_cast<double>(us.size()) * 0.99))];
     s.maxUs = us.back();
     s.totalMs = total / 1000.0;
     return s;
@@ -98,26 +98,28 @@ int main(int argc, char** argv) {
         }
         const std::vector<std::string> chunks = codePoints(lf);
 
-        std::vector<double> parseUs;
-        std::vector<double> renderUs;
+        // Per chunk, the fastest of the runs: the machine's noise (other processes) only ever
+        // adds time, so the minimum is the stable measure of the code itself.
+        std::vector<double> parseUs(chunks.size(), 1e300);
+        std::vector<double> renderUs(chunks.size(), 1e300);
         bool rendered = false;
         std::size_t errors = 0;
         for (int r = 0; r < repeat; ++r) {
             StreamingParser parser(lib);
-            for (const std::string& c : chunks) {
+            for (std::size_t i = 0; i < chunks.size(); ++i) {
                 const auto start = Clock::now();
-                parser.push(c);
-                parseUs.push_back(elapsedUs(start));
+                parser.push(chunks[i]);
+                parseUs[i] = (std::min)(parseUs[i], elapsedUs(start));
             }
             errors = parser.end()->meta.errors.size();
 
             Runtime rt(lib);
             std::string sofar;
-            for (const std::string& c : chunks) {
-                sofar += c;
+            for (std::size_t i = 0; i < chunks.size(); ++i) {
+                sofar += chunks[i];
                 const auto start = Clock::now();
                 rt.render(sofar, true);
-                renderUs.push_back(elapsedUs(start));
+                renderUs[i] = (std::min)(renderUs[i], elapsedUs(start));
             }
             rendered = rt.render(sofar, false).root.isElement();
         }
@@ -131,8 +133,8 @@ int main(int argc, char** argv) {
         o.set("chunks", static_cast<double>(chunks.size()));
         o.set("parse", statsJson(p));
         o.set("render", statsJson(rs));
-        o.set("parseMsPerStream", p.totalMs / repeat);
-        o.set("renderMsPerStream", rs.totalMs / repeat);
+        o.set("parseMsPerStream", p.totalMs);
+        o.set("renderMsPerStream", rs.totalMs);
         o.set("rendersAtEnd", rendered);
         o.set("parserErrorsAtEnd", static_cast<double>(errors));
         programs.emplace_back(std::move(o));
@@ -147,6 +149,7 @@ int main(int argc, char** argv) {
     report.set("build", "Debug");
 #endif
     report.set("repeat", repeat);
+    report.set("statistic", "each chunk's fastest time over `repeat` streams, then median / p99 / max over chunks");
     report.set("programs", Value(std::move(programs)));
     json::WriteOptions pretty;
     pretty.indent = 2;

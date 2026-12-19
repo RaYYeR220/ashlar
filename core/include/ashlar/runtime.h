@@ -80,7 +80,8 @@ public:
     Runtime& operator=(const Runtime&) = delete;
 
     /// Parses (incrementally) and evaluates a response. Memoized: the same input with the same
-    /// store and query state returns the same tree without evaluating again.
+    /// store and query state returns the same tree without evaluating again. The reference
+    /// stays valid until the next render; copy the RenderTree to keep it longer.
     const RenderTree& render(std::string_view response, bool isStreaming);
     /// Attaches the store and query listeners and commits the last render.
     void mount();

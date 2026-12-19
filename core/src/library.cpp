@@ -214,12 +214,12 @@ Library::LoadResult Library::fromSpec(const Value& spec) {
 }
 
 const ComponentDef* Library::component(std::string_view name) const {
-    const auto it = componentIndex_.find(std::string(name));
+    const auto it = componentIndex_.find(name);
     return it == componentIndex_.end() ? nullptr : &components_[it->second];
 }
 
 const CallDef* Library::callDef(std::string_view name) const {
-    const auto it = callDefs_.find(std::string(name));
+    const auto it = callDefs_.find(name);
     return it == callDefs_.end() ? nullptr : &it->second;
 }
 
@@ -230,7 +230,7 @@ const Value* Library::actionSchema(std::string_view name) const { return actions
 void Library::setFunction(std::string name, LibraryFunction fn) { implementations_[std::move(name)] = std::move(fn); }
 
 const LibraryFunction* Library::function(std::string_view name) const {
-    const auto it = implementations_.find(std::string(name));
+    const auto it = implementations_.find(name);
     return it == implementations_.end() ? nullptr : &it->second;
 }
 

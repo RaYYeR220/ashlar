@@ -269,6 +269,127 @@ void runtimeTests(const std::shared_ptr<Library>& lib) {
     EXPECT(third.revision == revision + 1 && third.root.sameRef(before));
 }
 
+// A tool provider whose calls complete only when the test says so.
+class ManualTools final : public ToolProvider {
+public:
+    struct Call {
+        std::string tool;
+        Value args;
+        ToolCompletion done;
+    };
+    std::vector<Call> calls;
+    std::vector<std::string> known = {"list", "detail", "save"};
+
+    void callTool(const std::string& tool, const Value& args, ToolCompletion done) override {
+        bool found = false;
+        for (const auto& k : known) found = found || k == tool;
+        if (!found) {
+            ToolResult r;
+            r.status = ToolResult::Status::NotFound;
+            r.availableTools = known;
+            done(std::move(r));
+            return;
+        }
+        calls.push_back({tool, args, std::move(done)});
+    }
+    void complete(std::size_t i, Value data) { calls[i].done(ToolResult::ok(std::move(data))); }
+};
+
+Value obj(std::initializer_list<std::pair<const char*, Value>> entries) {
+    Object o;
+    for (const auto& [k, v] : entries) o.set(k, v);
+    return Value(std::move(o));
+}
+
+void queryManagerTests(const std::shared_ptr<Library>& lib) {
+    // Section 6.1: a query runs once, shows its defaults until data arrives, re-runs when a
+    // $variable its args read changes, keeps the previous result while refetching, and drops
+    // a result for stale arguments. A query reading another waits for it.
+    const ParseResult r = parse(
+        "$q = \"a\"\n"
+        "list = Query(\"list\", {q: $q}, {rows: []})\n"
+        "detail = Query(\"detail\", {id: @First(list.rows)}, {name: \"-\"})\n"
+        "root = Stack([Text(detail.name)])", *lib);
+    EXPECT(r.meta.errors.empty());
+    Store store;
+    store.initialize(r.stateDeclarations, Object());
+    ManualTools tools;
+    QueryManager qm(&tools);
+    EvalEnv env;
+    env.getState = [&](std::string_view n) { const Value* v = store.get(n); return v ? *v : Value(); };
+    env.resolveRef = [&](std::string_view n) { return qm.result(n); };
+    qm.evaluateStatements(r.queryStatements, env);
+    EXPECT(tools.calls.size() == 1 && tools.calls[0].tool == "list");          // detail waits
+    EXPECT(qm.isLoading("list") && qm.isLoading("detail"));
+    EXPECT_STR(json::write(qm.result("list")), "{\"rows\":[]}");
+    tools.complete(0, obj({{"rows", Value(Array{Value("r1")})}}));
+    EXPECT(tools.calls.size() == 2 && tools.calls[1].tool == "detail");
+    EXPECT_STR(json::write(tools.calls[1].args), "{\"id\":\"r1\"}");
+    tools.complete(1, obj({{"name", Value("Row one")}}));
+    EXPECT_STR(json::write(qm.result("detail")), "{\"name\":\"Row one\"}");
+    EXPECT(!qm.isAnyLoading());
+
+    store.set("$q", Value("b"));
+    qm.evaluateStatements(r.queryStatements, env);
+    EXPECT(tools.calls.size() == 3 && json::write(tools.calls[2].args) == "{\"q\":\"b\"}");
+    EXPECT_STR(json::write(qm.result("list")), "{\"rows\":[\"r1\"]}");  // previous result while refetching
+    store.set("$q", Value("c"));
+    qm.evaluateStatements(r.queryStatements, env);
+    // A second change while the first refetch is in flight forgets the last result (as
+    // lang-core does: the previous key is overwritten), so the defaults show until "c" lands.
+    tools.complete(2, obj({{"rows", Value(Array{Value("stale")})}}));         // for "b": discarded
+    EXPECT_STR(json::write(qm.result("list")), "{\"rows\":[]}");
+    tools.complete(3, obj({{"rows", Value(Array{Value("r9")})}}));
+    EXPECT_STR(json::write(qm.result("list")), "{\"rows\":[\"r9\"]}");
+    EXPECT(tools.calls.size() == 5 && json::write(tools.calls[4].args) == "{\"id\":\"r9\"}");  // reader re-runs
+
+    // Queries that read each other never run; the parser reports query-cycle.
+    const ParseResult cyc = parse("a = Query(\"list\", {x: b.v}, {})\nb = Query(\"list\", {x: a.v}, {})\nroot = Stack([])", *lib);
+    bool cycle = false;
+    for (const Error& e : cyc.meta.errors) cycle = cycle || e.code == "query-cycle";
+    EXPECT(cycle);
+    ManualTools cycleTools;
+    QueryManager cycleQm(&cycleTools);
+    cycleQm.evaluateStatements(cyc.queryStatements, env);
+    EXPECT(cycleTools.calls.empty());
+
+    // A missing tool: tool-not-found with the available tools, and the defaults stay.
+    const ParseResult missing = parse("x = Query(\"nope\", {}, {n: 1})\nroot = Stack([])", *lib);
+    ManualTools few;
+    QueryManager fewQm(&few);
+    fewQm.evaluateStatements(missing.queryStatements, env);
+    EXPECT(fewQm.errors().size() == 1 && fewQm.errors()[0].code == "tool-not-found" && fewQm.errors()[0].hint);
+    EXPECT_STR(json::write(fewQm.result("x")), "{\"n\":1}");
+
+    // A refresh interval runs the query again on tick().
+    std::int64_t now = 1000;
+    const ParseResult timed = parse("t = Query(\"list\", {}, {}, 5)\nroot = Stack([])", *lib);
+    ManualTools ticking;
+    QueryManager timedQm(&ticking, [&] { return now; });
+    timedQm.evaluateStatements(timed.queryStatements, env);
+    ticking.complete(0, Value(Object()));
+    EXPECT(timedQm.nextTimer() && *timedQm.nextTimer() == 6000);
+    timedQm.tick(5999);
+    EXPECT(ticking.calls.size() == 1);
+    timedQm.tick(6000);
+    EXPECT(ticking.calls.size() == 2);
+
+    // Section 6.2: a mutation runs only when fired, rejects a second run while loading, and
+    // resolves to {status, data, error}.
+    ManualTools saving;
+    QueryManager mq(&saving);
+    mq.registerMutations({{"save1", "save"}});
+    EXPECT_STR(json::write(*mq.mutationResult("save1")), "{\"status\":\"idle\"}");
+    int okCount = 0;
+    int failCount = 0;
+    mq.fireMutation("save1", obj({{"title", Value("x")}}), [&](bool ok) { (ok ? okCount : failCount)++; });
+    mq.fireMutation("save1", Value(Object()), [&](bool ok) { (ok ? okCount : failCount)++; });
+    EXPECT(failCount == 1 && saving.calls.size() == 1);
+    saving.complete(0, obj({{"id", Value(7.0)}}));
+    EXPECT(okCount == 1);
+    EXPECT_STR(json::write(*mq.mutationResult("save1")), "{\"status\":\"success\",\"data\":{\"id\":7}}");
+}
+
 // Behaviours of lang-core 1.3.1 that differ from the spec prose, reproduced on purpose (the
 // differential corpus is generated by lang-core). Listed in README.md.
 void referenceBehaviourTests(const std::shared_ptr<Library>& lib) {
@@ -302,6 +423,7 @@ int main() {
         streamingTests(lib);
         runtimeTests(lib);
         referenceBehaviourTests(lib);
+        queryManagerTests(lib);
     } else {
         g_failures.emplace_back("cannot load spec/fixtures/1.0/library.json");
     }

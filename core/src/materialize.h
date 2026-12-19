@@ -58,7 +58,8 @@ private:
 };
 
 /// Materializes a value position: elements, plain values, or `Expr` for runtime expressions.
-Value materializeValue(const AstPtr& node, MaterializeContext& ctx);
+/// `statementId` names the statement a component call is the whole value of.
+Value materializeValue(const AstPtr& node, MaterializeContext& ctx, const std::string* statementId = nullptr);
 
 /// Normalizes an expression for the evaluator: references inlined, component calls mapped.
 AstPtr materializeExpr(const AstPtr& node, MaterializeContext& ctx);

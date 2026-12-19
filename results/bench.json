@@ -2,28 +2,29 @@
   "library": "spec/libraries/openui-chat.spec.json",
   "chunking": "one code point per chunk",
   "build": "Release",
-  "repeat": 5,
+  "repeat": 7,
+  "statistic": "each chunk's fastest time over `repeat` streams, then median / p99 / max over chunks",
   "programs": [
     {
       "program": "dashboard.oui",
       "bytes": 1877,
       "chunks": 1877,
       "parse": {
-        "chunks": 9385,
-        "medianUs": 68,
-        "p99Us": 691.1,
-        "maxUs": 12906.3,
-        "totalMs": 999.0089000000027
+        "chunks": 1877,
+        "medianUs": 40.5,
+        "p99Us": 79.5,
+        "maxUs": 90.4,
+        "totalMs": 73.50039999999991
       },
       "render": {
-        "chunks": 9385,
-        "medianUs": 161.7,
-        "p99Us": 3108.6,
-        "maxUs": 52213.3,
-        "totalMs": 2370.6139000000085
+        "chunks": 1877,
+        "medianUs": 109.5,
+        "p99Us": 251.6,
+        "maxUs": 276.8,
+        "totalMs": 209.36509999999996
       },
-      "parseMsPerStream": 199.80178000000052,
-      "renderMsPerStream": 474.1227800000017,
+      "parseMsPerStream": 73.50039999999991,
+      "renderMsPerStream": 209.36509999999996,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     },
@@ -32,21 +33,21 @@
       "bytes": 1617,
       "chunks": 1617,
       "parse": {
-        "chunks": 8085,
-        "medianUs": 58.8,
-        "p99Us": 756.1,
-        "maxUs": 8737.4,
-        "totalMs": 773.790400000002
+        "chunks": 1617,
+        "medianUs": 36.9,
+        "p99Us": 68.1,
+        "maxUs": 82.8,
+        "totalMs": 56.29440000000002
       },
       "render": {
-        "chunks": 8085,
-        "medianUs": 73.7,
-        "p99Us": 2128.1,
-        "maxUs": 9008.1,
-        "totalMs": 1330.663499999999
+        "chunks": 1617,
+        "medianUs": 48.5,
+        "p99Us": 164.1,
+        "maxUs": 177.9,
+        "totalMs": 112.96769999999994
       },
-      "parseMsPerStream": 154.7580800000004,
-      "renderMsPerStream": 266.1326999999998,
+      "parseMsPerStream": 56.29440000000002,
+      "renderMsPerStream": 112.96769999999994,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     },
@@ -55,21 +56,21 @@
       "bytes": 1246,
       "chunks": 1245,
       "parse": {
-        "chunks": 6225,
-        "medianUs": 51.6,
-        "p99Us": 843.4,
-        "maxUs": 24890.6,
-        "totalMs": 576.9571
+        "chunks": 1245,
+        "medianUs": 34.6,
+        "p99Us": 64,
+        "maxUs": 68.1,
+        "totalMs": 39.59669999999999
       },
       "render": {
-        "chunks": 6225,
-        "medianUs": 109.5,
-        "p99Us": 1921.1,
-        "maxUs": 6800.2,
-        "totalMs": 1021.2270000000001
+        "chunks": 1245,
+        "medianUs": 76.2,
+        "p99Us": 133.3,
+        "maxUs": 150.2,
+        "totalMs": 85.15840000000001
       },
-      "parseMsPerStream": 115.39142,
-      "renderMsPerStream": 204.24540000000002,
+      "parseMsPerStream": 39.59669999999999,
+      "renderMsPerStream": 85.15840000000001,
       "rendersAtEnd": true,
       "parserErrorsAtEnd": 0
     }

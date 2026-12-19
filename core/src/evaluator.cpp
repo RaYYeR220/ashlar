@@ -414,7 +414,8 @@ private:
         ErrorList found;
         detail::CheckContext ctx;
         ctx.errors = &found;
-        detail::Checked checked = detail::validateSchemaValue(value, schema, name, path, ctx);
+        const detail::JsonPath base(path);
+        detail::Checked checked = detail::validateSchemaValue(value, schema, name, base, ctx);
         for (const Error& e : found) reportRuntime("@" + std::string(name) + ": " + e.message);
         if (checked.state == detail::Checked::State::Invalid || (strict && !found.empty())) return std::nullopt;
         if (checked.state == detail::Checked::State::Replaced) return checked.value;
