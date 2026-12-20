@@ -104,7 +104,7 @@ Every number below is read from `results/*.json` by `tools/readme/render.mjs`; n
 
 The differential corpus streams every fixture one character at a time and in random chunkings, every OpenUI Lang program found in the official repository, mutations a model could produce (truncation, reordering, stray brackets, fences, unicode, CRLF), programs generated from the component schemas, and <!--n:capture.calls-->144<!--/n--> real model answers with their recorded chunk boundaries. See [JUDGES.md](JUDGES.md) for a five-minute review path and [CLAIMS.md](CLAIMS.md) for the evidence behind each claim.
 
-**Found along the way:** the reference implementation itself does not always satisfy spec §4 ("at stream end, the result MUST equal a batch parse"). Three minimal repros are in `core/README.md`; Ashlar reproduces the reference's behaviour so the comparison stays exact.
+**Found along the way:** the reference implementation itself does not always satisfy spec §4 ("at stream end, the result MUST equal a batch parse"). Three minimal repros are in `core/README.md` and reported upstream as [thesysdev/openui#2029](https://github.com/thesysdev/openui/issues/2029); Ashlar reproduces the reference's behaviour so the comparison stays exact.
 
 ## Monid
 
