@@ -79,6 +79,11 @@ TOptional<FAshlarReplayRecord> FAshlarReplayRecord::FromJson(const TSharedPtr<FJ
 	Json->TryGetStringField(TEXT("after"), Record.After);
 	Json->TryGetNumberField(TEXT("order"), Record.Order);
 	Json->TryGetStringField(TEXT("monidSource"), Record.MonidSource);
+	double PlaybackSpeed = 1.0;
+	if (Json->TryGetNumberField(TEXT("playbackSpeed"), PlaybackSpeed) && PlaybackSpeed > 0.0)
+	{
+		Record.PlaybackSpeed = static_cast<float>(PlaybackSpeed);
+	}
 	Json->TryGetNumberField(TEXT("ttftMs"), Record.TtftMs);
 	Json->TryGetNumberField(TEXT("totalMs"), Record.TotalMs);
 	for (int32 Index = 0; Index < Chunks->Num(); ++Index)
@@ -148,7 +153,7 @@ TOptional<FAshlarReplayRecord> FAshlarReplayRecord::FromJson(const TSharedPtr<FJ
 	}
 
 	static const TSet<FString> Known = { TEXT("id"), TEXT("user"), TEXT("library"), TEXT("model"), TEXT("after"), TEXT("order"),
-		TEXT("monidSource"), TEXT("ttftMs"), TEXT("totalMs"), TEXT("chunks"), TEXT("deltaTimesMs"), TEXT("toolRounds"), TEXT("monid") };
+		TEXT("monidSource"), TEXT("playbackSpeed"), TEXT("ttftMs"), TEXT("totalMs"), TEXT("chunks"), TEXT("deltaTimesMs"), TEXT("toolRounds"), TEXT("monid") };
 	Record.Extra = MakeShared<FJsonObject>();
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Json->Values)
 	{
@@ -190,6 +195,7 @@ TSharedRef<FJsonObject> FAshlarReplayRecord::ToJson() const
 	if (!After.IsEmpty()) Json->SetStringField(TEXT("after"), After);
 	if (Order != 100) Json->SetNumberField(TEXT("order"), Order);
 	if (!MonidSource.IsEmpty()) Json->SetStringField(TEXT("monidSource"), MonidSource);
+	if (PlaybackSpeed != 1.f) Json->SetNumberField(TEXT("playbackSpeed"), PlaybackSpeed);
 	if (Extra.IsValid())
 	{
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Extra->Values)
@@ -430,7 +436,7 @@ void FAshlarReplayPlayer::Start(const FAshlarReplayRecord& InRecord, float InSpe
 {
 	Cancel();
 	Record = InRecord;
-	Speed = FMath::Max(0.05f, InSpeed);
+	Speed = FMath::Max(0.05f, InSpeed * Record.PlaybackSpeed);
 	ElapsedMs = 0.0;
 	NextChunk = 0;
 	NextRound = 0;

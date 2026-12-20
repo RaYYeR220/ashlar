@@ -90,9 +90,18 @@ Scripted screenshots of every money shot, with a frame-time sample:
 ```
 
 `-AshlarSteps` takes the director's steps separated by `;`: `play:<replay>[@speed]`,
-`camera:<shot>[@seconds]`, `hud:show|hide`, `press:<label>`, `wait:<s>`, `idle` (until nothing
-streams), `reset`, `exec:<console command>`, `shot:<name>`, `perf:<seconds>` (frame, game, render
-and GPU time to the log and `perf.txt`).
+`ask:<prompt>` (as if typed into the chat and sent), `camera:<shot>[@seconds]`, `hud:show|hide`,
+`press:<label>`, `type:<text>` (waits for the first text field of the latest answer, clicks it and
+types the text a character every 0.12 s, all through Slate's input routing, so it can run while
+the answer streams), `wait:<s>`, `idle` (until nothing streams), `reset`, `exec:<console command>`,
+`shot:<name>`, `perf:<seconds>` (frame, game, render and GPU time to the log and `perf.txt`).
+
+Typing while an answer streams, scripted (`hero-creation` plays at a quarter of its recorded pace,
+its `playbackSpeed`):
+
+```powershell
+& $ue AshlarDemo\AshlarDemo.uproject -game -windowed -ResX=1600 -ResY=900 -AshlarProvider=replay -AshlarShots=..\Saved\Shots -AshlarSteps="play:hero-creation;type:Kestrel;shot:hero-typing;idle;shot:hero-done"
+```
 
 ## How the level is made
 

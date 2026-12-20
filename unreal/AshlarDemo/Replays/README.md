@@ -26,8 +26,9 @@ oracle (`@openuidev/lang-core` 1.3.1).
 | `monid-lantern-3d.json` | unreal | claude-haiku-5-5 | Monid discover (3 searches) + inspect, a text-to-3D Mutation behind Generate, ModelPreview, @PlaceInWorld |
 | `monid-news-search.json` | unreal | claude-haiku-5-5 | TinyFish free web search through Monid; the free tier is rate limited and the run fails over to the regular endpoint |
 | `editor-level-overview.json` | editor | claude-haiku-5-5 | editor_level_stats + editor_list_actors on the template level, a chart and a table with focus buttons (Mutation) |
+| `hero-creation.json` | unreal | claude-haiku-5-5 | character creation: a hero name input first, then class option cards, a stats table and a bar chart; no tool calls. Plays at a quarter of its recorded pace (`playbackSpeed` 0.25) so there is time to type into the name field while the rest streams in |
 
-The `monid-*` and `editor-*` files are whole conversation turns recorded by the plugin
+The `monid-*`, `editor-*` and `hero-creation` files are whole conversation turns recorded by the plugin
 (`Ashlar.Capture`, `-AshlarEditorCapture`) with the system prompt the plugin builds. Their Monid
 run responses are samples (`"monidSource": "sample"`, written by `tools/replays/monid_samples.py`
 to the shapes of Monid's API reference) because no Monid key was available when they were
@@ -57,5 +58,6 @@ One JSON object per file:
 | `monidSource` | `live` (recorded) or `sample` |
 | `after` | the replay this one follows (answers only right after that answer) |
 | `order` | suggestion order (lower first; negative hides it) |
+| `playbackSpeed` | playback speed of this replay, multiplied with the player's (1 when absent); `deltaTimesMs` stay as recorded |
 
 Several chunks can share a timestamp: the endpoint sent their events in one network read.

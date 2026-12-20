@@ -62,6 +62,8 @@ Engine\Extras\Redist\en-us\UEPrereqSetup_x64.exe once.
 
 No key or network is needed: without a model key the chat answers from recorded model
 streams (Replay mode, labelled in the chat header). Click a suggestion chip to play one.
+The chip that begins "Character creation screen for a fantasy RPG" plays at a quarter of its
+recorded pace: click into its Hero Name field and type while the rest of the answer streams in.
 To talk to a live model instead, set THESYS_API_KEY (OpenUI Gateway) or VENICE_API_KEY
 (OpenAI-compatible endpoint) before starting the game; -AshlarProvider=replay forces replays.
 

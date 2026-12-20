@@ -15,6 +15,8 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/UserInterfaceSettings.h"
 #include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "InputCoreTypes.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
@@ -26,6 +28,7 @@
 #include "Misc/Paths.h"
 #include "RHI.h"
 #include "SAshlarChatPanel.h"
+#include "SAshlarSurface.h"
 #include "ShaderCompiler.h"
 #include "Theme/AshlarStyle.h"
 #include "UnrealClient.h"
@@ -587,6 +590,72 @@ void AAshlarAssistantGameMode::HandleHostEvent(const FAshlarHostEvent& Event, bo
 	UE_LOG(LogAshlarAssistant, Display, TEXT("Placed %s: %s"), *Url, Actor ? *Actor->GetName() : TEXT("failed"));
 }
 
+bool AAshlarAssistantGameMode::TypeIntoAnswer(const FString& Text, float DeltaTime)
+{
+	if (StepClock <= DeltaTime)
+	{
+		TypedChars = INDEX_NONE;
+	}
+	FSlateApplication& App = FSlateApplication::Get();
+	if (TypedChars == INDEX_NONE)
+	{
+		// The first text field of the latest answer, once it has streamed in and been laid out.
+		TSharedPtr<SWidget> Field;
+		const TArray<FAshlarTurn>& Turns = Conversation->GetTurns();
+		for (int32 Turn = Turns.Num() - 1; Turn >= 0 && !Field.IsValid(); --Turn)
+		{
+			if (Turns[Turn].bUser)
+			{
+				continue;
+			}
+			if (const TSharedPtr<SAshlarSurface> Surface = Panel->GetSurface(Turn))
+			{
+				TFunction<TSharedPtr<SWidget>(const TSharedRef<SWidget>&)> Find = [&Find](const TSharedRef<SWidget>& Widget) -> TSharedPtr<SWidget>
+				{
+					if (Widget->GetType() == FName("SAshlarTextInput"))
+					{
+						return Widget;
+					}
+					FChildren* Children = Widget->GetChildren();
+					for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
+					{
+						if (TSharedPtr<SWidget> Found = Find(Children->GetChildAt(Index)))
+						{
+							return Found;
+						}
+					}
+					return nullptr;
+				};
+				Field = Find(Surface.ToSharedRef());
+			}
+			break;
+		}
+		if (!Field.IsValid() || Field->GetTickSpaceGeometry().GetLocalSize().X < 1.f)
+		{
+			return StepClock > 60.f;
+		}
+		// Click it where it is on screen, through Slate's own input routing (hit test, focus, caret).
+		const FVector2D Center = Field->GetTickSpaceGeometry().GetAbsolutePositionAtCoordinates(FVector2D(0.5, 0.5));
+		const TSharedPtr<SWindow> Window = App.FindWidgetWindow(Field.ToSharedRef());
+		const uint32 User = App.GetUserIndexForMouse();
+		App.ProcessMouseButtonDownEvent(Window.IsValid() ? Window->GetNativeWindow() : nullptr, FPointerEvent(User, FSlateApplication::CursorPointerIndex,
+			Center, Center, TSet<FKey>({ EKeys::LeftMouseButton }), EKeys::LeftMouseButton, 0.f, FModifierKeysState()));
+		App.ProcessMouseButtonUpEvent(FPointerEvent(User, FSlateApplication::CursorPointerIndex,
+			Center, Center, TSet<FKey>(), EKeys::LeftMouseButton, 0.f, FModifierKeysState()));
+		UE_LOG(LogAshlarAssistant, Display, TEXT("Type: clicked the field at %.0f,%.0f"), Center.X, Center.Y);
+		TypedChars = 0;
+		TypeStartClock = StepClock;
+		return false;
+	}
+	// A character every 0.12 s, as a person types.
+	const int32 Due = FMath::Min(Text.Len(), FMath::FloorToInt((StepClock - TypeStartClock) / 0.12f));
+	while (TypedChars < Due)
+	{
+		App.ProcessKeyCharEvent(FCharacterEvent(Text[TypedChars++], FModifierKeysState(), App.GetUserIndexForKeyboard(), false));
+	}
+	return TypedChars >= Text.Len();
+}
+
 bool AAshlarAssistantGameMode::IsAnswering() const
 {
 	return (Conversation.IsValid() && Conversation->IsBusy()) || (Stage.IsValid() && Stage->IsStreaming());
@@ -630,6 +699,10 @@ bool AAshlarAssistantGameMode::TickScript(float DeltaTime)
 	else if (Verb == TEXT("press"))
 	{
 		Press(Argument);
+	}
+	else if (Verb == TEXT("type"))
+	{
+		bDone = TypeIntoAnswer(Argument, DeltaTime);
 	}
 	else if (Verb == TEXT("camera"))
 	{

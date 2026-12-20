@@ -66,6 +66,8 @@ private:
 	FVector NextPlacement();
 	void StartSteps(const TArray<FString>& Commands);
 	bool TickScript(float DeltaTime);
+	/** The type: step: clicks the first text field of the latest answer and types Text into it. */
+	bool TypeIntoAnswer(const FString& Text, float DeltaTime);
 	bool IsAnswering() const;
 	float GetHudWidth() const;
 
@@ -100,6 +102,9 @@ private:
 	float StepClock = 0.f;
 	FString ShotDirectory;
 	FTSTicker::FDelegateHandle ScriptTicker;
+	/** type:<text>: characters typed so far (INDEX_NONE until the field is clicked), and when it was. */
+	int32 TypedChars = INDEX_NONE;
+	float TypeStartClock = 0.f;
 
 	/** perf:<seconds> samples. */
 	int32 PerfFrames = 0;

@@ -194,6 +194,23 @@ bool FAshlarChatReplayTimingTest::RunTest(const FString&)
 		TestTrue(TEXT("chunks share a read"), Times.Num() == 4 && Times[1] == Times[2] && Times[1] >= 100.0 && Times[1] < 100.0 + Frame + 0.001);
 		TestTrue(TEXT("last chunk on time"), Times.Num() == 4 && Times[3] >= 900.0 && Times[3] < 900.0 + Frame + 0.001);
 	}
+
+	// A record's own playback speed multiplies the player's: at 0.5 the stream takes twice as long
+	// on the wall clock, and the recorded times are not changed.
+	FAshlarReplayRecord Slow = Record;
+	Slow.PlaybackSpeed = 0.5f;
+	const TSharedRef<FAshlarReplayPlayer> Player = MakeShared<FAshlarReplayPlayer>();
+	bool bFinished = false;
+	Player->OnFinished.BindLambda([&]() { bFinished = true; });
+	Player->Start(Slow, 1.f, true);
+	int32 Frames = 0;
+	while (!bFinished && Frames < 400)
+	{
+		Player->Advance(0.01);
+		++Frames;
+	}
+	TestTrue(TEXT("half speed: the last chunk at 1.8 s"), bFinished && Frames >= 180 && Frames <= 181);
+	TestEqual(TEXT("recorded times untouched"), Slow.DeltaTimesMs.Last(), 900.0);
 	return true;
 }
 
@@ -228,6 +245,9 @@ bool FAshlarChatReplayMatchTest::RunTest(const FString&)
 	Full.Monid.Add({ TEXT("POST"), TEXT("/v1/run"), TEXT("sft"), TEXT("/free/x"), 200, TEXT("{\"runId\":\"r1\",\"status\":\"COMPLETED\"}"), 120.0 });
 	const TOptional<FAshlarReplayRecord> Back = FAshlarReplayRecord::FromJson(Full.ToJson());
 	TestTrue(TEXT("round trip"), Back.IsSet() && Back->Program() == TEXT("ab") && Back->Monid.Num() == 1 && Back->Monid[0].Endpoint == TEXT("/free/x"));
+	Full.PlaybackSpeed = 0.25f;
+	const TOptional<FAshlarReplayRecord> Slowed = FAshlarReplayRecord::FromJson(Full.ToJson());
+	TestTrue(TEXT("playback speed round trip"), Slowed.IsSet() && Slowed->PlaybackSpeed == 0.25f);
 	return true;
 }
 

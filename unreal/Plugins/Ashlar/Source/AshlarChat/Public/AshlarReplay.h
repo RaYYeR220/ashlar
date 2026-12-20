@@ -53,6 +53,11 @@ struct ASHLARCHAT_API FAshlarReplayRecord
 	int32 Order = 100;
 	/** Where the Monid responses came from ("live" when recorded, "sample" when written from the API reference). */
 	FString MonidSource;
+	/**
+	 * Playback speed of this replay, multiplied with the player's speed (1: as recorded). The
+	 * recorded times stay untouched; a slower replay leaves time to interact while it streams.
+	 */
+	float PlaybackSpeed = 1.f;
 
 	TArray<FString> Chunks;
 	TArray<double> DeltaTimesMs;
@@ -108,7 +113,7 @@ DECLARE_DELEGATE_OneParam(FOnAshlarReplayDelta, const FString& /*Chunk*/);
 
 /**
  * Plays one record on the recorded clock: each tool round at its AtMs, each chunk at its
- * DeltaTimesMs (divided by the speed), then OnFinished. Drives itself from the core ticker,
+ * DeltaTimesMs (divided by the speed times the record's PlaybackSpeed), then OnFinished. Drives itself from the core ticker,
  * or from Advance() when bManualClock is set (tests).
  */
 class ASHLARCHAT_API FAshlarReplayPlayer : public TSharedFromThis<FAshlarReplayPlayer>

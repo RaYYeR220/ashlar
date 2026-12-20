@@ -755,6 +755,12 @@ void SAshlarChatPanel::RefreshChrome()
 
 void SAshlarChatPanel::ScrollToEndSoon()
 {
+	// Following the stream would carry a field the user is typing into (in an answer that is
+	// still arriving) out of view; while one has keyboard focus, the messages stay where they are.
+	if (Scroll.IsValid() && Scroll->HasFocusedDescendants())
+	{
+		return;
+	}
 	if (Scroll.IsValid() && Scroll->GetScrollOffsetOfEnd() - Scroll->GetScrollOffset() < 160.f)
 	{
 		Scroll->ScrollToEnd();
