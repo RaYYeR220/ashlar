@@ -1,5 +1,6 @@
 #include "AshlarModelLoader.h"
 
+#include "AshlarSettings.h"
 #include "Async/Async.h"
 #include "Engine/Texture2D.h"
 #include "HttpModule.h"
@@ -62,6 +63,15 @@ FString FAshlarModelLoader::ResolveLocalPath(const FString& Url)
 		const FString Name = FPaths::GetCleanFilename(Url.Mid(Sample.Len()));
 		const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Ashlar"));
 		return Plugin.IsValid() ? Plugin->GetBaseDir() / TEXT("Resources") / TEXT("Models") / Name : FString();
+	}
+	// A file stored with the replays (a model a recorded run made): ashlar-replay://assets/<file>.
+	static const FString Replay = TEXT("ashlar-replay://");
+	if (Url.StartsWith(Replay))
+	{
+		const FString Relative = Url.Mid(Replay.Len());
+		const FString Configured = GetDefault<UAshlarSettings>()->ReplayDirectory;
+		const FString Directory = FPaths::IsRelative(Configured) ? FPaths::ProjectDir() / Configured : Configured;
+		return Relative.Contains(TEXT("..")) ? Directory / TEXT("invalid") : Directory / Relative;
 	}
 	if (Url.StartsWith(TEXT("file:///")))
 	{

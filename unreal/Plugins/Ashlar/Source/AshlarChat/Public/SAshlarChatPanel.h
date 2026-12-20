@@ -55,6 +55,11 @@ public:
 	 * would (scripted demos and screenshots). False when there is none.
 	 */
 	bool PressButton(const FString& Label);
+	/**
+	 * Picks an option in the first Select of the latest answer, as a click in its menu would:
+	 * by value or label, or "#2" for the third option. False when there is none.
+	 */
+	bool PickOption(const FString& Choice);
 	/** Scrolls the conversation to its end. */
 	void ScrollToBottom();
 

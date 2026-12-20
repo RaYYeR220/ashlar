@@ -69,8 +69,10 @@ public:
 	double GetSpentUsd() const { return Client->GetSpentUsd(); }
 	double GetBudgetUsd() const { return Client->GetSessionBudgetUsd(); }
 	double GetRemainingUsd() const { return Client->GetRemainingUsd(); }
-	/** Exchanges recorded by a live session (for saving it as a replay). */
+	/** Run exchanges (POST /v1/run, GET /v1/runs/{id}) recorded by a live session, for saving it as a replay. */
 	TArray<FAshlarReplayExchange> GetRecordedExchanges() const;
+	/** Runs sent and not finished yet. */
+	int32 GetRunsInFlight() const;
 
 	/** A cached endpoint card ("provider endpoint"), if discover or inspect returned it. */
 	const FAshlarMonidEndpoint* FindCard(const FString& Provider, const FString& Endpoint) const;

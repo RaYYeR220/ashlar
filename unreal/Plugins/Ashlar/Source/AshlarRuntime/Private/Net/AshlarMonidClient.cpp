@@ -49,6 +49,65 @@ namespace AshlarMonid
 		}
 	}
 
+	static FString FormatUsd(double Usd)
+	{
+		return Usd >= 0.01 || Usd == 0.0 ? FString::Printf(TEXT("$%.2f"), Usd) : FString::Printf(TEXT("$%.5f"), Usd);
+	}
+
+	/**
+	 * Tiered and matrix prices ({tiers|variants: [{label, when: {field: value}, price}]}) as
+	 * lines a model can choose by: "Texture: $0.10 when texture=true".
+	 */
+	static TArray<FString> PriceOptions(const TSharedPtr<FJsonObject>& Price)
+	{
+		TArray<FString> Out;
+		for (const TCHAR* Field : { TEXT("tiers"), TEXT("variants") })
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
+			if (!Price->TryGetArrayField(Field, Items))
+			{
+				continue;
+			}
+			for (const TSharedPtr<FJsonValue>& Item : *Items)
+			{
+				const TSharedPtr<FJsonObject> Option = Item.IsValid() ? Item->AsObject() : nullptr;
+				if (!Option.IsValid())
+				{
+					continue;
+				}
+				FString Label;
+				Option->TryGetStringField(TEXT("label"), Label);
+				const TSharedPtr<FJsonObject>* OptionPrice = nullptr;
+				const double Usd = Option->TryGetObjectField(TEXT("price"), OptionPrice) && OptionPrice->IsValid()
+					? FAshlarMonidClient::ParseMoneyUsd((*OptionPrice)->TryGetField(TEXT("amount"))) : 0.0;
+				TArray<FString> When;
+				const TSharedPtr<FJsonObject>* Conditions = nullptr;
+				if (Option->TryGetObjectField(TEXT("when"), Conditions) && Conditions->IsValid())
+				{
+					for (const TPair<FString, TSharedPtr<FJsonValue>>& Condition : (*Conditions)->Values)
+					{
+						FString Value;
+						if (Condition.Value.IsValid() && !Condition.Value->TryGetString(Value))
+						{
+							bool bFlag = false;
+							double Number = 0.0;
+							Value = Condition.Value->TryGetBool(bFlag) ? (bFlag ? TEXT("true") : TEXT("false"))
+								: Condition.Value->TryGetNumber(Number) ? FString::SanitizeFloat(Number) : TEXT("...");
+						}
+						When.Add(Condition.Key + TEXT("=") + Value);
+					}
+				}
+				Out.Add(FString::Printf(TEXT("%s%s%s"), Label.IsEmpty() ? TEXT("") : *(Label + TEXT(": ")), *FormatUsd(Usd),
+					When.Num() > 0 ? *(TEXT(" when ") + FString::Join(When, TEXT(", "))) : TEXT("")));
+				if (Out.Num() >= 16)
+				{
+					return Out;
+				}
+			}
+		}
+		return Out;
+	}
+
 	/** A run body (runId + status), as opposed to an error body. */
 	static bool IsRunBody(const TSharedPtr<FJsonObject>& Json)
 	{
@@ -151,6 +210,11 @@ FAshlarMonidEndpoint FAshlarMonidClient::ParseEndpoint(const TSharedPtr<FJsonObj
 			Json->TryGetStringField(TEXT("summary"), Out.Description);
 		}
 	}
+	Json->TryGetStringField(TEXT("summary"), Out.Summary);
+	if (Out.Summary == Out.Description)
+	{
+		Out.Summary.Reset();
+	}
 	Json->TryGetNumberField(TEXT("score"), Out.Score);
 	Json->TryGetStringArrayField(TEXT("tags"), Out.Tags);
 	Json->TryGetStringArrayField(TEXT("categories"), Out.Categories);
@@ -163,6 +227,7 @@ FAshlarMonidEndpoint FAshlarMonidClient::ParseEndpoint(const TSharedPtr<FJsonObj
 	{
 		(*Price)->TryGetStringField(TEXT("type"), Out.PriceType);
 		Out.PriceUsd = ParseMoneyUsd((*Price)->TryGetField(TEXT("amount")));
+		Out.PriceOptions = AshlarMonid::PriceOptions(*Price);
 	}
 
 	const TSharedPtr<FJsonObject>* Offer = nullptr;
@@ -446,6 +511,7 @@ void FAshlarMonidClient::Run(const FAshlarMonidRunRequest& Request, TFunction<vo
 	}
 
 	ReservedUsd += Receipt.MaxCostUsd;
+	++RunsInFlight;
 
 	const TSharedRef<FJsonObject> Input = MakeShared<FJsonObject>();
 	if (Request.Body.IsValid()) Input->SetObjectField(TEXT("body"), Request.Body);
@@ -474,6 +540,9 @@ void FAshlarMonidClient::Run(const FAshlarMonidRunRequest& Request, TFunction<vo
 
 	FAshlarHttpRequest Http = MakeRequest(TEXT("POST"), TEXT("/v1/run"), Body, Receipt.Tenant);
 	Http.Headers.Add(TEXT("Idempotency-Key"), State->Request.IdempotencyKey);
+	// Monid holds a synchronous run open until the provider answers (the free Reddit tools take
+	// 10-17 s), so the run request gets a longer timeout than discover and inspect.
+	Http.TimeoutSeconds = FMath::Max(Config.RequestTimeoutSeconds, Config.RunTimeoutSeconds);
 
 	const TWeakPtr<FAshlarMonidClient> WeakThis = AsShared();
 	Transport->Send(Http, [WeakThis, State](const FAshlarHttpResponse& Response)
@@ -596,6 +665,7 @@ void FAshlarMonidClient::Poll(TSharedRef<FRunState> State)
 void FAshlarMonidClient::FinishRun(TSharedRef<FRunState> State, FAshlarMonidRunResult Result, double ChargedUsd)
 {
 	ReservedUsd = FMath::Max(0.0, ReservedUsd - State->Receipt.MaxCostUsd);
+	RunsInFlight = FMath::Max(0, RunsInFlight - 1);
 	SpentUsd += FMath::Max(0.0, ChargedUsd);
 
 	Result.Receipt.CostUsd = ChargedUsd;

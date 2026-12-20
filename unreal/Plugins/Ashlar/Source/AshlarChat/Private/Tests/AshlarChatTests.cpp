@@ -1,5 +1,6 @@
 // Conversation, replay and Monid tool tests. Everything runs on recorded or scripted data except
-// Ashlar.Chat.Live.Venice, which streams one real answer when VENICE_API_KEY is set.
+// Ashlar.Chat.Live.Venice, which streams one real answer when VENICE_API_KEY is set, and
+// Ashlar.Chat.Live.Monid, which runs one free endpoint when MONID_API_KEY is set.
 
 #include "AshlarChat.h"
 #include "AshlarConversation.h"
@@ -9,6 +10,7 @@
 #include "HAL/PlatformMisc.h"
 #include "Interfaces/IPluginManager.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "SAshlarSurface.h"
 #include "Tests/AutomationCommon.h"
@@ -600,6 +602,127 @@ bool FAshlarChatMonidReplayTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidInputRoutingTest, "Ashlar.Chat.Monid.InputRouting", TestFlags)
+bool FAshlarChatMonidInputRoutingTest::RunTest(const FString&)
+{
+	// TinyFish's free search is a GET: its fields are queryParams (inspect says so). A program
+	// writes them flat; they go to input.queryParams. Monid rejects the same fields in body with
+	// 400 VALIDATION_FAILED (recorded 2026-12-20), and a rejected request never fails over.
+	const TSharedRef<FScriptedTransport> Transport = MakeShared<FScriptedTransport>();
+	Transport->Reply(200, TEXT(R"({"provider":"tinyfish","endpoint":"/free/search","method":"GET","description":"Search the live web.",)")
+		TEXT(R"("input":{"queryParams":{"type":"object","properties":{"query":{"type":"string"},"domain_type":{"type":"string"}},"required":["query"]}},)")
+		TEXT(R"("price":{"type":"PER_CALL","amount":{"value":0,"currency":"USD"}},"offer":{"label":"Free tier","regularEndpoint":"/search","limits":"30/min"},"tags":["free"]})"));
+	Transport->Reply(400, TEXT(R"({"code":400,"message":"Invalid input for /free/search: queryParams.query: Invalid input: expected string, received undefined.","errorCode":"VALIDATION_FAILED"})"));
+	const TSharedRef<FAshlarMonidTools> Monid = MakeMonid(Transport);
+	TestTrue(TEXT("inspected"), CallNow(*Monid, TEXT("monid_inspect"), TEXT("{\"provider\":\"tinyfish\",\"endpoint\":\"/free/search\"}"), 1)->bOk);
+	const TOptional<FAshlarToolOutcome> Result = CallNow(*Monid, TEXT("monid_run"),
+		TEXT("{\"provider\":\"tinyfish\",\"endpoint\":\"/free/search\",\"input\":{\"query\":\"Unreal Engine 5.8 news\",\"domain_type\":\"news\"}}"));
+	if (TestEqual(TEXT("inspect and one run, no failover"), Transport->Sent.Num(), 2))
+	{
+		TestTrue(TEXT("flat fields sent as queryParams"), Transport->Sent[1].Body.Contains(TEXT("\"input\":{\"queryParams\":{\"query\":\"Unreal Engine 5.8 news\",\"domain_type\":\"news\"}}")));
+	}
+	TestTrue(TEXT("rejection reported"), Result.IsSet() && !Result->bOk && Result->Error.Contains(TEXT("VALIDATION_FAILED")));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatMonidLiveReplaysTest, "Ashlar.Chat.Monid.LiveReplays", TestFlags)
+bool FAshlarChatMonidLiveReplaysTest::RunTest(const FString&)
+{
+	// The replays recorded against api.monid.ai: every run they recorded plays back through the
+	// real client and tools (receipts, rows, a generated model), and no file carries a key.
+	FString Directory = FPaths::ProjectDir() / TEXT("Replays");
+	if (const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Ashlar")); Plugin.IsValid() && !FPaths::DirectoryExists(Directory))
+	{
+		Directory = Plugin->GetBaseDir() / TEXT("Resources/TestData/unreal/AshlarDemo/Replays");
+	}
+	FAshlarReplayLibrary Library;
+	Library.LoadDirectory(Directory);
+	int32 Live = 0;
+	int32 Runs = 0;
+	for (const FAshlarReplayRecord& Record : Library.GetRecords())
+	{
+		FString Text;
+		FFileHelper::LoadFileToString(Text, *Record.File);
+		// Monid's hints in a run body name the header with a placeholder ("Bearer <API_KEY>"); a real key never appears.
+		TestFalse(FString::Printf(TEXT("%s: no API key"), *Record.Id), Text.Contains(TEXT("monid_live_")) || Text.Contains(TEXT("Bearer monid")) || Text.Contains(TEXT("\"Authorization\"")));
+		if (Record.MonidSource != TEXT("live"))
+		{
+			continue;
+		}
+		++Live;
+		for (const FAshlarReplayExchange& Exchange : Record.Monid)
+		{
+			if (Exchange.Method != TEXT("POST") || Exchange.Path != TEXT("/v1/run"))
+			{
+				continue;
+			}
+			++Runs;
+			const TSharedPtr<FJsonObject> Recorded = AshlarJson::ParseObject(Exchange.Body);
+			FString RecordedRunId;
+			if (Recorded.IsValid())
+			{
+				Recorded->TryGetStringField(TEXT("runId"), RecordedRunId);
+			}
+			TestFalse(FString::Printf(TEXT("%s: not a sample run"), *Record.Id), RecordedRunId.Contains(TEXT("SAMPLE")));
+
+			FAshlarMonidToolsConfig Config;
+			Config.bReplay = true;
+			Config.Tenant = TEXT("player-replay");
+			Config.Transport = MakeShared<FAshlarReplayHttpTransport>(Record.Monid, 1.f, true);
+			const TSharedRef<FAshlarMonidTools> Monid = FAshlarMonidTools::Create(Config);
+			TArray<FAshlarMonidReceipt> Receipts;
+			Monid->OnReceipt().AddLambda([&Receipts](int32, const FAshlarMonidReceipt& Receipt) { Receipts.Add(Receipt); });
+
+			const TSharedRef<FJsonObject> Call = MakeShared<FJsonObject>();
+			Call->SetStringField(TEXT("provider"), Exchange.Provider);
+			Call->SetStringField(TEXT("endpoint"), Exchange.Endpoint);
+			if (const TSharedPtr<FJsonObject> Input = AshlarJson::ParseObject(Exchange.RequestInput))
+			{
+				Call->SetObjectField(TEXT("input"), Input);
+			}
+			const TOptional<FAshlarToolOutcome> Result = CallNow(*Monid, TEXT("monid_run"), *AshlarJson::Write(Call));
+			const FString What = FString::Printf(TEXT("%s: %s %s %s"), *Record.Id, *Exchange.Provider, *Exchange.Endpoint, *Exchange.RequestInput);
+			if (!TestTrue(What + TEXT(" plays back"), Result.IsSet() && Receipts.Num() > 0))
+			{
+				continue;
+			}
+			const FAshlarMonidReceipt& Receipt = Receipts.Last();
+			if (!Result->bOk)
+			{
+				AddInfo(What + TEXT(" was recorded failing: ") + Result->Error);
+				continue;
+			}
+			TestTrue(What + TEXT(" receipt"), Receipt.IsCompleted() && !Receipt.RunId.IsEmpty() && Receipt.CostUsd >= 0.0);
+			const TSharedPtr<FJsonObject> Data = Result->Data.IsValid() ? Result->Data->AsObject() : nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
+			FString ModelUrl;
+			const bool bRows = Data.IsValid() && Data->TryGetArrayField(TEXT("rows"), Rows) && Rows->Num() > 0;
+			const bool bModel = Data.IsValid() && Data->TryGetStringField(TEXT("modelUrl"), ModelUrl) && !ModelUrl.IsEmpty();
+			TestTrue(What + TEXT(" has rows or a model"), bRows || bModel);
+			if (bRows)
+			{
+				// {"author": {"handle": "x"}} reads as "x" in rows.
+				const TSharedPtr<FJsonObject> First = (*Rows)[0]->AsObject();
+				const TSharedPtr<FJsonObject>* Author = nullptr;
+				TestFalse(What + TEXT(" single-value objects flattened"), First.IsValid() && First->TryGetObjectField(TEXT("author"), Author) && (*Author)->Values.Num() == 1);
+			}
+			if (bModel)
+			{
+				// Signed download links expire; the replay points at the file the run made, stored with the replays.
+				TestTrue(What + TEXT(" model stored with the replays"), ModelUrl.StartsWith(TEXT("ashlar-replay://assets/")));
+				const FString File = Directory / ModelUrl.Mid(FCString::Strlen(TEXT("ashlar-replay://")));
+				if (!FPaths::FileExists(File))
+				{
+					AddInfo(FString::Printf(TEXT("%s is not in this checkout (it ships in the demo build)"), *FPaths::GetCleanFilename(File)));
+				}
+			}
+		}
+	}
+	TestTrue(TEXT("live Monid replays"), Live >= 1 && Runs >= 1);
+	AddInfo(FString::Printf(TEXT("%d live Monid replays, %d recorded runs played back"), Live, Runs));
+	return true;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Live (skipped without a key)
 
@@ -654,5 +777,72 @@ bool FAshlarChatLiveTest::RunTest(const FString&)
 	Conversation->OnAssistantDelta.AddLambda([Surface](int32, const FString& Chunk) { Surface->AppendChunk(Chunk); });
 	Conversation->Send(TEXT("A compact shop panel: three potions with prices in gold in a table, and a Buy button."));
 	ADD_LATENT_AUTOMATION_COMMAND(FAshlarWaitForConversation(Conversation, Surface, this, FPlatformTime::Seconds()));
+	return true;
+}
+
+DEFINE_LATENT_AUTOMATION_COMMAND_THREE_PARAMETER(FAshlarWaitForMonid, TSharedPtr<TOptional<FAshlarToolOutcome>>, Outcome, FAutomationTestBase*, Test, double, StartSeconds);
+bool FAshlarWaitForMonid::Update()
+{
+	if (!Outcome->IsSet() && FPlatformTime::Seconds() - StartSeconds < 60.0)
+	{
+		return false;
+	}
+	const TSharedPtr<FJsonObject> Data = Outcome->IsSet() && (*Outcome)->bOk && (*Outcome)->Data.IsValid() ? (*Outcome)->Data->AsObject() : nullptr;
+	Test->TestTrue(TEXT("free run completed"), Data.IsValid());
+	if (Data.IsValid())
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
+		const TSharedPtr<FJsonObject>* Receipt = nullptr;
+		Test->TestTrue(TEXT("rows"), Data->TryGetArrayField(TEXT("rows"), Rows) && Rows->Num() > 0);
+		Test->TestTrue(TEXT("receipt"), Data->TryGetObjectField(TEXT("receipt"), Receipt) && !(*Receipt)->GetStringField(TEXT("runId")).IsEmpty()
+			&& (*Receipt)->GetNumberField(TEXT("costUsd")) == 0.0);
+		Test->AddInfo(FString::Printf(TEXT("live run %s: %d rows, %.0f ms"), Receipt ? *(*Receipt)->GetStringField(TEXT("runId")) : TEXT(""),
+			Rows ? Rows->Num() : 0, Receipt ? (*Receipt)->GetNumberField(TEXT("latencyMs")) : 0.0));
+	}
+	else if (Outcome->IsSet())
+	{
+		Test->AddError((*Outcome)->Error);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarChatLiveMonidTest, "Ashlar.Chat.Live.Monid", TestFlags)
+bool FAshlarChatLiveMonidTest::RunTest(const FString&)
+{
+	// Inspect and one run of a free endpoint against api.monid.ai (costs nothing).
+	const FString Key = FPlatformMisc::GetEnvironmentVariable(TEXT("MONID_API_KEY")).TrimStartAndEnd();
+	if (Key.IsEmpty())
+	{
+		AddInfo(TEXT("MONID_API_KEY is not set: skipped"));
+		return true;
+	}
+	FAshlarMonidToolsConfig Config;
+	Config.ApiKey = Key;
+	Config.Tenant = TEXT("ashlar-tests");
+	Config.SessionBudgetUsd = 0.05;
+	Config.MaxCostPerCallUsd = 0.01;
+	const TSharedRef<FAshlarMonidTools> Monid = FAshlarMonidTools::Create(Config);
+	const TSharedPtr<TOptional<FAshlarToolOutcome>> Outcome = MakeShared<TOptional<FAshlarToolOutcome>>();
+	FAshlarToolCallContext Context;
+	Context.TurnIndex = 1;
+	Context.Caller = EAshlarToolCaller::Model;
+	const TWeakPtr<FAshlarMonidTools> Weak = Monid;
+	Monid->Call(TEXT("monid_inspect"), Args(TEXT("{\"provider\":\"sft\",\"endpoint\":\"/free/reddit/subreddit-posts\"}")), Context,
+		[this, Weak, Outcome, Context](FAshlarToolOutcome Inspected) mutable
+		{
+			const TSharedPtr<FAshlarMonidTools> Tools = Weak.Pin();
+			const TSharedPtr<FJsonObject> Card = Inspected.bOk && Inspected.Data.IsValid() ? Inspected.Data->AsObject() : nullptr;
+			TestTrue(TEXT("inspect: input schema and output summary"), Card.IsValid() && Card->HasField(TEXT("input")) && Card->HasField(TEXT("summary")));
+			if (!Tools.IsValid())
+			{
+				return;
+			}
+			Context.Caller = EAshlarToolCaller::Program;
+			Tools->Call(TEXT("monid_run"), Args(TEXT("{\"provider\":\"sft\",\"endpoint\":\"/free/reddit/subreddit-posts\",\"input\":{\"subreddit\":\"unrealengine\",\"sort\":\"top\",\"postedWithin\":\"this-week\",\"limit\":3},\"maxCost\":0.01}")),
+				Context, [Outcome](FAshlarToolOutcome Ran) { *Outcome = MoveTemp(Ran); });
+		});
+	ADD_LATENT_AUTOMATION_COMMAND(FAshlarWaitForMonid(Outcome, this, FPlatformTime::Seconds()));
+	// Keeps the tools alive until the run is done.
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([Monid]() {}, 0.f));
 	return true;
 }

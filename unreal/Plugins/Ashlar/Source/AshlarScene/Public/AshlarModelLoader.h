@@ -1,5 +1,6 @@
 // Loads models by URL: http(s) downloads, local files (file:// or a path) and the plugin's own
-// samples (ashlar-sample://lantern.glb -> Plugins/Ashlar/Resources/Models/lantern.glb).
+// samples (ashlar-sample://lantern.glb -> Plugins/Ashlar/Resources/Models/lantern.glb), and files
+// stored with the replays (ashlar-replay://assets/x.glb -> <ReplayDirectory>/assets/x.glb).
 // Parsing runs on a worker thread; callbacks run on the game thread. Results are cached by URL.
 #pragma once
 

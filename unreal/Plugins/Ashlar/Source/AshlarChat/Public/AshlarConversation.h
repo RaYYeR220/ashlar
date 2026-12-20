@@ -167,6 +167,8 @@ public:
 	// State ----------------------------------------------------------------------------------
 
 	bool IsBusy() const;
+	/** Monid runs of this conversation's programs still in flight (0 without Monid). */
+	int32 GetMonidRunsInFlight() const;
 	const TArray<FAshlarTurn>& GetTurns() const { return Turns; }
 	const FAshlarTurn* GetTurn(int32 Index) const { return Turns.IsValidIndex(Index) ? &Turns[Index] : nullptr; }
 	const FAshlarConversationConfig& GetConfig() const { return Config; }

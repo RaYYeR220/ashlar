@@ -606,7 +606,9 @@ TSharedRef<SWidget> SAshlarChatPanel::MakeReceiptRow(const FAshlarMonidReceipt& 
 	}
 	const FString Line = FString::Join(Parts, TEXT("  \u00B7  "));
 
-	FString Badge = bOk ? TEXT("ok") : bRefused ? TEXT("refused") : Receipt.Status.ToLower();
+	// A run Monid completed whose provider answered an error ("Nothing was found": 404) says so.
+	const bool bProviderError = !bOk && Receipt.Status == TEXT("COMPLETED") && Receipt.ProviderHttpStatus >= 400;
+	FString Badge = bOk ? TEXT("ok") : bRefused ? TEXT("refused") : bProviderError ? FString::Printf(TEXT("provider %d"), Receipt.ProviderHttpStatus) : Receipt.Status.ToLower();
 	if (!bOk && !Receipt.ErrorCode.IsEmpty() && Receipt.ErrorCode != Receipt.Status)
 	{
 		Badge += TEXT(" \u00B7 ") + Receipt.ErrorCode;
@@ -844,6 +846,42 @@ bool SAshlarChatPanel::PressButton(const FString& Label)
 				Runtime->triggerAction(AshlarLang::ToUtf8(Found), Surface->GetContext()->FormNameOf(Node.key), Action ? *Action : ashlar::Value());
 				return true;
 			}
+		}
+		return false;
+	}
+	return false;
+}
+
+bool SAshlarChatPanel::PickOption(const FString& Choice)
+{
+	for (int32 Turn = Conversation->GetTurns().Num() - 1; Turn >= 0; --Turn)
+	{
+		const TSharedPtr<SAshlarSurface> Surface = GetSurface(Turn);
+		ashlar::Runtime* Runtime = Surface.IsValid() ? Surface->GetRuntime() : nullptr;
+		if (!Runtime)
+		{
+			continue;
+		}
+		for (const ashlar::RenderNode& Node : Runtime->tree().nodes)
+		{
+			if (!Node.element || Node.element->typeName != "Select")
+			{
+				continue;
+			}
+			const TSharedRef<FAshlarViewContext> Context = Surface->GetContext();
+			const FAshlarNode Latest = Context->LatestNode(Node.key);
+			const TArray<FAshlarProps> Items = Latest.Props().Items("items");
+			const int32 Index = Choice.StartsWith(TEXT("#")) ? FCString::Atoi(*Choice.Mid(1)) : INDEX_NONE;
+			for (int32 Item = 0; Item < Items.Num(); ++Item)
+			{
+				const FString Value = Items[Item].String("value");
+				if (!Value.IsEmpty() && (Item == Index || Value == Choice || Items[Item].String("label") == Choice))
+				{
+					Context->WriteField(Latest, "select", ashlar::Value(AshlarLang::ToUtf8(Value)));
+					return true;
+				}
+			}
+			return false;
 		}
 		return false;
 	}

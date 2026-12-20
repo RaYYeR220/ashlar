@@ -91,7 +91,30 @@ FAshlarMonidTools::FAshlarMonidTools(FAshlarMonidToolsConfig InConfig)
 
 TArray<FAshlarReplayExchange> FAshlarMonidTools::GetRecordedExchanges() const
 {
-	return Recorder.IsValid() ? Recorder->GetExchanges() : TArray<FAshlarReplayExchange>();
+	// Runs and their polls: discover and inspect are replayed from the tool rounds.
+	TArray<FAshlarReplayExchange> Runs;
+	if (Recorder.IsValid())
+	{
+		for (const FAshlarReplayExchange& Exchange : Recorder->GetExchanges())
+		{
+			if (Exchange.Path == TEXT("/v1/run") || Exchange.Path.StartsWith(TEXT("/v1/runs/")))
+			{
+				FAshlarReplayExchange& Run = Runs.Add_GetRef(Exchange);
+				// A polled run names the API key that started it ("caller": "API_KEY#<key prefix>"): not kept.
+				if (const TSharedPtr<FJsonObject> Body = AshlarJson::ParseObject(Run.Body); Body.IsValid() && Body->HasField(TEXT("caller")))
+				{
+					Body->RemoveField(TEXT("caller"));
+					Run.Body = AshlarJson::Write(Body);
+				}
+			}
+		}
+	}
+	return Runs;
+}
+
+int32 FAshlarMonidTools::GetRunsInFlight() const
+{
+	return Client->GetRunsInFlight();
 }
 
 void FAshlarMonidTools::GetTools(TArray<FAshlarToolSpec>& OutTools) const
@@ -108,7 +131,7 @@ void FAshlarMonidTools::GetTools(TArray<FAshlarToolSpec>& OutTools) const
 
 	FAshlarToolSpec InspectSpec;
 	InspectSpec.Name = AshlarMonidTools::InspectTool;
-	InspectSpec.Description = TEXT("Details of one Monid endpoint: its input schema, output notes, price and health. Call it before using an endpoint in monid_run. Free.");
+	InspectSpec.Description = TEXT("Details of one Monid endpoint: its input schema, output notes, price and health. Call it before binding an endpoint in the program's Query or Mutation (monid_run). Free.");
 	InspectSpec.InputSchema = AshlarJson::Schema(TEXT(R"({"type":"object","properties":{"provider":{"type":"string"},"endpoint":{"type":"string"}},"required":["provider","endpoint"]})"));
 	InspectSpec.bModelCallable = true;
 	OutTools.Add(InspectSpec);
@@ -138,8 +161,11 @@ void FAshlarMonidTools::GetPromptRules(TArray<FString>& OutRules) const
 		OutRules.Add(TEXT("Prefer Monid's free endpoints (monid_discover with tags [\"free\"]) when they fit: Reddit, YouTube, TikTok, Instagram and LinkedIn data and web search cost nothing."));
 	}
 	OutRules.Add(TEXT("Bind Monid data with a query: `posts = Query(\"monid_run\", {provider: \"sft\", endpoint: \"/free/reddit/subreddit-posts\", input: {subreddit: $sub, sort: \"top\"}}, {rows: []})`. The result is {rows, count, output, modelUrl, receipt}; rows is the endpoint's main list of records, so read fields as posts.rows.title. Put the user's choices ($variables) inside input so the query runs again when they change."));
-	OutRules.Add(TEXT("Paid actions (generating a 3D model, an image, a message) use a mutation behind a button: `gen = Mutation(\"monid_run\", {provider: \"...\", endpoint: \"...\", input: {...}, maxCost: 0.3})` with Button(\"Generate\", Action([@Run(gen)])); show gen.status and read the result as gen.data (gen.data.modelUrl for a 3D model). Never run a paid endpoint on load."));
-	OutRules.Add(TEXT("Use only providers and endpoints monid_discover returned, with input field names from monid_inspect. Do not print prices or receipts yourself: the host shows the cost of every run under the answer."));
+	const FString Ceiling = FString::Printf(TEXT("%.2f"), Config.MaxCostPerCallUsd);
+	OutRules.Add(FString::Printf(TEXT("Paid actions (generating a 3D model, an image, a message) use a mutation behind a button: `gen = Mutation(\"monid_run\", {provider: \"...\", endpoint: \"...\", input: {...}, maxCost: %s})` with Button(\"Generate\", Action([@Run(gen)])); show gen.status and read the result as gen.data (gen.data.modelUrl for a 3D model). Never run a paid endpoint on load."), *Ceiling));
+	OutRules.Add(FString::Printf(TEXT("The host caps every run at $%s: Monid refuses a run whose price is higher. When monid_inspect lists priceOptions, the price is the base option plus every add-on the input turns on, so choose input options that add up to $%s or less."), *Ceiling, *Ceiling));
+	OutRules.Add(TEXT("Use only providers and endpoints monid_discover returned, with input field names from monid_inspect and output field names from its summary. Do not print prices or receipts yourself: the host shows the cost of every run under the answer."));
+	OutRules.Add(TEXT("monid_run is not a tool you call: the program's Query or Mutation runs it and the host fills the result in, so after monid_inspect write the program and do not say the data is unavailable."));
 }
 
 FString FAshlarMonidTools::Summarize(const FString& Name, const TSharedPtr<FJsonObject>& Args, const FAshlarToolOutcome& Outcome) const
@@ -259,6 +285,9 @@ TSharedRef<FJsonObject> FAshlarMonidTools::CardJson(const FAshlarMonidEndpoint& 
 	}
 	if (bDetail)
 	{
+		// The summary names the output fields (what rows.<field> can bind to) and how the price varies.
+		if (!Card.Summary.IsEmpty()) Json->SetStringField(TEXT("summary"), AshlarMonidTools::Clip(Card.Summary, 1600));
+		if (Card.PriceOptions.Num() > 0) Json->SetField(TEXT("priceOptions"), AshlarJson::StringArray(Card.PriceOptions));
 		if (!Card.Method.IsEmpty()) Json->SetStringField(TEXT("method"), Card.Method);
 		if (Card.Input.IsValid()) Json->SetObjectField(TEXT("input"), Card.Input);
 		if (Card.Notes.Num() > 0) Json->SetField(TEXT("notes"), AshlarJson::StringArray(Card.Notes));
@@ -455,6 +484,13 @@ bool FAshlarMonidTools::ShouldFailOver(const FAshlarMonidRunResult& Result)
 	{
 		return false;
 	}
+	// Monid rejected the request itself (400 VALIDATION_FAILED, MAX_COST_EXCEEDED, 402 wallet,
+	// 401/403/404): the same input would be rejected again, so it never fails over.
+	const int32 Http = Result.Error.HttpStatus;
+	if (Http >= 400 && Http < 500 && Http != 408 && Http != 429)
+	{
+		return false;
+	}
 	static const TSet<FString> Retryable = { TEXT("RATE_LIMITED"), TEXT("FREE_LOOKUPS_USED"), TEXT("SERVICE_UNAVAILABLE"), TEXT("BAD_GATEWAY"),
 		TEXT("ENDPOINT_RETIRED"), TEXT("TIMED_OUT"), TEXT("FAILED"), TEXT("NETWORK_ERROR"), TEXT("POLL_TIMEOUT"), TEXT("INTERNAL_ERROR") };
 	if (Retryable.Contains(Result.Error.Code) || Result.Receipt.Status == TEXT("FAILED") || Result.Receipt.Status == TEXT("TIMED_OUT"))
@@ -642,7 +678,33 @@ void FAshlarMonidTools::Run(const TSharedPtr<FJsonObject>& Args, const FAshlarTo
 		}
 		else if ((*Input)->Values.Num() > 0)
 		{
-			Request.Body = *Input;
+			// Fields given flat go where the endpoint's schema puts them: a GET search takes
+			// queryParams, a POST tool a body (Monid rejects a queryParams field sent in body).
+			auto Properties = [Card](const TCHAR* Part) -> TSharedPtr<FJsonObject>
+			{
+				const TSharedPtr<FJsonObject>* Schema = nullptr;
+				const TSharedPtr<FJsonObject>* Props = nullptr;
+				return Card && Card->Input.IsValid() && Card->Input->TryGetObjectField(Part, Schema) && Schema->IsValid()
+					&& (*Schema)->TryGetObjectField(TEXT("properties"), Props) ? *Props : nullptr;
+			};
+			const TSharedPtr<FJsonObject> QueryProps = Properties(TEXT("queryParams"));
+			const TSharedPtr<FJsonObject> PathProps = Properties(TEXT("pathParams"));
+			const TSharedPtr<FJsonObject> BodyProps = Properties(TEXT("body"));
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : (*Input)->Values)
+			{
+				TSharedPtr<FJsonObject>* Part = &Request.Body;
+				if (!(BodyProps.IsValid() && BodyProps->HasField(Field.Key)))
+				{
+					if (QueryProps.IsValid() && QueryProps->HasField(Field.Key)) Part = &Request.QueryParams;
+					else if (PathProps.IsValid() && PathProps->HasField(Field.Key)) Part = &Request.PathParams;
+					else if (QueryProps.IsValid() && !BodyProps.IsValid()) Part = &Request.QueryParams;
+				}
+				if (!Part->IsValid())
+				{
+					*Part = MakeShared<FJsonObject>();
+				}
+				(*Part)->SetField(Field.Key, Field.Value);
+			}
 		}
 	}
 	Request.IdempotencyKey = IdempotencyKeyFor(Turn, Provider, Endpoint, InputJson);
@@ -736,6 +798,38 @@ void FAshlarMonidTools::Finish(int32 Turn, const FAshlarMonidRunResult& Result, 
 	if (Rows.Num() > 100)
 	{
 		Rows.SetNum(100);
+	}
+	// A field holding an object of one value ({"author": {"handle": "x"}}, as the free social tools
+	// answer) reads as that value in rows, so a column bound to rows.author shows the handle.
+	// output keeps the provider's shape.
+	for (TSharedPtr<FJsonValue>& Row : Rows)
+	{
+		const TSharedPtr<FJsonObject> Record = Row.IsValid() && Row->Type == EJson::Object ? Row->AsObject() : nullptr;
+		if (!Record.IsValid())
+		{
+			continue;
+		}
+		TSharedPtr<FJsonObject> Flat;
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Record->Values)
+		{
+			const TSharedPtr<FJsonObject> Nested = Field.Value.IsValid() && Field.Value->Type == EJson::Object ? Field.Value->AsObject() : nullptr;
+			if (Nested.IsValid() && Nested->Values.Num() == 1)
+			{
+				const TSharedPtr<FJsonValue> Only = Nested->Values.CreateConstIterator()->Value;
+				if (Only.IsValid() && (Only->Type == EJson::String || Only->Type == EJson::Number || Only->Type == EJson::Boolean))
+				{
+					if (!Flat.IsValid())
+					{
+						Flat = MakeShared<FJsonObject>(*Record);
+					}
+					Flat->SetField(Field.Key, Only);
+				}
+			}
+		}
+		if (Flat.IsValid())
+		{
+			Row = MakeShared<FJsonValueObject>(Flat);
+		}
 	}
 	Out->SetArrayField(TEXT("rows"), Rows);
 	Out->SetNumberField(TEXT("count"), Count);

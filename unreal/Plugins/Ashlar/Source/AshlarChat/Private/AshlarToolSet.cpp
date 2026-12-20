@@ -106,6 +106,12 @@ void FAshlarToolHub::Call(const FString& Name, const TSharedPtr<FJsonObject>& Ar
 		Set->Call(Name, Args.IsValid() ? Args : MakeShared<FJsonObject>(), Context, MoveTemp(Done));
 		return;
 	}
+	if (Context.Caller == EAshlarToolCaller::Model && FindSet(Name, EAshlarToolCaller::Program))
+	{
+		// The model tried to run a program tool itself (to look at the data before writing the UI).
+		Done(FAshlarToolOutcome::Fail(FString::Printf(TEXT("%s runs from the program, not as a tool call: bind it with Query(\"%s\", ...) or a Mutation behind a button and the host runs it when the UI renders. Write the program now."), *Name, *Name)));
+		return;
+	}
 	TArray<FString> Known;
 	for (const FAshlarToolSpec& Tool : GetTools())
 	{

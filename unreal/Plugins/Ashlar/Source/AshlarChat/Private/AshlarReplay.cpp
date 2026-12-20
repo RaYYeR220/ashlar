@@ -80,6 +80,11 @@ TOptional<FAshlarReplayRecord> FAshlarReplayRecord::FromJson(const TSharedPtr<FJ
 	Json->TryGetNumberField(TEXT("order"), Record.Order);
 	Json->TryGetStringField(TEXT("monidSource"), Record.MonidSource);
 	double PlaybackSpeed = 1.0;
+	double MonidSpeed = 1.0;
+	if (Json->TryGetNumberField(TEXT("monidPlaybackSpeed"), MonidSpeed) && MonidSpeed > 0.0)
+	{
+		Record.MonidPlaybackSpeed = static_cast<float>(MonidSpeed);
+	}
 	if (Json->TryGetNumberField(TEXT("playbackSpeed"), PlaybackSpeed) && PlaybackSpeed > 0.0)
 	{
 		Record.PlaybackSpeed = static_cast<float>(PlaybackSpeed);
@@ -149,11 +154,12 @@ TOptional<FAshlarReplayRecord> FAshlarReplayRecord::FromJson(const TSharedPtr<FJ
 			{
 				Exchange.RequestInput = AshlarJson::Write(Input);
 			}
+			Exchange.Speed = Record.MonidPlaybackSpeed;
 		}
 	}
 
 	static const TSet<FString> Known = { TEXT("id"), TEXT("user"), TEXT("library"), TEXT("model"), TEXT("after"), TEXT("order"),
-		TEXT("monidSource"), TEXT("playbackSpeed"), TEXT("ttftMs"), TEXT("totalMs"), TEXT("chunks"), TEXT("deltaTimesMs"), TEXT("toolRounds"), TEXT("monid") };
+		TEXT("monidSource"), TEXT("monidPlaybackSpeed"), TEXT("playbackSpeed"), TEXT("ttftMs"), TEXT("totalMs"), TEXT("chunks"), TEXT("deltaTimesMs"), TEXT("toolRounds"), TEXT("monid") };
 	Record.Extra = MakeShared<FJsonObject>();
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Json->Values)
 	{
@@ -196,6 +202,7 @@ TSharedRef<FJsonObject> FAshlarReplayRecord::ToJson() const
 	if (Order != 100) Json->SetNumberField(TEXT("order"), Order);
 	if (!MonidSource.IsEmpty()) Json->SetStringField(TEXT("monidSource"), MonidSource);
 	if (PlaybackSpeed != 1.f) Json->SetNumberField(TEXT("playbackSpeed"), PlaybackSpeed);
+	if (MonidPlaybackSpeed != 1.f) Json->SetNumberField(TEXT("monidPlaybackSpeed"), MonidPlaybackSpeed);
 	if (Extra.IsValid())
 	{
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& Field : Extra->Values)
@@ -564,10 +571,12 @@ void FAshlarReplayHttpTransport::Send(const FAshlarHttpRequest& Request, FAshlar
 	Sent.Add(Request);
 	FAshlarHttpResponse Response;
 	double DelayMs = 0.0;
+	float ExchangeSpeed = 1.f;
 	if (const FAshlarReplayExchange* Exchange = Next(Request))
 	{
 		Response.Status = Exchange->Status;
 		Response.Body = Exchange->Body;
+		ExchangeSpeed = FMath::Max(0.05f, Exchange->Speed);
 		DelayMs = Exchange->DelayMs;
 	}
 	else
@@ -576,12 +585,14 @@ void FAshlarReplayHttpTransport::Send(const FAshlarHttpRequest& Request, FAshlar
 		Response.Body = FString::Printf(TEXT("{\"code\":404,\"errorCode\":\"NOT_FOUND\",\"message\":\"Replay has no recording for %s %s\"}"),
 			*Request.Verb, *PathOf(Request.Url).ReplaceCharWithEscapedChar());
 	}
+	// Schedule divides by it: this answer's delay and the client's next poll interval.
+	PollSpeed = ExchangeSpeed;
 	Schedule(static_cast<float>(DelayMs / 1000.0), [Callback = MoveTemp(Callback), Response]() { Callback(Response); });
 }
 
 void FAshlarReplayHttpTransport::Schedule(float DelaySeconds, TFunction<void()> Function)
 {
-	const float Delay = DelaySeconds / Speed;
+	const float Delay = DelaySeconds / (Speed * PollSpeed);
 	if (bImmediate || Delay <= 0.f)
 	{
 		Function();

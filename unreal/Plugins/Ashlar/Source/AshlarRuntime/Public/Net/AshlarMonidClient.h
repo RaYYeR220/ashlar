@@ -36,10 +36,14 @@ struct FAshlarMonidEndpoint
 	/** displayName; falls back to the endpoint path. */
 	FString DisplayName;
 	FString Description;
-	/** PER_CALL, PER_RESULT, ... */
+	/** inspect's summary: what the output holds (field names) and how the price varies. */
+	FString Summary;
+	/** PER_CALL, PER_RESULT, TIERED, PER_UNIT_MATRIX, ... */
 	FString PriceType;
-	/** Nominal price in USD (for PER_RESULT, per result). */
+	/** Nominal price in USD (for PER_RESULT, per result; for tiers and variants, the lowest). */
 	double PriceUsd = 0.0;
+	/** Tier and variant prices with the input that selects them ("Texture: +$0.10 when texture=true"). */
+	TArray<FString> PriceOptions;
 	double Score = 0.0;
 	TArray<FString> Tags;
 	/** healthy / stable / degraded / outage / unknown; empty means no data (never "healthy"). */
@@ -155,6 +159,8 @@ public:
 		double SessionBudgetUsd = 1.0;
 		double DefaultMaxCostUsd = 0.05;
 		float RequestTimeoutSeconds = 30.f;
+		/** A synchronous run is waited for (Monid answers 408 past its own time budget). */
+		float RunTimeoutSeconds = 90.f;
 		float PollIntervalSeconds = 1.f;
 		float PollTimeoutSeconds = 120.f;
 	};
@@ -184,6 +190,8 @@ public:
 	double GetSpentUsd() const { return SpentUsd; }
 	/** Ceilings of runs still in flight. */
 	double GetReservedUsd() const { return ReservedUsd; }
+	/** Runs sent and not finished yet (polling included). */
+	int32 GetRunsInFlight() const { return RunsInFlight; }
 	double GetRemainingUsd() const { return FMath::Max(0.0, Config.SessionBudgetUsd - SpentUsd - ReservedUsd); }
 	bool CanAfford(double MaxCostUsd) const;
 	void ResetSession(double NewBudgetUsd);
@@ -223,5 +231,6 @@ private:
 	TSharedRef<IAshlarHttpTransport> Transport;
 	double SpentUsd = 0.0;
 	double ReservedUsd = 0.0;
+	int32 RunsInFlight = 0;
 	TArray<FAshlarMonidReceipt> Receipts;
 };

@@ -498,4 +498,62 @@ bool FAshlarMonidParseTest::RunTest(const FString&)
 	return true;
 }
 
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarMonidLiveShapesTest, "Ashlar.Net.Monid.LiveShapes", AshlarNetTests::TestFlags)
+bool FAshlarMonidLiveShapesTest::RunTest(const FString&)
+{
+	// Bodies as api.monid.ai answered them on 2026-12-20 (trimmed): inspect puts the output's field
+	// names in summary, tiered prices list their options, and a free run carries cost and billing.
+	const TSharedRef<FFakeTransport> Transport = MakeShared<FFakeTransport>();
+	Transport->Reply(200, TEXT(R"({"provider":"sft","providerName":"Simple Free Tools","endpoint":"/free/reddit/subreddit-posts",)")
+		TEXT(R"("description":"Get a subreddit's hot, new or top posts for free.","summary":"Returns up to limit posts (at most 25), each with id, url (the Reddit post), title, subreddit, author, text, likes (score), comments and postedAt.",)")
+		TEXT(R"("method":"POST","input":{"body":{"type":"object","properties":{"subreddit":{"type":"string"},"sort":{"type":"string","enum":["hot","new","top"]}},"required":["subreddit"]},"bodyType":"json"},)")
+		TEXT(R"("price":{"type":"PER_CALL","amount":{"value":0,"currency":"USD"}},"docUrl":"","notes":[],"offer":{"label":"Free tier","limits":"50/hour, 200/day"},)")
+		TEXT(R"("tags":["free"],"categories":["reddit","sft"],"metrics":{"status":"healthy","runTimeMs":{"p50":10618,"p95":16819}}})"));
+	Transport->Reply(200, TEXT(R"({"provider":"tripo","endpoint":"/text-to-model/h-series","description":"Generate a detailed, textured 3D model from a text prompt.",)")
+		TEXT(R"("price":{"type":"TIERED","amount":{"value":0.1,"currency":"USD"},"tiers":[{"label":"H3.1 base","when":{"model":"v3.1-20260211"},"price":{"type":"PER_CALL","amount":{"value":0.1,"currency":"USD"}},"role":"primary"},)")
+		TEXT(R"({"label":"Texture","when":{"texture":true},"price":{"type":"PER_CALL","amount":{"value":0.1,"currency":"USD"}}}]},"tags":["no-markup"],"metrics":{"status":"unknown"}})"));
+	Transport->Reply(200, TEXT(R"({"runId":"01MAAQZJ6HPSYYDJTXP74BKDBX","provider":"sft","endpoint":"/free/reddit/subreddit-posts","tenantId":"tnt_01MAAQZHWERKPTV5RV3A605P2J",)")
+		TEXT(R"("status":"COMPLETED","outputSizeBytes":2200,"providerResponse":{"httpStatus":200},"price":{"type":"PER_CALL","amount":{"value":0,"currency":"USD"}},)")
+		TEXT(R"("cost":{"value":0,"currency":"USD"},"billing":{"reportedCost":{"currency":"USD","value":0,"unit":"MICRO_DOLLAR"}},"resultCount":1,"billedUnits":1,)")
+		TEXT(R"("createdAt":"2026-12-20T22:08:30.706Z","completedAt":"2026-12-20T22:08:38.263Z",)")
+		TEXT(R"("output":{"subreddit":"unrealengine","posts":[{"id":"1ym26y3","author":{"handle":"Scifi_fans"},"title":"A post","likes":95,"comments":202}]}})"));
+	const TSharedRef<FAshlarMonidClient> Monid = MakeMonid(Transport, 1.0, 0.3);
+
+	TOptional<FAshlarMonidInspectResult> Reddit, Tripo;
+	Monid->Inspect(TEXT("sft"), TEXT("/free/reddit/subreddit-posts"), [&Reddit](const FAshlarMonidInspectResult& R) { Reddit = R; });
+	Monid->Inspect(TEXT("tripo"), TEXT("/text-to-model/h-series"), [&Tripo](const FAshlarMonidInspectResult& R) { Tripo = R; });
+	if (TestTrue(TEXT("inspect ok"), Reddit.IsSet() && Reddit->bSucceeded && Tripo.IsSet() && Tripo->bSucceeded))
+	{
+		TestTrue(TEXT("summary names the output fields"), Reddit->Endpoint.Summary.Contains(TEXT("likes (score), comments")));
+		TestEqual(TEXT("description kept"), Reddit->Endpoint.Description, TEXT("Get a subreddit's hot, new or top posts for free."));
+		TestTrue(TEXT("free"), Reddit->Endpoint.IsFree());
+		TestEqual(TEXT("offer limits"), Reddit->Endpoint.OfferLimits, TEXT("50/hour, 200/day"));
+		TestTrue(TEXT("p95"), Reddit->Endpoint.P95Ms.IsSet() && *Reddit->Endpoint.P95Ms == 16819.0);
+		TestTrue(TEXT("input schema"), Reddit->Endpoint.Input.IsValid() && Reddit->Endpoint.Input->HasField(TEXT("body")));
+		TestTrue(TEXT("tiered price: lowest"), FMath::IsNearlyEqual(Tripo->Endpoint.PriceUsd, 0.1));
+		TestEqual(TEXT("tier options"), FString::Join(Tripo->Endpoint.PriceOptions, TEXT(" | ")),
+			TEXT("H3.1 base: $0.10 when model=v3.1-20260211 | Texture: $0.10 when texture=true"));
+	}
+
+	FAshlarMonidRunRequest Request;
+	Request.Provider = TEXT("sft");
+	Request.Endpoint = TEXT("/free/reddit/subreddit-posts");
+	Request.Body = MakeShared<FJsonObject>();
+	Request.Body->SetStringField(TEXT("subreddit"), TEXT("unrealengine"));
+	TOptional<FAshlarMonidRunResult> Run;
+	Monid->Run(Request, [&Run](const FAshlarMonidRunResult& R) { Run = R; });
+	if (TestTrue(TEXT("free run completed"), Run.IsSet() && Run->bSucceeded))
+	{
+		TestEqual(TEXT("run id"), Run->Receipt.RunId, TEXT("01MAAQZJ6HPSYYDJTXP74BKDBX"));
+		TestEqual(TEXT("provider status"), Run->Receipt.ProviderHttpStatus, 200);
+		TestTrue(TEXT("cost {value: 0}"), FMath::IsNearlyZero(Run->Receipt.CostUsd));
+		TestTrue(TEXT("output kept"), Run->Output.IsValid() && Run->Output->Type == EJson::Object);
+	}
+	// A synchronous run is held open while the provider works (p95 17 s): longer than discover's timeout.
+	TestTrue(TEXT("run timeout"), Transport->Sent.Num() == 3 && Transport->Sent[2].TimeoutSeconds >= 90.f && Transport->Sent[0].TimeoutSeconds < 90.f);
+	TestEqual(TEXT("nothing in flight"), Monid->GetRunsInFlight(), 0);
+	return true;
+}
+
 #endif

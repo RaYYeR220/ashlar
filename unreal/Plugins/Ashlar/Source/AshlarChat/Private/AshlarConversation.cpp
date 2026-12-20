@@ -261,6 +261,12 @@ bool FAshlarConversation::IsBusy() const
 	return ActiveTurn != INDEX_NONE;
 }
 
+int32 FAshlarConversation::GetMonidRunsInFlight() const
+{
+	const TSharedPtr<FAshlarMonidTools> Pinned = Monid.Pin();
+	return Pinned.IsValid() ? Pinned->GetRunsInFlight() : 0;
+}
+
 FString FAshlarConversation::LastReplayId() const
 {
 	for (int32 Index = Turns.Num() - 1; Index >= 0; --Index)

@@ -35,6 +35,8 @@ struct FAshlarReplayExchange
 	double DelayMs = 0.0;
 	/** For runs: the `input` that was sent (JSON); runs with the same input are answered by it first. */
 	FString RequestInput;
+	/** The record's monidPlaybackSpeed: this exchange and the poll that follows it play that much faster. */
+	float Speed = 1.f;
 };
 
 struct ASHLARCHAT_API FAshlarReplayRecord
@@ -58,6 +60,8 @@ struct ASHLARCHAT_API FAshlarReplayRecord
 	 * recorded times stay untouched; a slower replay leaves time to interact while it streams.
 	 */
 	float PlaybackSpeed = 1.f;
+	/** monidPlaybackSpeed: how much faster than recorded its Monid exchanges and polls play (a long async run). */
+	float MonidPlaybackSpeed = 1.f;
 
 	TArray<FString> Chunks;
 	TArray<double> DeltaTimesMs;
@@ -167,6 +171,8 @@ private:
 	TMap<FString, int32> Cursors;
 	TArray<FAshlarHttpRequest> Sent;
 	float Speed = 1.f;
+	/** Speed of the exchange answered last: the client's next poll waits that much less. */
+	float PollSpeed = 1.f;
 	bool bImmediate = false;
 };
 
