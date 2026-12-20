@@ -31,7 +31,7 @@ Requirements: Unreal Engine 5.8 on Windows (Win64), a Blueprint or C++ project.
 
 **Prebuilt plugin** (no compiling the core yourself):
 
-1. Download `Ashlar-UE5.8-Win64.zip` from the [latest release](RELEASE_LINK).
+1. Download `Ashlar-UE5.8-Win64.zip` from the [latest release](https://github.com/RaYYeR220/ashlar/releases/latest).
 2. Unzip it into your project's `Plugins/` folder, so you have `YourProject/Plugins/Ashlar/Ashlar.uplugin`.
 3. Open the project and enable **Ashlar** under Edit → Plugins if it isn't already. A Blueprint project loads the prebuilt binaries; a C++ project builds the plugin along with your code (the language core ships inside it, in `Source/ThirdParty/AshlarCore`).
 4. Project Settings → Plugins → Ashlar: pick a provider (OpenUI Gateway, any OpenAI-compatible endpoint, or Replay) and the name of the environment variable that holds the key.
