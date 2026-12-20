@@ -1,11 +1,11 @@
 ﻿{
     "engine":  "5.8",
     "filter":  "Ashlar",
-    "succeeded":  51,
+    "succeeded":  55,
     "succeededWithWarnings":  0,
     "failed":  0,
     "notRun":  0,
-    "total":  51,
+    "total":  55,
     "tests":  [
                   {
                       "name":  "Ashlar.Charts.CategoryLabels",
@@ -50,6 +50,13 @@
                                  ]
                   },
                   {
+                      "name":  "Ashlar.Chat.Live.Monid",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
                       "name":  "Ashlar.Chat.Live.Venice",
                       "state":  "Success",
                       "errors":  [
@@ -72,6 +79,20 @@
                   },
                   {
                       "name":  "Ashlar.Chat.Monid.Failover",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.InputRouting",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.LiveReplays",
                       "state":  "Success",
                       "errors":  [
 
@@ -191,6 +212,13 @@
                   },
                   {
                       "name":  "Ashlar.Net.Monid.Budget",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Net.Monid.LiveShapes",
                       "state":  "Success",
                       "errors":  [
 

@@ -2,21 +2,21 @@
     "engine":  "5.8.4",
     "project":  "AshlarInstallTest (new C++ project: one module, game and editor targets, Ashlar enabled in the .uproject)",
     "zip":  "Ashlar-UE5.8-Win64.zip",
-    "zipBytes":  60328970,
-    "sha256":  "f6f45841b04503ddf43469f9d5d7353283d3d6b20b0c62445bc33f258aa6d24f",
+    "zipBytes":  60599764,
+    "sha256":  "d0ce88f54ed8ab46dfa2660d0944976e6055aea1f168a637f6599bc469e7b9a4",
     "built":  true,
-    "buildSeconds":  484,
+    "buildSeconds":  257,
     "coreFilesCompiled":  29,
     "filter":  "Ashlar",
-    "testsRun":  52,
-    "testsPassed":  52,
-    "seconds":  576,
+    "testsRun":  56,
+    "testsPassed":  56,
+    "seconds":  389,
     "keysInEnvironment":  "none (removed from the test processes)",
     "testData":  "Plugins/Ashlar/Resources/TestData (spec libraries and fixtures, kitchen-sink programs, replays, the reference sample corpus)",
     "streaming":  {
                       "programs":  212,
-                      "chunks":  13718,
-                      "widgetsCreated":  1190,
+                      "chunks":  13654,
+                      "widgetsCreated":  1189,
                       "recreations":  0,
                       "mismatches":  0
                   },
@@ -26,9 +26,9 @@
                  },
     "blueprintOnly":  {
                           "project":  "AshlarInstallTestBP (new project with no code: the prebuilt binaries are loaded, nothing is compiled)",
-                          "testsRun":  51,
-                          "testsPassed":  51,
-                          "seconds":  35,
+                          "testsRun":  55,
+                          "testsPassed":  55,
+                          "seconds":  42,
                           "tests":  [
                                         {
                                             "name":  "Ashlar.Charts.CategoryLabels",
@@ -55,6 +55,10 @@
                                             "state":  "Success"
                                         },
                                         {
+                                            "name":  "Ashlar.Chat.Live.Monid",
+                                            "state":  "Success"
+                                        },
+                                        {
                                             "name":  "Ashlar.Chat.Live.Venice",
                                             "state":  "Success"
                                         },
@@ -68,6 +72,14 @@
                                         },
                                         {
                                             "name":  "Ashlar.Chat.Monid.Failover",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Monid.InputRouting",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Chat.Monid.LiveReplays",
                                             "state":  "Success"
                                         },
                                         {
@@ -136,6 +148,10 @@
                                         },
                                         {
                                             "name":  "Ashlar.Net.Monid.Budget",
+                                            "state":  "Success"
+                                        },
+                                        {
+                                            "name":  "Ashlar.Net.Monid.LiveShapes",
                                             "state":  "Success"
                                         },
                                         {
@@ -262,6 +278,10 @@
                       "state":  "Success"
                   },
                   {
+                      "name":  "Ashlar.Chat.Live.Monid",
+                      "state":  "Success"
+                  },
+                  {
                       "name":  "Ashlar.Chat.Live.Venice",
                       "state":  "Success"
                   },
@@ -275,6 +295,14 @@
                   },
                   {
                       "name":  "Ashlar.Chat.Monid.Failover",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.InputRouting",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Chat.Monid.LiveReplays",
                       "state":  "Success"
                   },
                   {
@@ -343,6 +371,10 @@
                   },
                   {
                       "name":  "Ashlar.Net.Monid.Budget",
+                      "state":  "Success"
+                  },
+                  {
+                      "name":  "Ashlar.Net.Monid.LiveShapes",
                       "state":  "Success"
                   },
                   {

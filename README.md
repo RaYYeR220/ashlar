@@ -42,7 +42,7 @@ The prebuilt zip carries no debug symbols (`.pdb`), which keeps the download sma
 
 **Try it without a key:** download `AshlarDemo-Win64.zip`, unzip it and run `AshlarDemo.exe` (a Shipping build of the demo level). Replay mode plays recorded model streams with their original timing (one, the character creation screen, at a quarter of its pace so there is time to type into it while it streams), so every screen in the video works offline.
 
-The release zip is checked on its own: `tools/package/install-test.ps1` unzips it into a brand-new C++ project and a brand-new Blueprint project and runs the plugin's tests in each (in the C++ project also the C++ example below, as a test): <!--n:install.tests-->52/52<!--/n--> and <!--n:install.bp.tests-->51/51<!--/n--> passing ([`results/install-test.json`](results/install-test.json)).
+The release zip is checked on its own: `tools/package/install-test.ps1` unzips it into a brand-new C++ project and a brand-new Blueprint project and runs the plugin's tests in each (in the C++ project also the C++ example below, as a test): <!--n:install.tests-->56/56<!--/n--> and <!--n:install.bp.tests-->55/55<!--/n--> passing ([`results/install-test.json`](results/install-test.json)).
 
 ## Use it
 
@@ -97,10 +97,10 @@ Every number below is read from `results/*.json` by `tools/readme/render.mjs`; n
 | … of which real model streams (recorded SSE chunk boundaries) | <!--n:diff.llm.states-->921,812<!--/n--> states, 0 mismatches | `tools/llm-capture` |
 | System prompts byte-identical to lang-core | <!--n:prompts.passed-->847/847<!--/n--> | `core/build/Release/ashlar-prompts` |
 | Components rendered natively | <!--n:coverage.components-->86/86<!--/n--> (enum values <!--n:coverage.enums-->189/189<!--/n-->) | `results/coverage.json` |
-| Widgets re-created while streaming | <!--n:streaming.recreations-->0<!--/n--> of <!--n:streaming.widgets-->1,190<!--/n--> in <!--n:streaming.programs-->212<!--/n--> programs, <!--n:streaming.chunks-->13,718<!--/n--> chunks | Unreal automation `Ashlar.Renderer.Streaming` |
+| Widgets re-created while streaming | <!--n:streaming.recreations-->0<!--/n--> of <!--n:streaming.widgets-->1,189<!--/n--> in <!--n:streaming.programs-->212<!--/n--> programs, <!--n:streaming.chunks-->13,654<!--/n--> chunks | Unreal automation `Ashlar.Renderer.Streaming` |
 | Streamed widget tree equals the batch-rendered tree | <!--n:streaming.mismatches-->0<!--/n--> mismatches | same test |
-| Cost per streamed chunk | parse <!--n:bench.parse.median-->24<!--/n--> µs, reconcile <!--n:streaming.reconcile.median-->11<!--/n--> µs (median) | `ashlar-bench`, `results/streaming.json` |
-| Unreal automation tests | <!--n:tests.unreal-->51/51<!--/n--> | `UnrealEditor-Cmd … -ExecCmds="Automation RunTests Ashlar;Quit"` |
+| Cost per streamed chunk | parse <!--n:bench.parse.median-->24<!--/n--> µs, reconcile <!--n:streaming.reconcile.median-->14<!--/n--> µs (median) | `ashlar-bench`, `results/streaming.json` |
+| Unreal automation tests | <!--n:tests.unreal-->55/55<!--/n--> | `UnrealEditor-Cmd … -ExecCmds="Automation RunTests Ashlar;Quit"` |
 
 The differential corpus streams every fixture one character at a time and in random chunkings, every OpenUI Lang program found in the official repository, mutations a model could produce (truncation, reordering, stray brackets, fences, unicode, CRLF), programs generated from the component schemas, and <!--n:capture.calls-->144<!--/n--> real model answers with their recorded chunk boundaries. See [JUDGES.md](JUDGES.md) for a five-minute review path and [CLAIMS.md](CLAIMS.md) for the evidence behind each claim.
 
@@ -113,7 +113,15 @@ Monid gives an agent one key for thousands of paid data and tool endpoints. Ashl
 - **The model finds the tool.** Before writing UI, the model can call `monid_discover` and `monid_inspect` (both free) to pick an endpoint and read its input schema and price.
 - **The generated screen uses it.** The program binds data with OpenUI's own statements, for example `posts = Query("monid_run", {provider: "sft", endpoint: "/free/reddit/subreddit-posts", input: {subreddit: $sub}}, [], 300)`. Changing `$sub` in a dropdown re-runs the query; a `Mutation` behind a button generates a 3D model.
 
-Every run carries a `maxCost` cap, an `Idempotency-Key` per user action and an `X-Monid-Tenant` per player, is checked against the session budget before it is sent, falls over once to the endpoint's free or alternative listing when it fails, and leaves a receipt (provider, endpoint, cost, latency, run id) both in the tool result and in a cost strip under the answer.
+Every run carries a `maxCost` cap, an `Idempotency-Key` per user action and an `X-Monid-Tenant` per player, is checked against the session budget before it is sent, falls over once to the endpoint's free or alternative listing when it is rate limited or the provider fails, and leaves a receipt (provider, endpoint, cost, latency, run id) both in the tool result and in a cost strip under the answer.
+
+The three Monid conversations in the demo were recorded live against `api.monid.ai` (`"monidSource": "live"` in `unreal/AshlarDemo/Replays/`), and Replay mode plays their real responses through the same client:
+
+| Conversation | Endpoint the model chose | Live runs recorded |
+|---|---|---|
+| What is r/unrealengine talking about this week? | `sft /free/reddit/subreddit-posts` | 3 (one per picker option), 10 real posts each, $0, 4.9 to 14.1 s |
+| Generate a 3D lantern prop | `tripo /text-to-model/h-series`, textured, chosen within the $0.25 cap from inspect's price options | 1: 202, then 54 polls, $0.20, 100 s; the model it returned (reduced to 40k triangles by Tripo) is the lantern you place on the bench |
+| Unreal Engine 5.8 news | `tinyfish /free/search` | 1: 10 news results, $0, 4.8 s |
 
 ## Custom components
 
@@ -141,7 +149,9 @@ Registry->Register<FModelPreviewView>(TEXT("ModelPreview"));
 - `@Sort` approximates ICU collation; it matches Node for Latin, Greek and Cyrillic text and can differ for CJK, symbols and emoji.
 - 288 of 311 component props are read; the unread ones are listed with reasons in `results/coverage.json` (for example card-block responsive hints and scatter point size).
 - Form fields stay editable while a stream is arriving (the React reference disables them); actions still wait for the stream to end.
-- The Monid answers in the bundled replays use sample responses where noted (`"monidSource": "sample"`); live runs need your own `MONID_API_KEY`.
+- The Monid conversations are recordings: Replay mode answers runs from them (a subreddit the picker did not record answers "no recording"), and the lantern replay plays its 100 s Tripo run 12x faster. Live runs need your own `MONID_API_KEY`.
+- The lantern GLB is Tripo's 40k-triangle reduction of the 1.48M-triangle model the recorded run generated (a second Monid run, `/model/convert-advanced`); it ships in `AshlarDemo-Win64.zip` and is not in git, because generated models come under Tripo's and Monid's terms rather than MIT.
+- Failover to a free tier's regular endpoint is tested with scripted responses only; none of the recorded runs was rate limited.
 
 ## Repository layout
 

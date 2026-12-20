@@ -18,8 +18,11 @@ Every public statement about Ashlar, tagged by how it is backed:
 | Text stays inside its cards at every chunk of a stream | REPRODUCIBLE | automation test (a Slate frame after every chunk of the kitchen sinks and the replays) | `Ashlar.Renderer.TextStaysInCardsWhileStreaming` |
 | Real model streams, replayed with their recorded chunk boundaries, match the reference with 0 mismatches | VERIFIED-LIVE | `tools/llm-capture/out/captures/`, `results/llm-capture.json` (<!--n:capture.calls-->144<!--/n--> calls, <!--n:capture.valid-->87.5%<!--/n--> of answers with no errors at all) | `tools/llm-capture` with your own key |
 | The demo conversations are real model output | VERIFIED-LIVE | `unreal/AshlarDemo/Replays/*.json` (model, timing and chunks as received) | `Ashlar.Capture` console command |
-| Monid catalogue discovery in the demo | VERIFIED-LIVE | public catalogue responses recorded in the replays | `monid_discover` against `api.monid.ai` |
-| Monid **run** results in the bundled replays | SAMPLE | marked `"monidSource": "sample"` in each replay file | re-record with `MONID_API_KEY` |
+| Monid discovery and inspect in the demo conversations | VERIFIED-LIVE | Monid's ranked `discover/endpoints` and `inspect` answers in the tool rounds of `unreal/AshlarDemo/Replays/monid-*.json` | `Ashlar.Capture` with `MONID_API_KEY` set |
+| Monid **runs** in the demo conversations: real Reddit posts (`sft /free/reddit/subreddit-posts`, 3 runs, $0), real news results (`tinyfish /free/search`, $0), a real text-to-3D model (`tripo /text-to-model/h-series`, $0.20, 202 then 54 polls over 100 s) | VERIFIED-LIVE | `"monidSource": "live"`; every run and poll as Monid answered (run ids, cost, status, provider status) in `monid` of those files; `Ashlar.Chat.Monid.LiveReplays` plays each one back through the client | `Ashlar.Capture`, `Ashlar.Pick`, `Ashlar.CaptureSave` with `MONID_API_KEY` set |
+| The plugin against the live API: inspect and a free run, with `maxCost`, `Idempotency-Key`, `X-Monid-Tenant` and a receipt | VERIFIED-LIVE | `Ashlar.Chat.Live.Monid` in `results/unreal-tests.json` | `unreal/test.ps1` with `MONID_API_KEY` set (skipped without) |
+| The lantern placed in the demo level is the model that run generated | VERIFIED-LIVE | `assets` in `monid-lantern-3d.json`: the generated GLB (49 MB, 1.48M triangles) reduced to 40k triangles by Tripo's own `/model/convert-advanced` (a second Monid run, $0.10), with both run ids, sizes and SHA-256. The file ships in `AshlarDemo-Win64.zip`, not in git (Tripo and Monid terms, not MIT) | `tools/replays/localize_assets.py` |
+| Failover from a rate-limited free tier to the regular endpoint | REPRODUCIBLE | scripted Monid responses, `Ashlar.Chat.Monid.Failover`; no recorded conversation shows one (the live news search did not hit the limit) | Unreal automation |
 | Reference deviations from spec §4 (streaming vs batch) | REPRODUCIBLE | `core/README.md` → Known spec deviations, with minimal programs | `npm run summarize` in `tools/reference` |
 
 **NOT CLAIMED**
@@ -27,4 +30,5 @@ Every public statement about Ashlar, tagged by how it is backed:
 - Platforms other than Windows (Win64).
 - Pixel-identical output to the React components; Ashlar follows their tokens and layout rules natively, it does not render HTML.
 - Exact ICU collation in `@Sort` for scripts outside Latin, Greek and Cyrillic.
+- That text-to-3D takes seconds: the lantern replay plays its recorded 100 s Tripo run (54 polls) 12x faster, about 9 s (`"monidPlaybackSpeed": 12` in `monid-lantern-3d.json`); live it takes as long as Tripo does.
 - That every model answer is valid OpenUI Lang: invalid statements are dropped as the spec requires and reported back to the model.

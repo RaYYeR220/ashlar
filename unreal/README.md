@@ -15,7 +15,7 @@ kitchen-sink programs), and the build, screenshot and test scripts.
 | In the game: Monid data bound into a table and a chart, with its receipt | A 3D prop generated through Monid, previewed and placed in the level |
 |---|---|
 | ![Reddit pulse through Monid's free API](../docs/media/product/chat-monid-dark.png) | ![ModelPreview and Place in level](../docs/media/product/model-preview-light.png) |
-| ![Free tier rate limited, failover to the regular endpoint](../docs/media/product/chat-failover-light.png) | ![The same, dark](../docs/media/product/model-preview-dark.png) |
+| ![TinyFish free news search through Monid, ten live results](../docs/media/product/chat-news-light.png) | ![The same, dark](../docs/media/product/model-preview-dark.png) |
 
 The editor tab, docked next to Details, answering about the open level with its own tools:
 
@@ -175,12 +175,22 @@ matched by endpoint and input), so budget, headers, polling, failover and receip
 live.
 
 `Ashlar.Capture <file> <prompt>` records a live turn into a replay (in game or editor), and
-`-AshlarEditorCapture=<file>` does it from the editor's scripted screenshot. The three Monid
-conversations and the editor conversation were recorded live with `claude-haiku-5-5`
-(Venice); discovery went to Monid's public catalog. Their Monid **run** responses are samples
-written to the API reference's shapes (`tools/replays/monid_samples.py`, `"monidSource":
-"sample"`) because no Monid key was available at capture time; recording with
-`MONID_API_KEY` set replaces them with live exchanges.
+`-AshlarEditorCapture=<file>` does it from the editor's scripted screenshot. The file is saved when
+the answer ends; runs made after that (a query that is still running, an option picked with
+`Ashlar.Pick <value|#index>`, a button pressed) are added by `Ashlar.CaptureSave [exit]`, which waits
+for Monid runs in flight. The three Monid conversations were recorded that way with
+`claude-haiku-5-5` (Venice) and a Monid key, for example:
+
+```powershell
+$env:MONID_API_KEY = '...'
+& $ue AshlarDemo\AshlarDemo.uproject -game -AshlarProvider=compatible -AshlarShots=..\Saved\Shots `
+  -AshlarSteps="exec:Ashlar.Capture monid-reddit-pulse What is r/unrealengine talking about this week? ...;idle;wait:30;exec:Ashlar.Pick #1;wait:28;exec:Ashlar.Pick #2;wait:28;exec:Ashlar.CaptureSave exit;wait:400"
+```
+
+Their `monid` exchanges are Monid's answers as received (`"monidSource": "live"`), less a polled
+run's `caller` field; files a run generated are stored in `Replays/assets/` by
+`tools/replays/localize_assets.py` and served as `ashlar-replay://assets/<file>`. A replay's
+`monidPlaybackSpeed` plays its exchanges and polls faster (the lantern's 100 s Tripo run, 12x).
 
 ## Monid
 
@@ -189,11 +199,15 @@ written to the API reference's shapes (`tools/replays/monid_samples.py`, `"monid
 | Tool | Caller | What it does |
 |---|---|---|
 | `monid_discover(query, tags?, limit?)` | model | ranked cards from `POST /v1/discover/endpoints` (price, tags, health, p50/p95, alternatives, free-tier limits); without a key, Monid's public catalog (`GET /public/v1/endpoints`) |
-| `monid_inspect(provider, endpoint)` | model | input schema, output notes, price, health (`POST /v1/inspect`) |
+| `monid_inspect(provider, endpoint)` | model | input schema, `summary` (the output's field names), price with its tier and variant options (`priceOptions`: "Texture: $0.10 when texture=true"), health (`POST /v1/inspect`) |
 | `monid_run(provider, endpoint, input, maxCost?)` | program | `Query("monid_run", ...)` binds live data (re-runs when a `$variable` in `input` changes); `Mutation("monid_run", ...)` behind `@Run` for paid actions |
 
 A run returns `{rows, count, modelUrl?, output, receipt}`: `rows` is the first list of records in
-the provider's output (what tables and charts bind to), `modelUrl` a generated GLB/glTF if any.
+the provider's output (what tables and charts bind to; a field holding an object of one value,
+like the free social tools' `author: {handle}`, reads as that value), `modelUrl` a generated
+GLB/glTF if any, `output` the provider's output unchanged. Input fields a program writes flat go
+where the endpoint's schema puts them (`queryParams` for a GET search, `body` for a POST tool).
+The system prompt tells the model the per-run ceiling, so it picks priced options that fit it.
 
 - **Cost ceiling.** `maxCost` is the program's value capped by `MonidMaxCostPerCallUsd`
   (written with at most 6 decimals); an endpoint whose known per-call price is above it is
@@ -209,8 +223,10 @@ the provider's output (what tables and charts bind to), `modelUrl` a generated G
 - **Async runs** (202) are polled on `GET /v1/runs/{id}` until they settle.
 - **Failover.** A run that is rate limited, times out or whose provider fails (429/5xx) is
   retried once on the card's alternative (free tier and regular price share the input), and
-  the receipt says `failover from <endpoint>: <reason>`. Budget refusals and bad requests never
-  fail over.
+  the receipt says `failover from <endpoint>: <reason>`. Budget refusals and requests Monid
+  rejects (400 `VALIDATION_FAILED` or `MAX_COST_EXCEEDED`, 401/402/403/404) never fail over.
+- **Timeouts.** Monid holds a synchronous run open until the provider answers (the free Reddit
+  tools take 5 to 17 s), so `POST /v1/run` gets 90 s; discover and inspect 30 s.
 - **Receipts** (provider, endpoint, cost, latency, run id, tenant, health, failover) are in the
   tool result the program reads and in the cost strip under each answer
   (`monid · sft /free/reddit/subreddit-posts · $0 · 1.1 s · run 01J...  ok`).
@@ -238,7 +254,8 @@ from disk without this merge.
   normals (computed when missing), UVs, vertex colors, PBR factors, emissive and the base color
   image decoded with ImageWrapper; converted to Unreal space like the engine's glTF importer
   (`(x, z, y) * 100`). `FAshlarModelLoader` loads http(s), local files and
-  `ashlar-sample://<name>` (the plugin's `Resources/Models`), parses off the game thread and
+  `ashlar-sample://<name>` (the plugin's `Resources/Models`) and `ashlar-replay://<path>` (a file
+  stored with the replays, such as a model a recorded run generated), parses off the game thread and
   caches by URL.
 - **Mesh.** `AshlarModelMesh::Build` fills a `UProceduralMeshComponent`, one section per
   primitive, with `M_AshlarModel` instances (base color texture x factor x vertex color,
@@ -292,7 +309,9 @@ Keys are never stored: only the names of the environment variables that hold the
 | `bMonidPreferFree` | true | steer discovery to Monid's free endpoints |
 
 Console commands (chat): `Ashlar.Ask <prompt>`, `Ashlar.Capture <file> <prompt>`
-(`-AshlarCaptureExit` quits after saving), `Ashlar.Transcript`; editor: `Ashlar.BuildModelMaterial`.
+(`-AshlarCaptureExit` quits after saving), `Ashlar.CaptureSave [exit]` (saves the last capture again
+once its Monid runs have finished), `Ashlar.Pick <value|label|#index>` (picks an option in the first
+Select of the latest answer), `Ashlar.Transcript`; editor: `Ashlar.BuildModelMaterial`.
 
 ## The language core in Unreal
 
@@ -529,7 +548,7 @@ Settings: see [Settings](#settings).
 
 ## Tests
 
-`./test.ps1` runs the `Ashlar.*` automation tests headless (<!--n:tests.unreal-->51/51<!--/n--> passing) and writes
+`./test.ps1` runs the `Ashlar.*` automation tests headless (<!--n:tests.unreal-->55/55<!--/n--> passing) and writes
 `results/unreal-tests.json`; the renderer tests also write `results/coverage.json` and
 `results/streaming.json`. Outside this repository (a packaged plugin in another project) the tests
 read the copies of `spec/`, the kitchen sinks and the replays that the plugin carries in
@@ -541,10 +560,10 @@ read the copies of `spec/`, the kitchen sinks and the replays that the plugin ca
 | Kitchen-sink programs, parsed by lang-core and by the core | 4 programs, 0 errors, all 86 components | `AshlarDemo/Programs/*.oui` |
 | Enum values exercised by the kitchen sinks | **189 / 189** | `results/coverage.json` |
 | Props read by the views while rendering the kitchen sinks | <!--n:coverage.props-->290/311<!--/n--> (the rest are listed per component, with notes) | `results/coverage.json` |
-| Streamed programs (kitchen sinks in 2 chunkings, 17 recorded model streams, 187 reference sample records) | <!--n:streaming.programs-->212<!--/n--> programs, <!--n:streaming.chunks-->13,718<!--/n--> chunks | `results/streaming.json` |
-| Views created again for a key that already had one | **<!--n:streaming.recreations-->0<!--/n-->** (<!--n:streaming.widgets-->1,190<!--/n--> created) | `results/streaming.json` |
+| Streamed programs (kitchen sinks in 2 chunkings, 17 recorded model streams, 187 reference sample records) | <!--n:streaming.programs-->212<!--/n--> programs, <!--n:streaming.chunks-->13,654<!--/n--> chunks | `results/streaming.json` |
+| Views created again for a key that already had one | **<!--n:streaming.recreations-->0<!--/n-->** (<!--n:streaming.widgets-->1,189<!--/n--> created) | `results/streaming.json` |
 | Streamed final widget tree differs from rendering the whole text at once | **0** (logical tree and Slate host tree compared) | `results/streaming.json` |
-| Reconcile cost per chunk (headless Development editor) | median <!--n:streaming.reconcile.median-->11<!--/n--> µs, p99 <!--n:streaming.reconcile.p99-->529<!--/n--> µs | `results/streaming.json` |
+| Reconcile cost per chunk (headless Development editor) | median <!--n:streaming.reconcile.median-->14<!--/n--> µs, p99 <!--n:streaming.reconcile.p99-->694<!--/n--> µs | `results/streaming.json` |
 | Level 2 conformance interactions, clicked and typed through the real widgets | **12 / 12** | `Ashlar.Renderer.FixtureInteractions` |
 | Typing during a stream keeps widget, text, caret and keyboard focus | pass | `Ashlar.Renderer.CaretSurvivesStreaming` |
 | Text painted outside its card at any chunk of a stream (kitchen sinks and model replays, a Slate frame after every chunk, 560 and 960 px wide) | **0** frames | `Ashlar.Renderer.TextStaysInCardsWhileStreaming` |
@@ -580,7 +599,9 @@ rows on other pages).
   ordered delivery, HTTP error, timeout and cancel through the client.
 - `Ashlar.Net.Chat.*`: delta accumulation, fragmented tool calls, usage, error chunks, request body.
 - `Ashlar.Net.Monid.*`: sync run and receipt, async polling, budget refusal, rejections not
-  charged, discover parsing, money units, BLOCKED runs.
+  charged, discover parsing, money units, BLOCKED runs; `LiveShapes`: inspect and run bodies as
+  api.monid.ai answered them (summary, tier price options, a free run's cost and billing, the
+  run timeout).
 - `Ashlar.Chat.Protocol`: the 6.3 user turn (context array, `context and form values =`), stored
   messages with `library=` and `end`, last content wins after a regenerate, 6.2 error feedback,
   the prompt hash.
@@ -597,9 +618,14 @@ rows on other pages).
   result; budget refusal before sending, the per-run ceiling, no-key refusal and public catalog
   discovery; 202 + polling to a GLB `modelUrl`; failover from a rate-limited free tier to the
   regular endpoint (two receipts, the failover noted, a new key); replayed runs through the
-  recorded-exchange transport.
+  recorded-exchange transport; `InputRouting`: flat fields of a GET endpoint sent as
+  `queryParams`, a rejected request never failing over; `LiveReplays`: every run recorded in the
+  live Monid replays played back through the client (receipts, rows, the generated model stored
+  with the replays, no key in any replay file).
 - `Ashlar.Chat.Live.Venice`: one real answer streamed from Venice into a surface with 0 errors
   (skipped without `VENICE_API_KEY`).
+- `Ashlar.Chat.Live.Monid`: inspect and one free run (`sft /free/reddit/subreddit-posts`) against
+  api.monid.ai, with rows and a receipt (skipped without `MONID_API_KEY`).
 - `Ashlar.Scene.*`: the lantern GLB (sections, counts, image, materials, Unreal-space bounds,
   normals; broken and truncated files rejected), the procedural mesh and material, the library
   extension (signature patch equal to the core's `extend`, prompt lines, a program with
