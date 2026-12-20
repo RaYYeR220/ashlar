@@ -90,7 +90,7 @@ Requires UE 5.8 (`D:\Epic\UE_5.8\UE_5.8` by default, or set `UE_ROOT`) and Visua
 ```
 
 Packaging (`../tools/package/`): `package-plugin.ps1` writes `Ashlar-UE5.8-Win64.zip` (prebuilt
-binaries and source) and `Ashlar-UE5.8-source.zip`, `install-test.ps1` installs the zip in a new C++
+binaries and source; the release is built with `-NoSymbols`, no `.pdb` files) and `Ashlar-UE5.8-source.zip`, `install-test.ps1` installs the zip in a new C++
 project and a new Blueprint-only project and runs the tests there (`results/install-test.json`),
 `package-demo.ps1` makes the Shipping build of the demo, `AshlarDemo-Win64.zip`.
 

@@ -36,11 +36,13 @@ Requirements: Unreal Engine 5.8 on Windows (Win64), a Blueprint or C++ project.
 3. Open the project and enable **Ashlar** under Edit → Plugins if it isn't already. A Blueprint project loads the prebuilt binaries; a C++ project builds the plugin along with your code (the language core ships inside it, in `Source/ThirdParty/AshlarCore`).
 4. Project Settings → Plugins → Ashlar: pick a provider (OpenUI Gateway, any OpenAI-compatible endpoint, or Replay) and the name of the environment variable that holds the key.
 
+The prebuilt zip carries no debug symbols (`.pdb`), which keeps the download small; a C++ project compiles the plugin with its own code and has symbols for it.
+
 **From source:** `Ashlar-UE5.8-source.zip` is the same plugin without binaries, for C++ projects. In a clone, `tools/package/package-plugin.ps1` builds both zips; the included demo project `unreal/AshlarDemo/AshlarDemo.uproject` uses the plugin in place. `unreal/build.ps1` builds the demo; `core/build.ps1` builds and tests the core on its own with CMake.
 
 **Try it without a key:** download `AshlarDemo-Win64.zip`, unzip it and run `AshlarDemo.exe` (a Shipping build of the demo level). Replay mode plays recorded model streams with their original timing (one, the character creation screen, at a quarter of its pace so there is time to type into it while it streams), so every screen in the video works offline.
 
-The release zip is checked on its own: `tools/package/install-test.ps1` unzips it into a brand-new C++ project and a brand-new Blueprint project and runs the plugin's tests in each (in the C++ project also the C++ example below, as a test): <!--n:install.tests-->51/51<!--/n--> and <!--n:install.bp.tests-->50/50<!--/n--> passing ([`results/install-test.json`](results/install-test.json)).
+The release zip is checked on its own: `tools/package/install-test.ps1` unzips it into a brand-new C++ project and a brand-new Blueprint project and runs the plugin's tests in each (in the C++ project also the C++ example below, as a test): <!--n:install.tests-->52/52<!--/n--> and <!--n:install.bp.tests-->51/51<!--/n--> passing ([`results/install-test.json`](results/install-test.json)).
 
 ## Use it
 
