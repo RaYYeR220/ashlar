@@ -38,6 +38,11 @@ foreach ($dir in @($archive, $staging)) {
 	New-Item -ItemType Directory -Force $dir | Out-Null
 }
 
+# UBT keeps the expansion of the RuntimeDependencies wildcards (Replays/*.json) in its cached
+# makefile and does not notice a file added there since; without the makefile it expands them again.
+$makefile = Join-Path $repo "unreal\AshlarDemo\Intermediate\Build\Win64\x64\AshlarDemo\$Configuration\Makefile.bin"
+if (Test-Path $makefile) { Remove-Item -Force $makefile }
+
 Write-Host "==> BuildCookRun $Configuration Win64"
 $uatArgs = @(
 	'BuildCookRun', "-project=$project", '-platform=Win64', "-clientconfig=$Configuration",
@@ -79,10 +84,15 @@ Windowed: AshlarDemo.exe -windowed -ResX=1920 -ResY=1080
 "@
 [IO.File]::WriteAllText((Join-Path $out 'README.txt'), $readme.Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding $false))
 
-foreach ($needed in @('AshlarDemo\Replays\monid-lantern-3d.json', 'AshlarDemo\Programs', 'Plugins\Ashlar\Resources\Fonts\Inter-Regular.ttf')) {
-	$found = @(Get-ChildItem -Recurse $out -ErrorAction SilentlyContinue | Where-Object { $_.FullName -like "*$needed" })
-	Write-Host ("  staged {0}: {1}" -f $needed, $(if ($found.Count -gt 0) { $found[0].FullName.Substring($out.Length + 1) } else { 'MISSING' }))
+# Every replay and program in the repository must be staged, and the plugin's fonts.
+$needed = @('Plugins\Ashlar\Resources\Fonts\Inter-Regular.ttf')
+foreach ($pattern in @('unreal\AshlarDemo\Replays\*.json', 'unreal\AshlarDemo\Programs\*.oui')) {
+	$needed += @(Get-ChildItem -File (Join-Path $repo $pattern) | ForEach-Object { 'AshlarDemo\' + $_.Directory.Name + '\' + $_.Name })
 }
+$staged = @(Get-ChildItem -Recurse -File $out | ForEach-Object { $_.FullName })
+$missing = @($needed | Where-Object { $name = $_; -not ($staged | Where-Object { $_ -like "*$name" }) })
+if ($missing.Count -gt 0) { throw "Not staged: $($missing -join ', ')" }
+Write-Host "  staged: $($needed.Count - 1) replays and programs, the plugin's fonts"
 
 # Entries written one by one with '/' separators (CreateFromDirectory on PowerShell 5.1 writes '\').
 $zip = Join-Path $OutDir 'AshlarDemo-Win64.zip'
