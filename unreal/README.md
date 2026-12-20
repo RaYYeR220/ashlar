@@ -165,8 +165,10 @@ SNew(SAshlarChatPanel).Conversation(Chat).Monid(Monid).OnHostEvent_Lambda(...); 
 Replays (`AshlarDemo/Replays/*.json`, format in its README) are whole assistant turns: the
 model's chunks with their arrival times, the tool rounds (calls, results, summaries) and the
 Monid HTTP exchanges its program made. `FAshlarReplayPlayer` plays them on the recorded clock
-(times divided by `ReplaySpeed`), so the surface gets the same chunks at the same pace as the
-live stream. A prompt is matched to a replay exactly (normalized), then by shared words; a
+(times divided by `ReplaySpeed`, and by the file's own `playbackSpeed` when it has one), so the
+surface gets the same chunks at the same pace as the live stream. `hero-creation` is the one
+slowed replay (0.25, its recorded times unchanged): it leaves time to type into its name field
+while the rest of the answer streams in. A prompt is matched to a replay exactly (normalized), then by shared words; a
 replay with `after` answers only right after that replay's answer (a follow-up). Replayed Monid
 runs go through the real client against the recorded exchanges (`FAshlarReplayHttpTransport`,
 matched by endpoint and input), so budget, headers, polling, failover and receipts behave as
@@ -468,6 +470,16 @@ Text fields are controlled the way streaming needs: `SetValue` with the value it
 a no-op even if the user has typed since, so re-applying unchanged props never touches text, caret,
 selection or focus; a new value is applied at once, or when the user leaves the field.
 
+Wrapped text is measured at the width it is about to be given. Slate measures every widget before
+its parent arranges it, and an auto-wrapping `STextBlock` only learns its width when it is painted,
+so a block that just streamed in (or whose box narrowed because a sibling arrived) would be
+measured as one line and paint its other lines over its siblings and past the edge of its card for
+a frame. After each render, `SAshlarSurface` arranges its content the way paint will, hands every
+width-dependent widget its width (`FAshlarLayoutWidth`: `SAshlarWrapTextBlock`, the markdown's rich
+text, chart legends; wrapping rows, card grids and tables pick theirs up from the arrangement) and
+measures again, before the frame is painted. A new surface width (the first frame, a resize) does
+the same in paint.
+
 Charts are painted in `OnPaint` (boxes, anti-aliased lines, triangle meshes with smoothed edges for
 areas and arcs), use react-ui's default OCEAN ramp and its distribution rule, draw dashed grids,
 tick labels, legends (side legend for pie and radial when there is room) and a hover tooltip, and
@@ -517,7 +529,7 @@ Settings: see [Settings](#settings).
 
 ## Tests
 
-`./test.ps1` runs the `Ashlar.*` automation tests headless (<!--n:tests.unreal-->50/50<!--/n--> passing) and writes
+`./test.ps1` runs the `Ashlar.*` automation tests headless (<!--n:tests.unreal-->51/51<!--/n--> passing) and writes
 `results/unreal-tests.json`; the renderer tests also write `results/coverage.json` and
 `results/streaming.json`. Outside this repository (a packaged plugin in another project) the tests
 read the copies of `spec/`, the kitchen sinks and the replays that the plugin carries in
@@ -529,12 +541,13 @@ read the copies of `spec/`, the kitchen sinks and the replays that the plugin ca
 | Kitchen-sink programs, parsed by lang-core and by the core | 4 programs, 0 errors, all 86 components | `AshlarDemo/Programs/*.oui` |
 | Enum values exercised by the kitchen sinks | **189 / 189** | `results/coverage.json` |
 | Props read by the views while rendering the kitchen sinks | <!--n:coverage.props-->290/311<!--/n--> (the rest are listed per component, with notes) | `results/coverage.json` |
-| Streamed programs (kitchen sinks in 2 chunkings, 16 recorded model streams, 187 reference sample records) | <!--n:streaming.programs-->211<!--/n--> programs, <!--n:streaming.chunks-->13,560<!--/n--> chunks | `results/streaming.json` |
-| Views created again for a key that already had one | **<!--n:streaming.recreations-->0<!--/n-->** (<!--n:streaming.widgets-->1,174<!--/n--> created) | `results/streaming.json` |
+| Streamed programs (kitchen sinks in 2 chunkings, 17 recorded model streams, 187 reference sample records) | <!--n:streaming.programs-->212<!--/n--> programs, <!--n:streaming.chunks-->13,718<!--/n--> chunks | `results/streaming.json` |
+| Views created again for a key that already had one | **<!--n:streaming.recreations-->0<!--/n-->** (<!--n:streaming.widgets-->1,190<!--/n--> created) | `results/streaming.json` |
 | Streamed final widget tree differs from rendering the whole text at once | **0** (logical tree and Slate host tree compared) | `results/streaming.json` |
-| Reconcile cost per chunk (headless Development editor) | median <!--n:streaming.reconcile.median-->11<!--/n--> µs, p99 <!--n:streaming.reconcile.p99-->466<!--/n--> µs | `results/streaming.json` |
+| Reconcile cost per chunk (headless Development editor) | median <!--n:streaming.reconcile.median-->11<!--/n--> µs, p99 <!--n:streaming.reconcile.p99-->529<!--/n--> µs | `results/streaming.json` |
 | Level 2 conformance interactions, clicked and typed through the real widgets | **12 / 12** | `Ashlar.Renderer.FixtureInteractions` |
 | Typing during a stream keeps widget, text, caret and keyboard focus | pass | `Ashlar.Renderer.CaretSurvivesStreaming` |
+| Text painted outside its card at any chunk of a stream (kitchen sinks and model replays, a Slate frame after every chunk, 560 and 960 px wide) | **0** frames | `Ashlar.Renderer.TextStaysInCardsWhileStreaming` |
 
 Two reference sample records end with a different tree in the core itself when streamed than
 when parsed at once (inline call ids in a pending ternary or entry statement); the harness lists
@@ -548,6 +561,11 @@ rows on other pages).
 - `Ashlar.Renderer.CaretSurvivesStreaming`: focuses an Input mid-stream (in a real window), types,
   moves the caret, streams the rest (siblings arrive, the Card and Form re-slot, a chart and a long
   text grow, the header is redefined) and checks the same widget, text, caret, focus and form state.
+- `Ashlar.Renderer.TextStaysInCardsWhileStreaming`: streams the kitchen sinks and the model replays
+  into a surface in a window, draws one Slate frame (prepass, then paint) after every chunk, and
+  checks that every text block lies inside each panel around it (cards, option cards, callouts,
+  chips), measured as painted: its box, grown to the height of its text laid out at the width it
+  was painted at.
 - `Ashlar.Renderer.FixtureInteractions`: `spec/fixtures/1.0/**/interactions.json` replayed with
   `SButton::SimulateClick` and typing into the rendered inputs; events, state and tool calls compared.
 - `Ashlar.Renderer.FormValidation`: required and email errors under the field, no event until the

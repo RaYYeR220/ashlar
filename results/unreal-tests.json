@@ -1,11 +1,11 @@
 ﻿{
     "engine":  "5.8",
     "filter":  "Ashlar",
-    "succeeded":  50,
+    "succeeded":  51,
     "succeededWithWarnings":  0,
     "failed":  0,
     "notRun":  0,
-    "total":  50,
+    "total":  51,
     "tests":  [
                   {
                       "name":  "Ashlar.Charts.CategoryLabels",
@@ -296,6 +296,13 @@
                   },
                   {
                       "name":  "Ashlar.Renderer.Streaming",
+                      "state":  "Success",
+                      "errors":  [
+
+                                 ]
+                  },
+                  {
+                      "name":  "Ashlar.Renderer.TextStaysInCardsWhileStreaming",
                       "state":  "Success",
                       "errors":  [
 
