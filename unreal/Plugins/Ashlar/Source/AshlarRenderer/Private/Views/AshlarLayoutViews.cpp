@@ -186,7 +186,7 @@ namespace
 				+ SVerticalBox::Slot()
 				.AutoHeight()
 				[
-					SAssignNew(Title, STextBlock)
+					SAssignNew(Title, SAshlarWrapTextBlock)
 					.Font(FAshlarStyle::Font(EAshlarText::HeadingSm))
 					.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralPrimary))
 					.AutoWrapText(true)
@@ -195,7 +195,7 @@ namespace
 				.AutoHeight()
 				.Padding(0.f, AshlarTokens::SpaceXs, 0.f, AshlarTokens::Space2xs)
 				[
-					SAssignNew(Subtitle, STextBlock)
+					SAssignNew(Subtitle, SAshlarWrapTextBlock)
 					.Font(FAshlarStyle::Font(EAshlarText::BodySm))
 					.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))
 					.AutoWrapText(true)

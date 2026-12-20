@@ -16,6 +16,60 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/SRichTextBlock.h"
 
+/**
+ * SRichTextBlock whose AutoWrapText wraps at the width the layout gives it (see
+ * SAshlarWrapTextBlock): told by SAshlarSurface's layout pass before it is measured, so a
+ * paragraph that streams in is measured at its real width in the frame it first paints.
+ */
+class SAshlarRichTextBlock : public SRichTextBlock
+{
+public:
+	void Construct(const SRichTextBlock::FArguments& InArgs)
+	{
+		bWrap = InArgs._AutoWrapText.Get(false);
+		SRichTextBlock::FArguments Args = InArgs;
+		if (bWrap)
+		{
+			Args._AutoWrapText = false;
+			Args._WrapTextAt = 0.f;
+		}
+		SRichTextBlock::Construct(Args);
+		if (bWrap)
+		{
+			AddMetadata(MakeShared<FAshlarLayoutWidth>([this](float Width) { return SetWrapWidth(Width); }));
+		}
+	}
+
+	bool SetWrapWidth(float Width)
+	{
+		if (!bWrap || Width < 1.f || FMath::IsNearlyEqual(Width, WrapWidth, 0.25f))
+		{
+			return false;
+		}
+		WrapWidth = Width;
+		SetWrapTextAt(Width);
+		return true;
+	}
+
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override
+	{
+		// Painted in a box no layout pass told it about: wrap at the box now, as AutoWrapText
+		// does (measuring again moves the layout's wrap width), and be measured at it next frame.
+		SAshlarRichTextBlock* Self = const_cast<SAshlarRichTextBlock*>(this);
+		if (Self->SetWrapWidth(static_cast<float>(AllottedGeometry.GetLocalSize().X)))
+		{
+			SRichTextBlock::ComputeDesiredSize(GetPrepassLayoutScaleMultiplier());
+			Self->Invalidate(EInvalidateWidgetReason::Layout);
+		}
+		return SRichTextBlock::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
+	}
+
+private:
+	bool bWrap = false;
+	float WrapWidth = 0.f;
+};
+
 namespace AshlarMarkdownWidget
 {
 	/** <code>...</> inline span: sunk pill with a hairline (markdown.scss). */
@@ -93,7 +147,7 @@ SAshlarMarkdown::FBlockWidget SAshlarMarkdown::MakeBlock(const FAshlarMdBlock& B
 		{
 			LineStyle = BodyStyle;
 		}
-		TSharedRef<SRichTextBlock> Rich = SNew(SRichTextBlock)
+		TSharedRef<SRichTextBlock> Rich = SNew(SAshlarRichTextBlock)
 			.Text(FText::FromString(RunMarkup(Inline)))
 			.TextStyle(&FAshlarStyle::Get().GetWidgetStyle<FTextBlockStyle>(StyleName))
 			.DecoratorStyleSet(&FAshlarStyle::Get())

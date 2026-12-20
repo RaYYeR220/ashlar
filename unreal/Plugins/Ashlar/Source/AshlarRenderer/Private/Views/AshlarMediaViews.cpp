@@ -95,7 +95,7 @@ namespace
 				.AutoHeight()
 				.Padding(0.f, AshlarTokens::SpaceM, 0.f, 0.f)
 				[
-					SAssignNew(PreviewDetails, STextBlock)
+					SAssignNew(PreviewDetails, SAshlarWrapTextBlock)
 					.Font(FAshlarStyle::Font(EAshlarText::BodySm))
 					.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))
 					.AutoWrapText(true)

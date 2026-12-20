@@ -97,7 +97,7 @@ void SAshlarCard::Construct(const FArguments& InArgs)
 			.AutoHeight()
 			.Padding(0.f, AshlarTokens::SpaceXs, 0.f, 0.f)
 			[
-				SAssignNew(SubtitleText, STextBlock)
+				SAssignNew(SubtitleText, SAshlarWrapTextBlock)
 				.Text(InArgs._Subtitle)
 				.Font(FAshlarStyle::Font(EAshlarText::BodySm))
 				.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))

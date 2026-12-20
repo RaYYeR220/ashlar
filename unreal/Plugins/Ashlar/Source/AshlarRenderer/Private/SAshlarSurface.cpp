@@ -7,6 +7,7 @@
 #include "Async/Async.h"
 #include "HAL/PlatformProcess.h"
 #include "Theme/AshlarStyle.h"
+#include "Widgets/AshlarText.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SOverlay.h"
@@ -284,6 +285,7 @@ void SAshlarSurface::Render()
 	const ashlar::RenderTree& Tree = Runtime->render(Text, bStreaming);
 	const double Rendered = FPlatformTime::Seconds();
 	Reconciler->Apply(Tree);
+	bSettlePending = true;
 	LastRuntimeSeconds = Rendered - Start;
 	LastReconcileSeconds = FPlatformTime::Seconds() - Rendered;
 	UpdateRoot();
@@ -305,7 +307,53 @@ void SAshlarSurface::UpdateRoot()
 	{
 		ShownRoot = Root;
 		RootBox->SetContent(Root.IsValid() ? Root.ToSharedRef() : SNullWidget::NullWidget);
+		bSettlePending = true;
 	}
+}
+
+void SAshlarSurface::SettleLayout(const FVector2f& Size, float LayoutScaleMultiplier) const
+{
+	bSettlePending = false;
+	SettledSize = Size;
+	if (Size.X < 1.f)
+	{
+		return;
+	}
+	const FGeometry Geometry = FGeometry::MakeRoot(FVector2D(Size), FSlateLayoutTransform());
+	const TSharedRef<SWidget> Content = ChildSlot.GetWidget();
+	// Widths do not depend on heights in these layouts, so one round settles them; a second
+	// arrangement only confirms it (and measures again if a width still moved).
+	AshlarLayout::PushWidths(*this, Geometry);
+	Content->SlatePrepass(LayoutScaleMultiplier);
+	if (AshlarLayout::PushWidths(*this, Geometry))
+	{
+		Content->SlatePrepass(LayoutScaleMultiplier);
+	}
+}
+
+FVector2D SAshlarSurface::ComputeDesiredSize(float LayoutScaleMultiplier) const
+{
+	// The content was just measured at last frame's widths; after a render, measure it at the
+	// widths it will be arranged at (this surface's width rarely changes between frames).
+	if (bSettlePending && SettledSize.X >= 1.f)
+	{
+		SettleLayout(SettledSize, LayoutScaleMultiplier);
+	}
+	return SCompoundWidget::ComputeDesiredSize(LayoutScaleMultiplier);
+}
+
+int32 SAshlarSurface::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	// The first frame, or a new width (a resized window, a panel sliding in): settle at the
+	// width actually given before anything paints.
+	const FVector2f Size = FVector2f(AllottedGeometry.GetLocalSize());
+	if (bSettlePending || !FMath::IsNearlyEqual(Size.X, SettledSize.X, 0.25f))
+	{
+		SettleLayout(Size, GetPrepassLayoutScaleMultiplier());
+		const_cast<SAshlarSurface*>(this)->Invalidate(EInvalidateWidgetReason::Layout);
+	}
+	return SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
 }
 
 bool SAshlarSurface::HandleTicker(float)

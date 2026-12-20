@@ -200,14 +200,14 @@ namespace
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()
 						[
-							SAssignNew(Row.Title, STextBlock)
+							SAssignNew(Row.Title, SAshlarWrapTextBlock)
 							.Font(FAshlarStyle::Font(bSmallSize ? EAshlarText::BodySmHeavy : EAshlarText::BodyHeavy))
 							.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralPrimary))
 							.AutoWrapText(true)
 						]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
 						[
-							SAssignNew(Row.Subtitle, STextBlock)
+							SAssignNew(Row.Subtitle, SAshlarWrapTextBlock)
 							.Font(FAshlarStyle::Font(EAshlarText::BodySm))
 							.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))
 							.AutoWrapText(true)
@@ -334,7 +334,7 @@ namespace
 								.FillWidth(1.f)
 								.VAlign(VAlign_Center)
 								[
-									SAssignNew(Row.Text, STextBlock)
+									SAssignNew(Row.Text, SAshlarWrapTextBlock)
 									.Font(FAshlarStyle::Font(EAshlarText::Body))
 									.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralPrimary))
 									.AutoWrapText(true)

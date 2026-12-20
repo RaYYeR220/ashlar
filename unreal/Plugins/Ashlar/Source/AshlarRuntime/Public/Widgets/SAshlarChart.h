@@ -49,6 +49,9 @@ public:
 	static constexpr double AnimationSeconds = 0.4;
 
 private:
+	/** The width the chart is laid out at: the legend wraps to it, so the height depends on it. */
+	mutable float LayoutWidth = 0.f;
+
 	struct FTooltipRow
 	{
 		FLinearColor Color;

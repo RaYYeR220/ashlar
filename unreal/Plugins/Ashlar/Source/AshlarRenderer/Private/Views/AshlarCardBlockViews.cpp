@@ -354,11 +354,11 @@ namespace
 			const FAshlarColorToken TitleColor = &FAshlarPalette::TextNeutralSecondary;
 			const TSharedPtr<SWidget> TagTitle = One(Widgets, TEXT("title"));
 			const TSharedRef<SWidget> Title = TagTitle.IsValid() ? TagTitle.ToSharedRef()
-				: StaticCastSharedRef<SWidget>(bImage ? SNew(STextBlock).Text(Item.Text("title")).Font(FAshlarStyle::Font(EAshlarText::BodySm))
+				: StaticCastSharedRef<SWidget>(bImage ? SNew(SAshlarWrapTextBlock).Text(Item.Text("title")).Font(FAshlarStyle::Font(EAshlarText::BodySm))
 					.ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.6f)).AutoWrapText(true)
 					: Ashlar::Text(Item.Text("title"), EAshlarText::BodySm, TitleColor, true));
 			const TSharedRef<STextBlock> Body = bImage
-				? SNew(STextBlock).Text(Item.Text("body")).Font(FAshlarStyle::Font(EAshlarText::BodyHeavy)).ColorAndOpacity(FLinearColor::White).AutoWrapText(true)
+				? SNew(SAshlarWrapTextBlock).Text(Item.Text("body")).Font(FAshlarStyle::Font(EAshlarText::BodyHeavy)).ColorAndOpacity(FLinearColor::White).AutoWrapText(true)
 				: Ashlar::Text(Item.Text("body"), EAshlarText::BodyHeavy, &FAshlarPalette::TextNeutralPrimary, true);
 
 			const TSharedRef<SWidget> Content = SNew(SVerticalBox)

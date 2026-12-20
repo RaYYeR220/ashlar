@@ -1,28 +1,90 @@
 #include "Widgets/AshlarText.h"
 
+#include "Layout/ArrangedChildren.h"
 #include "Styling/CoreStyle.h"
 #include "Theme/AshlarIconFont.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SAshlarPanel.h"
 #include "Widgets/SToolTip.h"
 
+namespace AshlarLayout
+{
+	bool PushWidths(const SWidget& Widget, const FGeometry& Geometry)
+	{
+		FArrangedChildren Children(EVisibility::Visible);
+		Widget.ArrangeChildren(Geometry, Children);
+		bool bChanged = false;
+		for (int32 Index = 0; Index < Children.Num(); ++Index)
+		{
+			const FArrangedWidget& Child = Children[Index];
+			if (const TSharedPtr<FAshlarLayoutWidth> Width = Child.Widget->GetMetaData<FAshlarLayoutWidth>())
+			{
+				bChanged |= Width->SetWidth(static_cast<float>(Child.Geometry.GetLocalSize().X));
+			}
+			bChanged |= PushWidths(*Child.Widget, Child.Geometry);
+		}
+		return bChanged;
+	}
+}
+
+void SAshlarWrapTextBlock::Construct(const STextBlock::FArguments& InArgs)
+{
+	bWrap = InArgs._AutoWrapText.Get(false);
+	STextBlock::FArguments Args = InArgs;
+	if (bWrap)
+	{
+		// The block wraps at WrapTextAt, which follows the width it is given (SetWrapWidth). Until
+		// it has one it measures as one line, as an auto-wrapping block does before its first paint.
+		Args._AutoWrapText = false;
+		Args._WrapTextAt = 0.f;
+	}
+	STextBlock::Construct(Args);
+	if (bWrap)
+	{
+		AddMetadata(MakeShared<FAshlarLayoutWidth>([this](float Width) { return SetWrapWidth(Width); }));
+	}
+}
+
+bool SAshlarWrapTextBlock::SetWrapWidth(float Width)
+{
+	if (!bWrap || Width < 1.f || FMath::IsNearlyEqual(Width, WrapWidth, 0.25f))
+	{
+		return false;
+	}
+	WrapWidth = Width;
+	SetWrapTextAt(Width);
+	return true;
+}
+
+int32 SAshlarWrapTextBlock::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	// Painted in a box no layout pass told it about (outside a surface, or arranged anew since):
+	// wrap at the box, as AutoWrapText does, and be measured at it next frame.
+	SAshlarWrapTextBlock* Self = const_cast<SAshlarWrapTextBlock*>(this);
+	if (Self->SetWrapWidth(static_cast<float>(AllottedGeometry.GetLocalSize().X)))
+	{
+		Self->Invalidate(EInvalidateWidgetReason::Layout);
+	}
+	return STextBlock::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
+}
+
 void SAshlarTextBlock::Construct(const FArguments& InArgs)
 {
 	Style = InArgs._Style;
-	bWrap = InArgs._Wrap;
-	STextBlock::Construct(STextBlock::FArguments()
+	SAshlarWrapTextBlock::Construct(STextBlock::FArguments()
 		.Text(InArgs._Text)
 		.Font(FAshlarStyle::Font(Style))
 		.ColorAndOpacity(InArgs._ColorAndOpacity)
-		.AutoWrapText(bWrap)
-		.LineHeightPercentage(bWrap ? FAshlarStyle::LineHeightPercentage(Style) : 1.f)
+		.AutoWrapText(InArgs._Wrap)
+		.LineHeightPercentage(InArgs._Wrap ? FAshlarStyle::LineHeightPercentage(Style) : 1.f)
 		.ApplyLineHeightToBottomLine(false));
 }
 
 FVector2D SAshlarTextBlock::ComputeDesiredSize(float LayoutScaleMultiplier) const
 {
-	const FVector2D Wrapped = STextBlock::ComputeDesiredSize(LayoutScaleMultiplier);
-	if (!bWrap)
+	const FVector2D Wrapped = SAshlarWrapTextBlock::ComputeDesiredSize(LayoutScaleMultiplier);
+	if (!IsWrapping())
 	{
 		return Wrapped;
 	}

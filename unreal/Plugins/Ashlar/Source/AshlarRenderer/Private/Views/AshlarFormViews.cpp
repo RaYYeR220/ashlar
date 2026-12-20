@@ -644,7 +644,7 @@ namespace
 					+ SHorizontalBox::Slot()
 					.FillWidth(1.f)
 					[
-						SAssignNew(Message, STextBlock)
+						SAssignNew(Message, SAshlarWrapTextBlock)
 						.Font(FAshlarStyle::Font(EAshlarText::LabelSm))
 						.AutoWrapText(true)
 					]

@@ -153,7 +153,7 @@ namespace AshlarChoice
 					+ SVerticalBox::Slot()
 					.AutoHeight()
 					[
-						SAssignNew(Label, STextBlock)
+						SAssignNew(Label, SAshlarWrapTextBlock)
 						.Text(InArgs._Item.Label)
 						.Font(FAshlarStyle::Font(EAshlarText::Body))
 						.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralPrimary))
@@ -164,7 +164,7 @@ namespace AshlarChoice
 					+ SVerticalBox::Slot()
 					.AutoHeight()
 					[
-						SAssignNew(Description, STextBlock)
+						SAssignNew(Description, SAshlarWrapTextBlock)
 						.Text(InArgs._Item.Description)
 						.Font(FAshlarStyle::Font(EAshlarText::BodySm))
 						.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))

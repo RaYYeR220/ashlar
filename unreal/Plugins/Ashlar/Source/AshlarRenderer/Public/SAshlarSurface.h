@@ -117,7 +117,21 @@ public:
 	/** The overlay layer (modals, previews). */
 	TSharedRef<SOverlay> GetOverlayLayer() const { return OverlayLayer.ToSharedRef(); }
 
+	virtual FVector2D ComputeDesiredSize(float LayoutScaleMultiplier) const override;
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+
 private:
+	/**
+	 * Measures the widgets at the widths they are about to be given. Slate measures a widget
+	 * before its parent arranges it, so wrapped text, wrapping rows and card grids would be
+	 * measured at last frame's width (none at all when new): a block that streamed in, or whose
+	 * box narrowed when a sibling arrived, would paint more lines than the box it got. This
+	 * arranges the content at `Size` the way paint will, gives every width-dependent widget its
+	 * width, and measures the content again.
+	 */
+	void SettleLayout(const FVector2f& Size, float LayoutScaleMultiplier) const;
+
 	void CreateRuntime();
 	void Render();
 	void UpdateRoot();
@@ -155,6 +169,9 @@ private:
 	TSharedPtr<SWidget> ShownRoot;
 	TSharedPtr<SOverlay> OverlayLayer;
 	FTSTicker::FDelegateHandle TickHandle;
+	/** The size the last layout pass ran at; a new render or a new width runs it again. */
+	mutable FVector2f SettledSize = FVector2f::ZeroVector;
+	mutable bool bSettlePending = true;
 
 	FOnAshlarHostEvent OnHostEvent;
 	FOnAshlarErrors OnErrors;

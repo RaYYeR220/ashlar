@@ -13,6 +13,7 @@
 #include "Widgets/Input/SEditableText.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SGridPanel.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SAshlarButton.h"
 #include "Widgets/SAshlarPanel.h"
 #include "Widgets/SBoxPanel.h"
@@ -337,7 +338,17 @@ namespace
 					.Radius(AshlarTokens::RadiusXl)
 					.Padding(1.f)
 					[
-						SAssignNew(Grid, SGridPanel)
+						// Columns keep their minimum widths; past the card's width the grid scrolls
+						// sideways inside its border instead of running past it.
+						SNew(SScrollBox)
+						.Orientation(Orient_Horizontal)
+						.ScrollBarStyle(&FAshlarStyle::Get().GetWidgetStyle<FScrollBarStyle>("Ashlar.ScrollBar"))
+						.ConsumeMouseWheel(EConsumeMouseWheel::Never)
+						+ SScrollBox::Slot()
+						.FillContentSize(1.f, 0.f)
+						[
+							SAssignNew(Grid, SGridPanel)
+						]
 					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, AshlarTokens::SpaceS, 0.f, 0.f)

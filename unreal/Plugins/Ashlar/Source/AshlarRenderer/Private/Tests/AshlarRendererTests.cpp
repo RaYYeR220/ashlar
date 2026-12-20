@@ -10,6 +10,8 @@
 #include "Dom/JsonObject.h"
 #include "Framework/Application/SlateApplication.h"
 #include "HAL/FileManager.h"
+#include "Input/HittestGrid.h"
+#include "Layout/ArrangedChildren.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "SAshlarNodeHost.h"
@@ -17,8 +19,12 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Tests/AshlarRendererTestUtils.h"
+#include "Rendering/DrawElements.h"
+#include "Types/PaintArgs.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/SAshlarTextInput.h"
+#include "Widgets/SVirtualWindow.h"
 #include "Widgets/SWindow.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -368,6 +374,9 @@ bool FAshlarRendererStreamingTest::RunTest(const FString&)
 		FString Name;
 		TArray<FProgram> Programs;
 	};
+	// The editor's home screen probes the network on a timer; while a long test holds the game
+	// thread, the probe's 3 s timeout lapses and is logged as a warning that is not this test's.
+	AddExpectedMessagePlain(TEXT("generate_204"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, -1);
 	TArray<FGroup> Groups = { { TEXT("kitchenSinks"), KitchenSinks() }, { TEXT("modelReplays"), Replays() }, { TEXT("referenceSample"), SampleCorpus() } };
 
 	FAshlarReconcileStats Totals;
@@ -648,6 +657,217 @@ bool FAshlarRendererCaretTest::RunTest(const FString&)
 }
 
 // ---------------------------------------------------------------------------------------------
+// Text stays inside its cards while a program streams: every chunk is followed by one real
+// Slate frame (prepass, then paint, as FSlateApplication draws a window), and every text block
+// as that frame painted it must lie inside each bordered panel around it (cards, option cards,
+// callouts, chips). A text block's painted extent is its arranged box, grown to the height of
+// its text laid out at the width it was painted at: wrapped text measured before its width
+// was known paints more lines than its box holds.
+
+namespace AshlarRendererTests
+{
+	struct FPaintedText
+	{
+		TSharedRef<SWidget> Widget;
+		FGeometry Geometry;
+		/** What clipping ancestors leave visible. */
+		FSlateRect Clip;
+		/** The bordered panels around the text, outermost first, and their types. */
+		TArray<FSlateRect> Panels;
+		TArray<FString> PanelPath;
+	};
+
+	bool IsTextWidget(const FName& Type)
+	{
+		static const TSet<FName> Types = { FName("STextBlock"), FName("SAshlarTextBlock"), FName("SAshlarWrapTextBlock"),
+			FName("SRichTextBlock"), FName("SAshlarRichTextBlock") };
+		return Types.Contains(Type);
+	}
+
+	/** Walks the arranged tree as paint arranges it and collects every text block with its panels. */
+	void CollectTexts(const FArrangedWidget& Arranged, FSlateRect Clip, TArray<FSlateRect> Panels, TArray<FString> PanelPath,
+		FString Host, TArray<FPaintedText>& Out)
+	{
+		const TSharedRef<SWidget>& Widget = Arranged.Widget;
+		const FSlateRect Rect = Arranged.Geometry.GetLayoutBoundingRect();
+		const FName Type = Widget->GetType();
+		if (Widget->GetClipping() != EWidgetClipping::Inherit)
+		{
+			bool bOverlap = false;
+			Clip = Clip.IntersectionWith(Rect, bOverlap);
+			if (!bOverlap)
+			{
+				return;
+			}
+		}
+		if (Type == FName("SAshlarNodeHost"))
+		{
+			Host = StaticCastSharedRef<SAshlarNodeHost>(Widget)->GetType();
+		}
+		if (Type == FName("SAshlarPanel"))
+		{
+			Panels.Add(Rect);
+			PanelPath.Add(Host);
+		}
+		if (IsTextWidget(Type))
+		{
+			Out.Add({ Widget, Arranged.Geometry, Clip, Panels, PanelPath });
+		}
+		FArrangedChildren Children(EVisibility::Visible);
+		Widget->ArrangeChildren(Arranged.Geometry, Children);
+		for (int32 Index = 0; Index < Children.Num(); ++Index)
+		{
+			CollectTexts(Children[Index], Clip, Panels, PanelPath, Host, Out);
+		}
+	}
+
+	/** One Slate frame of `Window`: the prepass, then paint, as FSlateApplication draws a window. */
+	void DrawFrame(const TSharedRef<SVirtualWindow>& Window, FHittestGrid& Grid, const FVector2D& Size)
+	{
+		Window->SlatePrepass(1.f);
+		const FGeometry Geometry = FGeometry::MakeRoot(Size, FSlateLayoutTransform());
+		FSlateWindowElementList Elements(Window);
+		FPaintArgs Args(nullptr, Grid, FVector2D::ZeroVector, FSlateApplication::Get().GetCurrentTime(), 1.f / 60.f);
+		Window->Paint(Args, Geometry, Geometry.GetLayoutBoundingRect(), Elements, 0, FWidgetStyle(), true);
+	}
+
+	/** Text blocks that the frame just drawn painted outside one of their panels. */
+	int32 CountEscapes(const TSharedRef<SVirtualWindow>& Window, const FVector2D& Size, TArray<FString>* OutFirst)
+	{
+		const FGeometry Root = FGeometry::MakeRoot(Size, FSlateLayoutTransform());
+		TArray<FPaintedText> Texts;
+		FArrangedChildren Children(EVisibility::Visible);
+		Window->ArrangeChildren(Root, Children);
+		for (int32 Index = 0; Index < Children.Num(); ++Index)
+		{
+			CollectTexts(Children[Index], Root.GetLayoutBoundingRect(), {}, {}, FString(), Texts);
+		}
+
+		constexpr float Tolerance = 1.f;
+		int32 Escapes = 0;
+		for (const FPaintedText& Text : Texts)
+		{
+			// Measuring after paint lays the text out at the width it was painted at.
+			Text.Widget->SlatePrepass(1.f);
+			const FVector2f Local = Text.Geometry.GetLocalSize();
+			const float Height = FMath::Max(Local.Y, static_cast<float>(Text.Widget->GetDesiredSize().Y));
+			bool bOverlap = false;
+			const FSlateRect Painted = Text.Geometry.GetLayoutBoundingRect(FSlateRect(0.f, 0.f, Local.X, Height)).IntersectionWith(Text.Clip, bOverlap);
+			if (!bOverlap || Painted.GetArea() <= 0.f)
+			{
+				continue;
+			}
+			for (int32 Index = 0; Index < Text.Panels.Num(); ++Index)
+			{
+				const FSlateRect& Panel = Text.Panels[Index];
+				if (Painted.Left < Panel.Left - Tolerance || Painted.Top < Panel.Top - Tolerance
+					|| Painted.Right > Panel.Right + Tolerance || Painted.Bottom > Panel.Bottom + Tolerance)
+				{
+					++Escapes;
+					if (OutFirst && OutFirst->Num() < 12)
+					{
+						const FString Label = Text.Widget->GetType() == FName("SRichTextBlock") || Text.Widget->GetType() == FName("SAshlarRichTextBlock")
+							? FString(TEXT("(rich text)")) : StaticCastSharedRef<STextBlock>(Text.Widget)->GetText().ToString().Left(48);
+						OutFirst->Add(FString::Printf(TEXT("\"%s\" in a panel of %s: text %.0f,%.0f-%.0f,%.0f, panel %.0f,%.0f-%.0f,%.0f"),
+							*Label, *Text.PanelPath[Index], Painted.Left, Painted.Top, Painted.Right, Painted.Bottom,
+							Panel.Left, Panel.Top, Panel.Right, Panel.Bottom));
+					}
+					break;
+				}
+			}
+		}
+		return Escapes;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshlarRendererTextInCardsTest, "Ashlar.Renderer.TextStaysInCardsWhileStreaming", AshlarRendererTests::TestFlags)
+bool FAshlarRendererTextInCardsTest::RunTest(const FString&)
+{
+	if (!FSlateApplication::IsInitialized())
+	{
+		AddWarning(TEXT("Slate is not initialized; skipped."));
+		return true;
+	}
+
+	// The editor's home screen probes the network on a timer; while a long test holds the game
+	// thread, the probe's 3 s timeout lapses and is logged as a warning that is not this test's.
+	AddExpectedMessagePlain(TEXT("generate_204"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, -1);
+	// Painting the replays' emoji (not in Inter) makes Slate log its last-resort font fallback.
+	AddExpectedMessagePlain(TEXT("Could not find Glyph Index"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, -1);
+
+	TArray<FProgram> Programs = Replays();
+	for (const FProgram& Program : KitchenSinks())
+	{
+		Programs.Add(Program);
+	}
+
+	// The chat panel's answer width, and a stage-sized one where card blocks sit three to a row.
+	int32 Frames = 0, FramesWithEscapes = 0, Escapes = 0;
+	TArray<FString> Failures;
+	TMap<FString, int32> FramesPerProgram;
+	for (const float Width : { 560.f, 960.f })
+	{
+		const FVector2D Size(Width, 12000.f);
+		for (const FProgram& Program : Programs)
+		{
+			const std::shared_ptr<const ashlar::Library> Library = LibraryAt(Program.LibrarySpec);
+			if (!Library)
+			{
+				continue;
+			}
+			const TSharedRef<SAshlarSurface> Surface = MakeSurface(Library);
+			const TSharedRef<SVirtualWindow> Window = SNew(SVirtualWindow).Size(Size);
+			Window->SetContent(SNew(SBox).VAlign(VAlign_Top)[Surface]);
+			FHittestGrid Grid;
+
+			for (int32 Chunk = 0; Chunk <= Program.Chunks.Num(); ++Chunk)
+			{
+				if (Program.Chunks.IsValidIndex(Chunk))
+				{
+					Surface->AppendChunk(Program.Chunks[Chunk]);
+				}
+				else
+				{
+					Surface->EndStream();
+				}
+				Surface->Flush();
+				DrawFrame(Window, Grid, Size);
+				++Frames;
+
+				// The first frame of each program and width that fails is reported in full.
+				const FString Run = FString::Printf(TEXT("%s @%.0f"), *Program.Name, Width);
+				const bool bFirst = !FramesPerProgram.Contains(Run);
+				TArray<FString> First;
+				const int32 Count = CountEscapes(Window, Size, bFirst ? &First : nullptr);
+				if (Count > 0)
+				{
+					++FramesWithEscapes;
+					++FramesPerProgram.FindOrAdd(Run);
+					Escapes += Count;
+					for (int32 Line = 0; Line < First.Num() && Line < 3; ++Line)
+					{
+						Failures.Add(FString::Printf(TEXT("%s chunk %d/%d: %s"), *Run, Chunk, Program.Chunks.Num(), *First[Line]));
+					}
+				}
+			}
+		}
+	}
+
+	for (const FString& Failure : Failures)
+	{
+		AddError(Failure);
+	}
+	for (const TPair<FString, int32>& Run : FramesPerProgram)
+	{
+		AddError(FString::Printf(TEXT("%s: %d frames with text outside a card"), *Run.Key, Run.Value));
+	}
+	TestEqual(TEXT("frames where text paints outside its card"), FramesWithEscapes, 0);
+	AddInfo(FString::Printf(TEXT("Text in cards: %d programs, %d frames at 560 and 960 px, %d frames with text outside a card (%d texts)"),
+		Programs.Num(), Frames, FramesWithEscapes, Escapes));
+	return true;
+}
+
+// ---------------------------------------------------------------------------------------------
 // The Level 2 conformance cases (interactions.json), replayed by clicking and typing into the
 // widgets the renderer built.
 
@@ -831,7 +1051,8 @@ bool FAshlarRendererValidationTest::RunTest(const FString&)
 		FString Text;
 		TFunction<void(const TSharedRef<SWidget>&)> Visit = [&](const TSharedRef<SWidget>& Widget)
 		{
-			if (Widget->GetType() == FName("STextBlock") && Widget->GetVisibility() != EVisibility::Collapsed)
+			const FName Type = Widget->GetType();
+			if ((Type == FName("STextBlock") || Type == FName("SAshlarWrapTextBlock")) && Widget->GetVisibility() != EVisibility::Collapsed)
 			{
 				Text += StaticCastSharedRef<STextBlock>(Widget)->GetText().ToString() + TEXT("|");
 			}

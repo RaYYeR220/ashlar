@@ -576,7 +576,7 @@ public:
 				+ SVerticalBox::Slot()
 				.AutoHeight()
 				[
-					SAssignNew(TitleText, STextBlock)
+					SAssignNew(TitleText, SAshlarWrapTextBlock)
 					.Text(InArgs._Step.Title)
 					.Font(FAshlarStyle::Font(EAshlarText::BodyHeavy))
 					.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralPrimary))
@@ -586,7 +586,7 @@ public:
 				.AutoHeight()
 				.Padding(0.f, 2.f, 0.f, 0.f)
 				[
-					SAssignNew(DetailsText, STextBlock)
+					SAssignNew(DetailsText, SAshlarWrapTextBlock)
 					.Text(InArgs._Step.Details)
 					.Font(FAshlarStyle::Font(EAshlarText::Body))
 					.ColorAndOpacity(FAshlarStyle::ColorAttr(&FAshlarPalette::TextNeutralSecondary))

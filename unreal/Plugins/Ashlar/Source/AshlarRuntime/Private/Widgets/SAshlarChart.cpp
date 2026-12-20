@@ -3,6 +3,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Theme/AshlarPaint.h"
 #include "Theme/AshlarStyle.h"
+#include "Widgets/AshlarText.h"
 
 // Visual rules follow react-ui's Charts (see Charts/*/*.scss and the d3 painters): dashed
 // horizontal grid in border-default, no axis lines or tick marks, 12px secondary tick labels,
@@ -59,6 +60,14 @@ void SAshlarChart::Construct(const FArguments& InArgs)
 {
 	// Everything, tooltips included, is laid out inside the chart; clipping is the safety net.
 	SetClipping(EWidgetClipping::ClipToBounds);
+	// The legend wraps to the chart's width: take it from the surface's layout pass, before the
+	// chart is measured, rather than from the last frame.
+	AddMetadata(MakeShared<FAshlarLayoutWidth>([this](float Width)
+	{
+		const bool bNew = !FMath::IsNearlyEqual(Width, LayoutWidth, 0.25f);
+		LayoutWidth = Width;
+		return bNew;
+	}));
 	bAnimate = InArgs._Animate;
 	PlotHeight = InArgs._Height;
 	SetData(InArgs._Data);
@@ -239,7 +248,7 @@ FVector2D SAshlarChart::ComputeDesiredSize(float) const
 	{
 		Height = FMath::Min(PlotHeight, 220.f);
 	}
-	const float LastWidth = static_cast<float>(GetTickSpaceGeometry().GetLocalSize().X);
+	const float LastWidth = LayoutWidth > 1.f ? LayoutWidth : static_cast<float>(GetTickSpaceGeometry().GetLocalSize().X);
 	return FVector2D(Width, Height + LegendHeight(LastWidth > 1.f ? LastWidth : 600.f));
 }
 
@@ -262,6 +271,7 @@ void SAshlarChart::OnMouseLeave(const FPointerEvent& MouseEvent)
 int32 SAshlarChart::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
+	LayoutWidth = static_cast<float>(AllottedGeometry.GetLocalSize().X);
 	int32 SeriesCount = Data.Series.Num();
 	if (Data.Type == EAshlarChartType::Pie || Data.Type == EAshlarChartType::Radial || Data.Type == EAshlarChartType::SingleStackedBar)
 	{
