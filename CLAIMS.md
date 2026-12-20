@@ -16,7 +16,7 @@ Every public statement about Ashlar, tagged by how it is backed:
 | 0 widget re-creations while streaming; streamed tree equals batch tree | REPRODUCIBLE | `results/streaming.json` | `Ashlar.Renderer.Streaming` |
 | Caret, text and focus survive streaming | REPRODUCIBLE | automation test | `Ashlar.Renderer.CaretSurvivesStreaming` |
 | Text stays inside its cards at every chunk of a stream | REPRODUCIBLE | automation test (a Slate frame after every chunk of the kitchen sinks and the replays) | `Ashlar.Renderer.TextStaysInCardsWhileStreaming` |
-| Real model streams render with 0 errors and match the reference | VERIFIED-LIVE | `tools/llm-capture/out/captures/`, `results/llm-capture.json` (<!--n:capture.calls-->144<!--/n--> calls, <!--n:capture.valid-->87.5%<!--/n--> of answers with no errors at all) | `tools/llm-capture` with your own key |
+| Real model streams, replayed with their recorded chunk boundaries, match the reference with 0 mismatches | VERIFIED-LIVE | `tools/llm-capture/out/captures/`, `results/llm-capture.json` (<!--n:capture.calls-->144<!--/n--> calls, <!--n:capture.valid-->87.5%<!--/n--> of answers with no errors at all) | `tools/llm-capture` with your own key |
 | The demo conversations are real model output | VERIFIED-LIVE | `unreal/AshlarDemo/Replays/*.json` (model, timing and chunks as received) | `Ashlar.Capture` console command |
 | Monid catalogue discovery in the demo | VERIFIED-LIVE | public catalogue responses recorded in the replays | `monid_discover` against `api.monid.ai` |
 | Monid **run** results in the bundled replays | SAMPLE | marked `"monidSource": "sample"` in each replay file | re-record with `MONID_API_KEY` |
