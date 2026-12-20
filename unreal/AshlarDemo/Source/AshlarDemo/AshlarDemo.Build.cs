@@ -30,6 +30,8 @@ public class AshlarDemo : ModuleRules
 		// Read from disk at runtime (the chat's recorded answers, the gallery's kitchen-sink programs);
 		// staged next to the packaged game as loose files.
 		RuntimeDependencies.Add("$(ProjectDir)/Replays/*.json");
+		// Files recorded runs made (the generated lantern), when present: not in the repository.
+		RuntimeDependencies.Add("$(ProjectDir)/Replays/assets/*.glb");
 		RuntimeDependencies.Add("$(ProjectDir)/Programs/*.oui");
 	}
 }

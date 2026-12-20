@@ -35,3 +35,7 @@ tools/reference/out/large/
 # model stream captures: committed, except the endpoint's cached model list
 !tools/llm-capture/out/
 tools/llm-capture/out/models.json
+
+# Files recorded Monid runs generated (the lantern model): Tripo and Monid terms apply, not MIT.
+# They ship in AshlarDemo-Win64.zip; tools/replays/localize_assets.py writes them.
+unreal/AshlarDemo/Replays/assets/

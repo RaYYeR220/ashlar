@@ -1,419 +1,377 @@
 {
- "id": "monid-news-search",
- "user": "Use the free TinyFish web search on Monid to find recent Unreal Engine 5.8 news and show the results as a list with a link for each",
- "library": "unreal",
- "model": "claude-haiku-5-5",
- "systemPromptHash": "437a438b53333587e079341db54689350b52282068183b8759f6f2616ce2c35e",
- "capturedAt": "2026-12-19T16:43:31.469Z",
- "provider": "Live · claude-haiku-5-5",
- "usage": {
-  "prompt_tokens": 85101,
-  "completion_tokens": 1057
- },
- "ttftMs": 890.0056965649128,
- "totalMs": 7966.698300093412,
- "toolRounds": [
-  {
-   "atMs": 3461,
-   "calls": [
-    {
-     "id": "toolu_01HZV3zqbnc9aQ5hVQhhXdTa",
-     "name": "monid_discover",
-     "arguments": "{\"query\": \"TinyFish web search\", \"tags\": [\"free\"], \"limit\": 6}"
-    }
-   ],
-   "results": [
-    "{\"source\":\"public catalog (no key: no ranking or health)\",\"total\":1,\"endpoints\":[{\"provider\":\"tinyfish\",\"endpoint\":\"/free/search\",\"name\":\"TinyFish Web Search (free)\",\"description\":\"Search the live web, news, or research papers and get ranked results.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"limits\":\"30/min, 500/hour per workspace.\",\"regularEndpoint\":\"/search\"}]}"
-   ],
-   "summaries": [
-    "monid_discover “TinyFish web search” [free] → 1 endpoints, top: tinyfish /free/search (free)"
-   ]
-  },
-  {
-   "atMs": 4403,
-   "calls": [
-    {
-     "id": "toolu_017KSVErZWDiKqXZp5FfaoNM",
-     "name": "monid_inspect",
-     "arguments": "{\"provider\": \"tinyfish\", \"endpoint\": \"/free/search\"}"
-    }
-   ],
-   "results": [
-    "{\"provider\":\"tinyfish\",\"endpoint\":\"/free/search\",\"name\":\"TinyFish Web Search (free)\",\"description\":\"Search the live web, news, or research papers and get ranked results.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"limits\":\"30/min, 500/hour per workspace.\",\"regularEndpoint\":\"/search\",\"inputSchema\":\"not in the public catalog: use the field names the description implies (query, limit, ...); the host runs the endpoint when the UI asks\"}"
-   ],
-   "summaries": [
-    "monid_inspect tinyfish /free/search → catalog card"
-   ]
-  }
- ],
- "chunks": [
-  "The input schema isn't published",
-  ", so I'll use the field",
-  " names the description implies: `",
-  "query` and `limit`.",
-  "\n\nroot",
-  " = Card([header",
-  ", res",
-  "ultsList, follow",
-  "Ups],",
-  " [src1",
-  "])\nheader = CardHe",
-  "ader(\"Unreal Eng",
-  "ine 5.8 News\",",
-  " \"Latest results",
-  " from the live web via",
-  " TinyFish search",
-  "\")\nsearchQ",
-  "uery = \"",
-  "Unreal Engine ",
-  "5.8 news\"\nnews",
-  " = Query(\"monid_run",
-  "\", {provider: \"tin",
-  "yfish\", endpoint",
-  ": \"/free/search\", input",
-  ": {query: searchQu",
-  "ery, limit: 8",
-  "}}",
-  ", {rows: [",
-  "], count: 0,",
-  " mod",
-  "elUrl: \"\", output",
-  ": null, receipt: {",
-  "provider: \"\", endpo",
-  "int: \"\", costU",
-  "sd: 0,",
-  " latencyMs: ",
-  "0, status: \"\"}",
-  "})\nresultsList =",
-  " ListBlock([item",
-  "1, item2, item3",
-  ", item4, item5,",
-  " item6, item7, item",
-  "8], \"number\")\nitem",
-  "1 = ListItem",
-  "(news.rows[0",
-  "].title, news.r",
-  "ows[0].snipp",
-  "et, null, \"",
-  "Open\", @Open",
-  "Url(news.",
-  "rows[0].url",
-  "))\nitem2 =",
-  " ListItem(news",
-  ".rows[1].title",
-  ", news.rows[1",
-  "].snippet, null,",
-  " \"Open\", @Op",
-  "enUrl(news.r",
-  "ows[1].url))\nitem",
-  "3 = ListItem(",
-  "news.rows[2].title",
-  ", news.rows[2].",
-  "snippet, null, \"",
-  "Open\", @OpenUr",
-  "l(news.rows[2",
-  "].url))\nitem4 =",
-  " ListItem(news.r",
-  "ows[3].title, news.",
-  "rows[3].snippet",
-  ", null, \"Open\", @",
-  "OpenUrl(news",
-  ".rows[3].url))",
-  "\nitem5 = ListIt",
-  "em(news.rows[4",
-  "].title, news.rows[",
-  "4].snippet, null,",
-  " \"Open\", @Open",
-  "Url(news.rows",
-  "[4].url))\nitem6",
-  " = ListItem(news",
-  ".rows[5].title,",
-  " news.rows[5].sn",
-  "ippet, null, \"Open",
-  "\", @OpenUrl",
-  "(news.rows[5].",
-  "url))\nitem7 = ",
-  "ListItem(news.rows",
-  "[6].title, news.r",
-  "ows[6].snippet,",
-  " null, \"Open\", @O",
-  "penUrl(news.",
-  "rows[6].url))",
-  "\nitem8 = ListItem",
-  "(news.rows[7",
-  "].title, news.rows",
-  "[7].snippet,",
-  " null, \"Open\", @",
-  "OpenUrl(",
-  "news.rows[7].",
-  "url))\nfollowUps =",
-  " FollowUpBl",
-  "ock([fu1, f",
-  "u2])\nfu1 ",
-  "= FollowUpItem",
-  "(\"Summarize the key new",
-  " features in Unre",
-  "al Engine ",
-  "5.8\")",
-  "\nfu2 =",
-  " FollowUp",
-  "Item(\"Find",
-  " Unreal Engine",
-  " 5.8 release",
-  " date and known issues\")",
-  "\nsrc1 = {",
-  " title: \"Tiny",
-  "Fish web search results for",
-  " Unreal",
-  " Engine 5.",
-  "8\", source",
-  "Name: \"Tin",
-  "yFish via",
-  " Monid\", url:",
-  " \"https://www.",
-  "unrealengine",
-  ".com/en-US",
-  "/news\" }"
- ],
- "deltaTimesMs": [
-  5275,
-  5356,
-  5356,
-  5356,
-  5356,
-  5367,
-  5462,
-  5462,
-  5462,
-  5462,
-  5468,
-  5491,
-  5515,
-  5537,
-  5558,
-  5576,
-  5598,
-  5620,
-  5650,
-  5664,
-  5687,
-  5708,
-  5729,
-  5751,
-  5773,
-  5797,
-  5819,
-  5838,
-  5859,
-  5889,
-  6020,
-  6020,
-  6020,
-  6041,
-  6041,
-  6041,
-  6042,
-  6049,
-  6071,
-  6091,
-  6115,
-  6138,
-  6157,
-  6180,
-  6206,
-  6253,
-  6255,
-  6268,
-  6568,
-  6569,
-  6571,
-  6662,
-  6664,
-  6679,
-  6684,
-  6688,
-  6688,
-  6689,
-  6690,
-  6691,
-  6694,
-  6694,
-  6696,
-  6696,
-  6698,
-  6698,
-  6698,
-  6698,
-  6748,
-  6751,
-  6765,
-  6790,
-  6806,
-  6827,
-  6848,
-  6872,
-  6896,
-  6914,
-  6933,
-  6954,
-  6977,
-  6999,
-  7021,
-  7047,
-  7062,
-  7089,
-  7107,
-  7130,
-  7152,
-  7171,
-  7196,
-  7219,
-  7242,
-  7260,
-  7287,
-  7300,
-  7322,
-  7339,
-  7359,
-  7379,
-  7401,
-  7421,
-  7446,
-  7470,
-  7492,
-  7512,
-  7538,
-  7578,
-  7580,
-  7600,
-  7613,
-  7636,
-  7666,
-  7682,
-  7708,
-  7726,
-  7749,
-  7770,
-  7794,
-  7813,
-  7834,
-  7857,
-  7876,
-  7897,
-  7917,
-  7943,
-  7964
- ],
- "monid": [
-  {
-   "method": "POST",
-   "path": "/v1/run",
-   "status": 429,
-   "delayMs": 350,
-   "body": {
-    "code": 429,
-    "errorCode": "RATE_LIMITED",
-    "message": "Free tier limit reached for tinyfish /free/search (30/min, 500/hour per workspace)."
-   },
-   "provider": "tinyfish",
-   "endpoint": "/free/search",
-   "input": {
-    "body": {
-     "query": "Unreal Engine 5.8 news",
-     "limit": 8
-    }
-   }
-  },
-  {
-   "method": "POST",
-   "path": "/v1/run",
-   "status": 200,
-   "delayMs": 1250,
-   "body": {
-    "runId": "01JFSAMPLETINYFISH00000001",
-    "provider": "tinyfish",
-    "endpoint": "/search",
-    "tenantId": "tnt_01JFSAMPLE0000000000000000",
-    "status": "COMPLETED",
-    "providerResponse": {
-     "httpStatus": 200
-    },
-    "price": {
-     "type": "PER_CALL",
-     "amount": {
-      "value": 0.0035,
-      "currency": "USD"
-     }
-    },
-    "cost": {
-     "value": 0.0035,
-     "currency": "USD"
-    },
-    "billing": {
-     "reportedCost": {
-      "currency": "USD",
-      "value": 3500,
-      "unit": "MICRO_DOLLAR"
-     }
-    },
-    "billedUnits": 1,
-    "output": {
-     "query": "Unreal Engine 5.8 news",
-     "results": [
-      {
-       "title": "Unreal Engine 5.8 release notes",
-       "snippet": "What changed in 5.8: rendering, animation, PCG, editor and platform updates.",
-       "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine"
-      },
-      {
-       "title": "Unreal Engine news and announcements",
-       "snippet": "The official news feed for engine releases, events and showcases.",
-       "url": "https://www.unrealengine.com/en-US/news"
-      },
-      {
-       "title": "Unreal Engine forums: 5.8 feedback threads",
-       "snippet": "Community reports, known issues and workarounds for the 5.8 release.",
-       "url": "https://forums.unrealengine.com/"
-      },
-      {
-       "title": "Unreal Engine on GitHub",
-       "snippet": "Source access for registered developers, including the 5.8 release branch.",
-       "url": "https://github.com/EpicGames"
-      },
-      {
-       "title": "Unreal Engine roadmap",
-       "snippet": "Public roadmap of features planned for upcoming releases.",
-       "url": "https://portal.productboard.com/epicgames"
-      },
-      {
-       "title": "Unreal Engine documentation: what's new",
-       "snippet": "Feature overviews and upgrade notes for the current engine version.",
-       "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/whats-new"
-      },
-      {
-       "title": "Epic Developer Community learning library",
-       "snippet": "Courses and tutorials updated for recent engine releases.",
-       "url": "https://dev.epicgames.com/community/unreal-engine/learning"
-      },
-      {
-       "title": "Unreal Engine YouTube channel",
-       "snippet": "Release highlights, feature deep dives and livestream recordings.",
-       "url": "https://www.youtube.com/@UnrealEngine"
-      }
-     ]
-    },
-    "resultCount": 8
-   },
-   "provider": "tinyfish",
-   "endpoint": "/search",
-   "input": {
-    "body": {
-     "query": "Unreal Engine 5.8 news",
-     "limit": 8
-    }
-   }
-  }
- ],
- "monidSource": "sample",
- "order": 3
+	"id": "monid-news-search",
+	"user": "Use the free TinyFish web search on Monid to find recent Unreal Engine 5.8 news and show the results as a list with a link for each",
+	"library": "unreal",
+	"model": "claude-haiku-5-5",
+	"monidSource": "live",
+	"systemPromptHash": "ee08caf1cd9181a5b9e6013463903120bf45717b78e7fd4d88ed835220323f5d",
+	"capturedAt": "2026-12-20T22:40:17.243Z",
+	"provider": "Live · claude-haiku-5-5",
+	"usage": {
+		"prompt_tokens": 88182,
+		"completion_tokens": 713
+	},
+	"ttftMs": 1049.4622997939587,
+	"totalMs": 6869.113199412823,
+	"toolRounds": [
+		{
+			"atMs": 2326,
+			"calls": [
+				{
+					"id": "toolu_01Gp2RJNvYQMsXLugiMkcUDj",
+					"name": "monid_discover",
+					"arguments": "{\"query\": \"TinyFish web search\", \"tags\": [\"free\"], \"limit\": 6}"
+				}
+			],
+			"results": [
+				"{\"source\":\"monid\",\"total\":4,\"endpoints\":[{\"provider\":\"tinyfish\",\"endpoint\":\"/free/search\",\"name\":\"TinyFish Web Search (free)\",\"description\":\"Search the live web, news, or research papers and get ranked results.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"health\":\"healthy\",\"p50Ms\":4147,\"p95Ms\":7261,\"limits\":\"30/min, 500/hour per workspace.\",\"regularEndpoint\":\"/search\",\"alternatives\":[{\"endpoint\":\"/search\",\"label\":\"Regular price\",\"priceUsd\":0.00175}]},{\"provider\":\"tinyfish\",\"endpoint\":\"/free/fetch\",\"name\":\"TinyFish Fetch (free)\",\"description\":\"Fetch up to 10 URLs and extract clean Markdown, HTML, or a JSON document tree.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"health\":\"healthy\",\"p50Ms\":5945,\"p95Ms\":26643,\"limits\":\"150 URLs/min, 1,000 URLs/day per workspace.\",\"regularEndpoint\":\"/fetch\",\"alternatives\":[{\"endpoint\":\"/fetch\",\"label\":\"Regular price\",\"priceUsd\":0.001}]},{\"provider\":\"sft\",\"endpoint\":\"/free/tiktok/search\",\"name\":\"TikTok Search\",\"description\":\"Search TikTok videos for free.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"health\":\"healthy\",\"p50Ms\":6976,\"p95Ms\":12712,\"limits\":\"50/hour, 200/day shared by the instagram, youtube, tiktok, x, reddit and linkedin tools; 300/day shared by every sft endpoint. Per workspace. Public data only:…\"},{\"provider\":\"sft\",\"endpoint\":\"/free/x/search\",\"name\":\"X Search\",\"description\":\"Search X (Twitter) posts for free.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"health\":\"healthy\",\"p50Ms\":10832,\"p95Ms\":22254,\"limits\":\"50/hour, 200/day shared by the instagram, youtube, tiktok, x, reddit and linkedin tools; 300/day shared by every sft endpoint. Per workspace. Public data only:…\"}]}"
+			],
+			"summaries": [
+				"monid_discover “TinyFish web search” [free] → 4 endpoints, top: tinyfish /free/search (free)"
+			]
+		},
+		{
+			"atMs": 3778,
+			"calls": [
+				{
+					"id": "toolu_01RYGyoUtAvikH7hyBrMuyWm",
+					"name": "monid_inspect",
+					"arguments": "{\"provider\": \"tinyfish\", \"endpoint\": \"/free/search\"}"
+				}
+			],
+			"results": [
+				"{\"provider\":\"tinyfish\",\"endpoint\":\"/free/search\",\"name\":\"/free/search\",\"description\":\"Search the live web, news, or research papers and get ranked results.\",\"price\":\"free\",\"priceUsd\":0,\"tags\":[\"free\"],\"health\":\"healthy\",\"p50Ms\":4147,\"p95Ms\":7261,\"limits\":\"30/min, 500/hour per workspace.\",\"regularEndpoint\":\"/search\",\"summary\":\"Browser-rendered search over the live web — results are never cached, so pricing pages, earnings releases, and breaking news are current at query time. Set 'domain_type' to 'web' (default), 'news' (adds publisher and date), or 'research_paper' (adds authors, venue, year, cited_by_count, and pdf_url). Filters cover geo ('location') and 'language', domain allow/block lists ('include_domains' / 'exclude_domains'), a freshness window ('recency_minutes') or calendar bounds ('after_date' / 'before_date'), publication-year bounds for papers, and paging ('page', 0-10). Pass 'purpose' — a short statement of the task the results are for — to sharpen ranking. Returns position, title, url, site_name, and snippet per result. Snippets only: this endpoint does not return page content — pipe the result URLs into TinyFish /free/fetch, which is also free, when you need the full text.\",\"method\":\"GET\",\"input\":{\"queryParams\":{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\",\"minLength\":1,\"description\":\"Search query. Accepts natural language and still honours site:/-site: operators, though include_domains / exclude_domains are preferred because they do not collide with other query syntax. Example: 'NVIDIA Q4 FY2025 revenue'.\"},\"purpose\":{\"type\":\"string\",\"maxLength\":2000,\"description\":\"Optional short statement of the task these results are for — the goal behind the request, not the request itself. TinyFish uses it as an extra ranking signal. Example: 'Compare pricing tiers across vendors for a procurement report'. Max 2000 characters.\"},\"location\":{\"description\":\"Country code for geo-targeted results. Example: US, GB, FR, DE. Auto-resolves from `language` when omitted; defaults to US if neither is set.\",\"type\":\"string\",\"minLength\":1},\"language\":{\"description\":\"Language code for result language. Example: en, fr, de. Auto-resolves from `location` when omitted; defaults to en if neither is set.\",\"type\":\"string\",\"minLength\":1},\"include_domains\":{\"description\":\"Comma-separated domains to restrict results to. Example: github.com,arxiv.org.\",\"type\":\"string\",\"minLength\":1},\"exclude_domains\":{\"description\":\"Comma-separated domains to exclude from results. Example: pinterest.com,quora.com.\",\"type\":\"string\",\"minLength\":1},\"recency_minutes\":{\"description\":\"Freshness window in minutes, relative to now. Example: 60 for the last hour. Cannot be combined with after_date or before_date, and is not supported for domain_type=research_paper.\",\"type\":\"integer\",\"minimum\":1,\"maximum\":5256000},\"after_date\":{\"description\":\"Lower calendar bound, YYYY-MM-DD. Example: 2026-06-01. Cannot be combined with recency_minutes, and is not supported for domain_type=research_paper.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"},\"before_date\":{\"description\":\"Upper calendar bound, YYYY-MM-DD. Example: 2026-06-18. Cannot be combined with recency_minutes, and is not supported for domain_type=research_paper.\",\"type\":\"string\",\"pattern\":\"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"},\"domain_type\":{\"description\":\"Corpus to search. 'web' (default) returns general results; 'news' adds publisher and date; 'research_paper' searches academic work and adds authors, venue, year, cited_by_count, and pdf_url.\",\"type\":\"string\",\"enum\":[\"web\",\"news\",\"research_paper\"]},\"pub_year_min\":{\"description\":\"Inclusive lower publication-year bound. Only supported for domain_type=research_paper. Example: 2017.\",\"type\":\"integer\",\"minimum\":0,\"maximum\":9999},\"pub_year_max\":{\"description\":\"Inclusive upper publication-year bound. Only supported for domain_type=research_paper. Example: 2024.\",\"type\":\"integer\",\"minimum\":0,\"maximum\":9999},\"page\":{\"description\":\"Zero-indexed result page. Example: 2 returns the third page. Maximum 10.\",\"type\":\"integer\",\"minimum\":0,\"maximum\":10}},\"required\":[\"query\"],\"additionalProperties\":false}}}"
+			],
+			"summaries": [
+				"monid_inspect tinyfish /free/search → input schema"
+			]
+		}
+	],
+	"monid": [
+		{
+			"method": "POST",
+			"path": "/v1/run",
+			"provider": "tinyfish",
+			"endpoint": "/free/search",
+			"status": 200,
+			"delayMs": 4822,
+			"input": {
+				"queryParams": {
+					"query": "Unreal Engine 5.8 news",
+					"domain_type": "news",
+					"recency_minutes": 525600,
+					"purpose": "Find recent Unreal Engine 5.8 news"
+				}
+			},
+			"body": {
+				"runId": "01MAASS571EKKXTW15XDC5E9KX",
+				"provider": "tinyfish",
+				"endpoint": "/free/search",
+				"tag": "ashlar-6rp6eysmc1",
+				"tenantId": "tnt_01MAARK87PQ2PGYN2ZSXSWNGS5",
+				"status": "COMPLETED",
+				"outputSizeBytes": 4612,
+				"providerResponse": {
+					"httpStatus": 200
+				},
+				"price": {
+					"type": "PER_CALL",
+					"amount": {
+						"value": 0,
+						"currency": "USD"
+					}
+				},
+				"cost": {
+					"value": 0,
+					"currency": "USD"
+				},
+				"billing": {
+					"reportedCost": {
+						"currency": "USD",
+						"value": 0,
+						"unit": "MICRO_DOLLAR"
+					}
+				},
+				"resultCount": 1,
+				"billedUnits": 1,
+				"createdAt": "2026-12-20T22:39:56.974Z",
+				"completedAt": "2026-12-20T22:40:00.730Z",
+				"hints": {
+					"retrieve the response later": "curl https://api.monid.ai/v1/runs/01MAASS571EKKXTW15XDC5E9KX -H 'Authorization: Bearer <API_KEY>'",
+					"get the full page text for these results": "curl -X POST https://api.monid.ai/v1/inspect -H 'Authorization: Bearer <API_KEY>' -H 'Content-Type: application/json' -d '{\"provider\":\"tinyfish\",\"endpoint\":\"/free/fetch\"}'  # also free, up to 10 URLs per call",
+					"use the regular endpoint": "curl -X POST https://api.monid.ai/v1/inspect -H 'Authorization: Bearer <API_KEY>' -H 'Content-Type: application/json' -d '{\"provider\":\"tinyfish\",\"endpoint\":\"/search\"}'  # Same endpoint at the regular price. Obtain spending permission before switching; an existing authorization must cover the charge.",
+					"semantic search rather than keyword matching": "curl -X POST https://api.monid.ai/v1/inspect -H 'Authorization: Bearer <API_KEY>' -H 'Content-Type: application/json' -d '{\"provider\":\"exa\",\"endpoint\":\"/search\"}'  # neural search with highlights",
+					"search and get page content in one call": "curl -X POST https://api.monid.ai/v1/discover -H 'Authorization: Bearer <API_KEY>' -H 'Content-Type: application/json' -d '{\"query\":\"web search with inline page content\"}'  # several providers return content in one round-trip"
+				},
+				"output": {
+					"query": "Unreal Engine 5.8 news",
+					"results": [
+						{
+							"date": "2026-06-23T00:00:00Z",
+							"position": 1,
+							"publisher": "unrealengine.com",
+							"site_name": "unrealengine.com",
+							"snippet": "and terrain creation tools, high-quality real-time vegetation authoring, and simplified lighting workflows.\nYou’ll also discover faster in-engine character and animation creation tools, advances",
+							"title": "Unreal Engine 5.8 is now available",
+							"url": "https://unrealengine.com/news/unreal-engine-5-8-is-now-available"
+						},
+						{
+							"date": "2026-06-17T14:45:14Z",
+							"position": 2,
+							"publisher": "forums.unrealengine.com",
+							"site_name": "forums.unrealengine.com",
+							"snippet": "We’re excited to announce that Unreal Engine 5.8 is now available. Download now on the Epic Games Launcher,",
+							"title": "Unreal Engine 5.8 Released",
+							"url": "https://forums.unrealengine.com/t/unreal-engine-5-8-released/2729274"
+						},
+						{
+							"date": "2026-10-27T19:20:00Z",
+							"position": 3,
+							"publisher": "HotHardware",
+							"site_name": "hothardware.com",
+							"snippet": "Tech To Slay PC Shader Stutter\nUnreal Engine 5 city render. Image: Epic Games\nShader compilation stutter is one of the most notorious problems plaguing modern PC releases, but Epic just took a",
+							"title": "Unreal Engine 5.8 Adopts Microsoft Tech To Slay PC Shader Stutter",
+							"url": "https://hothardware.com/news/unreal-engine-58-adopts-microsoft-tech-to-slay-pc-shader-stutter"
+						},
+						{
+							"date": "2026-06-17T15:18:26Z",
+							"position": 4,
+							"publisher": "eurogamer.net",
+							"site_name": "eurogamer.net",
+							"snippet": "# Unreal Engine's big new idea is letting gen-AI LLMs plug directly into it and talk to it\nEpic Games has revealed a new tool for Unreal Engine 5.8 which allows generative AI large language models",
+							"title": "Unreal Engine's big new idea is letting gen-AI LLMs plug directly into it and talk to it",
+							"url": "https://eurogamer.net/unreal-engine-5-8-ai-llm-engine"
+						},
+						{
+							"date": "2026-11-04T00:00:00Z",
+							"position": 5,
+							"publisher": "unrealengine.com",
+							"site_name": "unrealengine.com",
+							"snippet": "Join the Unreal Engine Simulation team to explore the next generation of world building with Unreal Engine 5.8's Mesh Terrain, currently in Experimental. See how this innovative 3D terrain",
+							"title": "Unreal Engine Innovation Heads to I/ITSEC 2026",
+							"url": "https://unrealengine.com/news/unreal-engine-innovation-heads-to-i-itsec-2026"
+						},
+						{
+							"position": 6,
+							"publisher": "youtube.com",
+							"site_name": "www.youtube.com",
+							"snippet": "With Unreal Engine 5.8, you can push performance and customization further with advanced worldbuilding and terrain creation, high-quality real-time vegetation ...",
+							"title": "Unreal Engine 5.8 Feature Highlights",
+							"url": "https://www.youtube.com/watch?v=ExFF5gXVhDU"
+						},
+						{
+							"position": 7,
+							"publisher": "youtube.com",
+							"site_name": "www.youtube.com",
+							"snippet": "Unreal Engine 5.8 launched and it revolutionizes the way we create landscapes and render lighting. UE5.8 now has Mesh Terrain. Also introduced is Lumen Probe ...",
+							"title": "Why Unreal Engine 5.8 is a Game Changer",
+							"url": "https://www.youtube.com/watch?v=5d6mZNA_5sg"
+						},
+						{
+							"date": "2026-06-18T05:46:12Z",
+							"position": 8,
+							"publisher": "Digital Trends",
+							"site_name": "digitaltrends.com",
+							"snippet": "with an experimental plugin that brings large language model (LLM) support directly into the engine, along with a set of new tools for worldbuilding, rendering, animation, and virtual production.\n##",
+							"title": "Epic Games just took a big step toward AI-built games with Unreal Engine 5.8",
+							"url": "https://digitaltrends.com/gaming/epic-games-just-took-a-big-step-toward-ai-built-games-with-unreal-engine-5-8"
+						},
+						{
+							"date": "2026-06-17T12:49:12Z",
+							"position": 9,
+							"publisher": "forums.unrealengine.com",
+							"site_name": "forums.unrealengine.com",
+							"snippet": "is now available, and it includes updates and improvements across the MetaHuman framework. Download now on the Epic Games Launcher, [GitHub](https://github.com/EpicGames), or",
+							"title": "MetaHuman 5.8 Released! - General / Announcements - Epic Developer Community Forums",
+							"url": "https://forums.unrealengine.com/t/metahuman-5-8-released/2729288"
+						},
+						{
+							"date": "2026-06-18T00:12:49Z",
+							"position": 10,
+							"publisher": "gamesindustry.biz",
+							"site_name": "gamesindustry.biz",
+							"snippet": "**Unreal Engine 5.8**\nMany features are now Production Ready in UE 5.8, including MegaLights, Audio Insights, Dataflow for Chaos Cloth, Live Link Hub, Iris, and Movie Render Graph. Mesh Terrain, a",
+							"title": "Everything you need to know from State of Unreal 2026: Unreal Engine 6, Unreal Engine 5.8, and $1bn paid to UEFN devs",
+							"url": "https://gamesindustry.biz/everything-you-need-to-know-from-state-of-unreal-2026-unreal-engine-6-unreal-engine-58-and-1bn-paid-to-fortnite-devs?trk=article-ssr-frontend-pulse_little-text-block"
+						}
+					],
+					"total_results": 10,
+					"page": 0
+				}
+			}
+		}
+	],
+	"chunks": [
+		"root",
+		" = Card([header",
+		", res",
+		"ultsList, follow",
+		"Ups])\nheader = Card",
+		"Header(\"Unreal",
+		" Engine 5.8 ",
+		"News\", \"Rec",
+		"ent results",
+		" from the live web via",
+		" TinyFish search",
+		"\")\nres",
+		"ultsList =",
+		" Query(\"monid",
+		"_run\", {provider: \"",
+		"tinyfish\", endp",
+		"oint: \"/free/search",
+		"\", input: {query: \"",
+		"Unreal Engine 5",
+		".8 news\", dom",
+		"ain_type: \"news\", rec",
+		"ency_minutes: 525",
+		"600,",
+		" purpose: \"Find",
+		" recent Unreal Eng",
+		"ine 5.8 news\"",
+		"}}",
+		", {rows: []})",
+		"\n\nW",
+		"ait,",
+		" I need the",
+		" list to render from",
+		" the",
+		" query results",
+		". Let me write the",
+		" final program correctly.\n\nroot",
+		" = Card([header, new",
+		"sList, followUps])",
+		"\nheader = CardHeader(\"",
+		"Unreal Engine ",
+		"5.8 News\", \"",
+		"Recent results from the live web via",
+		" TinyFish search\")",
+		"\nsearch = Query(\"mon",
+		"id",
+		"_run\", {provider: \"",
+		"tinyfish\", endp",
+		"oint: \"/free/search",
+		"\", input: {query: \"",
+		"Unreal Engine 5",
+		".8 news\", domain_",
+		"type: \"news\", recency_",
+		"minutes: 525600,",
+		" purpose: \"Find rec",
+		"ent Unreal Engine",
+		" 5.8 news\"}",
+		"}, {rows: []})",
+		"\nnewsList = ",
+		"ListBlock(",
+		"@",
+		"Each(search.rows,",
+		" \"r",
+		"\", ListItem(r.",
+		"title, r.sn",
+		"ippet, null, \"",
+		"Open link",
+		"\", @O",
+		"penUrl(r.",
+		"url))), \"number",
+		"\")\nfollowUps = Foll",
+		"owUpBlock([f",
+		"u1, fu2])",
+		"\nfu1 = Follow",
+		"UpItem(\"Summ",
+		"arize the",
+		" Unreal Engine ",
+		"5.8 release",
+		" high",
+		"lights\")\nfu2 ",
+		"= FollowUpItem",
+		"(\"Search",
+		" for Unreal Engine",
+		" 5.8 known",
+		" issues\")"
+	],
+	"deltaTimesMs": [
+		4600,
+		4631,
+		4739,
+		4739,
+		4739,
+		4739,
+		4739,
+		4754,
+		4776,
+		4796,
+		4817,
+		4839,
+		4858,
+		4882,
+		4898,
+		4919,
+		4940,
+		4978,
+		4989,
+		5001,
+		5023,
+		5044,
+		5062,
+		5084,
+		5103,
+		5124,
+		5142,
+		5164,
+		5189,
+		5204,
+		5224,
+		5244,
+		5266,
+		6164,
+		6165,
+		6165,
+		6165,
+		6166,
+		6169,
+		6169,
+		6169,
+		6169,
+		6169,
+		6169,
+		6169,
+		6274,
+		6295,
+		6308,
+		6315,
+		6315,
+		6315,
+		6315,
+		6492,
+		6524,
+		6534,
+		6542,
+		6542,
+		6682,
+		6684,
+		6685,
+		6760,
+		6776,
+		6806,
+		6823,
+		6823,
+		6823,
+		6823,
+		6823,
+		6823,
+		6823,
+		6823,
+		6864,
+		6864,
+		6864,
+		6868,
+		6868,
+		6868,
+		6868,
+		6868,
+		6868,
+		6868,
+		6869,
+		6869,
+		6869
+	],
+	"order": 3
 }

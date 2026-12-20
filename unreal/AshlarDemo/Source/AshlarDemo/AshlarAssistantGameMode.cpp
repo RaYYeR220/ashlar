@@ -66,11 +66,11 @@ namespace AshlarAssistant
 		if (Name == TEXT("model"))
 		{
 			return { TEXT("ask:Generate a 3D lantern prop for my level with Monid text-to-3D: a prompt field and a Generate button then a 3D preview of the model and a Place in level button"), TEXT("idle"), TEXT("wait:1.5"), TEXT("press:Generate"),
-				TEXT("wait:9"), TEXT("press:Place"), TEXT("wait:4"), TEXT("shot:model-preview") };
+				TEXT("wait:12"), TEXT("press:Place"), TEXT("wait:4"), TEXT("shot:model-preview") };
 		}
 		if (Name == TEXT("news"))
 		{
-			return { TEXT("ask:Use the free TinyFish web search on Monid to find recent Unreal Engine 5.8 news and show the results as a list with a link for each"), TEXT("idle"), TEXT("wait:6"), TEXT("scroll"), TEXT("wait:0.5"), TEXT("shot:chat-failover") };
+			return { TEXT("ask:Use the free TinyFish web search on Monid to find recent Unreal Engine 5.8 news and show the results as a list with a link for each"), TEXT("idle"), TEXT("wait:6"), TEXT("scroll"), TEXT("wait:0.5"), TEXT("shot:chat-news") };
 		}
 		return {};
 	}
@@ -85,12 +85,12 @@ namespace AshlarAssistant
 		if (Name == TEXT("hero"))
 		{
 			return { TEXT("reset"), TEXT("hud:show"), TEXT("camera:hero@0"), TEXT("wait:1.5"), TEXT("play:monid-reddit-pulse"), TEXT("wait:4.4"), TEXT("shot:hero-streaming"),
-				TEXT("idle"), TEXT("wait:4"), TEXT("shot:hero-reddit"), TEXT("hud:hide"), TEXT("camera:screen@3"), TEXT("wait:4.5"), TEXT("shot:screen-reddit") };
+				TEXT("idle"), TEXT("wait:6.5"), TEXT("shot:hero-reddit"), TEXT("hud:hide"), TEXT("camera:screen@3"), TEXT("wait:4.5"), TEXT("shot:screen-reddit") };
 		}
 		if (Name == TEXT("lantern"))
 		{
 			return { TEXT("reset"), TEXT("hud:show"), TEXT("camera:hero@0"), TEXT("wait:1"), TEXT("play:monid-lantern-3d"), TEXT("idle"), TEXT("wait:1.5"), TEXT("press:Generate"),
-				TEXT("wait:8"), TEXT("shot:lantern-preview"), TEXT("camera:bench@2.5"), TEXT("wait:2.6"), TEXT("press:Place"), TEXT("wait:0.45"), TEXT("shot:lantern-landing"),
+				TEXT("wait:12"), TEXT("shot:lantern-preview"), TEXT("camera:bench@2.5"), TEXT("wait:2.6"), TEXT("press:Place"), TEXT("wait:0.45"), TEXT("shot:lantern-landing"),
 				TEXT("wait:3"), TEXT("shot:lantern-lit"), TEXT("hud:hide"), TEXT("camera:lantern@3"), TEXT("wait:4"), TEXT("shot:lantern-close") };
 		}
 		if (Name == TEXT("game"))
