@@ -122,9 +122,9 @@ marketplace content. Rebuild it with the editor's Python commandlet:
 - **Light**: Lumen GI and reflections, virtual shadow maps, volumetric fog, manual exposure
   (physical light units); a softbox over the bench, washers grazing the stone wall from the floor
   and the ceiling, cool dusk through a slit window, the stage screen (a rect light textured with
-  the screen's own pixels) and, once placed, the lantern's light. The lantern is lit by the room
-  on lighting channel 1 and lights the room on channel 0, so its own body does not shadow the
-  flame.
+  the screen's own pixels) and, once a model with an emissive material is placed, its light. Such a
+  model is lit by the room on lighting channel 1 and lights the room on channel 0, so its own body
+  does not shadow the glow.
 
 The C++ side (`Source/AshlarDemo`):
 
