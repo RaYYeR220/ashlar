@@ -4,7 +4,7 @@ The demo project opens on **Workshop** (`Content/Maps/Workshop`), a dark stone w
 lit with Lumen. The chat is on the right; every answer streams into it and, at the same time, onto
 the **stage screen**: a glass panel floating behind the bench that renders the same OpenUI program
 with its own runtime and lights the room with its own pixels. "Place in level" puts a generated
-prop on the bench's marked spot, where it settles and lights up.
+prop on the bench's marked spot, where it settles; a model with an emissive material also gets a light that warms the room.
 
 ![A Monid live-data answer in the chat and on the stage screen](../../docs/media/level/hero-reddit.png)
 
@@ -67,7 +67,7 @@ Replay ids are file names without `.json` (`monid-reddit-pulse`, `game-settings`
 | Sequence | What it shows |
 |---|---|
 | `hero` | `monid-reddit-pulse`: Monid discovery, then a live-data answer (picker, table, chart) streaming into the chat and onto the stage screen, which lights the bench; then the camera eases onto the screen |
-| `lantern` | `monid-lantern-3d`: the text-to-3D Mutation behind Generate, the ModelPreview card, then "Place in level": the lantern drops onto the bench's amber mark and its light catches and warms the room through Lumen |
+| `lantern` | `monid-lantern-3d`: the text-to-3D Mutation behind Generate, the ModelPreview card, then "Place in level": the generated lantern drops onto the bench's amber mark (a model with an emissive material also lights the room through Lumen; the recorded Tripo lantern has none, so it adds no light) |
 | `game` | game UI inside the game, on the stage screen: settings, a playground loadout screen, the arena leaderboard, the quest log |
 | `wide` | the establishing shot of the room |
 
