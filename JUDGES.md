@@ -2,7 +2,7 @@
 
 ## 1. See it (1 minute)
 
-- Video: https://youtu.be/CbB3lt-5D6Q
+- Video: https://youtu.be/Befj3yOl-yQ
 - Screenshots: `docs/media/level/` (the demo scene), `docs/media/components/` (kitchen-sink programs mid-stream and final), `docs/media/product/` (conversation with Monid, 3D preview, Editor tab), `docs/media/primitives/` (native charts and controls, light and dark).
 
 ## 2. Run it without a key (2 minutes)

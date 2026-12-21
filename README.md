@@ -12,7 +12,7 @@ Every one of <!--n:diff.states-->2,805,101<!--/n--> streamed states we replayed 
 - **In the game and in the editor.** The same renderer runs as a HUD panel, on a screen inside the 3D world, and as a docked Unreal Editor tab that answers questions about the open level.
 - **Live data and actions through Monid.** A generated screen can bind a table or chart to any of Monid's 4,600+ endpoints with OpenUI's own `Query`/`Mutation` statements, with a cost cap, a session budget and a receipt for every call.
 
-> Video (1 min): https://youtu.be/CbB3lt-5D6Q
+> Video (1 min): https://youtu.be/Befj3yOl-yQ
 
 ## Contents
 
